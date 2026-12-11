@@ -1,0 +1,12 @@
+{% extends 'email/identity/_layout.html.twig' %}
+
+{% block heading %}{{ 'email.email_change_verify.subject'|trans }}{% endblock %}
+
+{% block content %}
+<p>{{ 'email.email_change_verify.intro'|trans }}</p>
+<p><a class="button" href="{{ signed_url }}" id="verify-link">{{ 'email.email_change_verify.cta'|trans }}</a></p>
+<p class="fallback">{{ 'email.link_fallback'|trans }}<br>
+<a href="{{ signed_url }}">{{ signed_url|raw }}</a></p>
+<p class="note">{{ 'email.link_expires'|trans({duration: expires_key|trans(expires_data, 'VerifyEmailBundle')}) }}</p>
+<p class="note">{{ 'email.email_change_verify.ignore'|trans }}</p>
+{% endblock %}

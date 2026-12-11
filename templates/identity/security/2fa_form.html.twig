@@ -1,0 +1,42 @@
+{# Deuxieme facteur (scheb/2fa) : code TOTP de l application ou code de secours. CSRF "two_factor". #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block identity_layout %}card{% endblock %}
+{% block page_title %}{{ 'identity.mfa.login.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<section class="identity-card" aria-labelledby="mfa-login-title">
+    <header class="identity-card__header">
+        <h1 id="mfa-login-title">{{ 'identity.mfa.login.title'|trans }}</h1>
+        <p class="identity-card__intro">{{ 'identity.mfa.login.intro'|trans }}</p>
+    </header>
+
+    {% if authenticationError %}
+        <div class="alert alert--error" role="alert" id="mfa-error">
+            {{ include('_partials/_icon.html.twig', {name: 'error'}) }}
+            <div><p>{{ authenticationError|trans(authenticationErrorData, 'SchebTwoFactorBundle') }}</p></div>
+        </div>
+    {% endif %}
+
+    <form class="form-stack" method="post" action="{{ checkPathUrl ? checkPathUrl : path(checkPathRoute) }}" novalidate data-turbo="false">
+        <div class="field">
+            <label class="field__label" for="_auth_code">{{ 'identity.mfa.login.code'|trans }}</label>
+            <input class="input input--code" id="_auth_code" type="text" name="{{ authCodeParameterName }}"
+                   autocomplete="one-time-code" spellcheck="false" autocapitalize="none" dir="ltr" autofocus required
+                   aria-describedby="mfa-code-hint{% if authenticationError %} mfa-error{% endif %}"{% if authenticationError %} aria-invalid="true"{% endif %}>
+            <span class="field__hint" id="mfa-code-hint">{{ 'identity.mfa.login.code_help'|trans }}</span>
+        </div>
+        {% if isCsrfProtectionEnabled %}
+            <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
+        {% endif %}
+        <button class="btn btn--primary btn--block" type="submit">{{ 'identity.mfa.login.submit'|trans }}</button>
+    </form>
+
+    <footer class="identity-card__footer">
+        <form method="post" action="{{ path('_logout_main') }}" data-turbo="false">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+            <button class="btn btn--ghost" type="submit">{{ 'identity.mfa.login.cancel'|trans }}</button>
+        </form>
+    </footer>
+</section>
+{% endblock %}

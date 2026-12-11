@@ -1,0 +1,22 @@
+{% extends 'identity/_layout.html.twig' %}
+{% form_theme form 'identity/_form_theme.html.twig' %}
+
+{% block identity_layout %}card{% endblock %}
+{% block page_title %}{{ 'identity.resend.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<section class="identity-card" aria-labelledby="resend-title">
+    <header class="identity-card__header">
+        <h1 id="resend-title">{{ 'identity.resend.title'|trans }}</h1>
+        <p class="identity-card__intro">{{ 'identity.resend.intro'|trans }}</p>
+    </header>
+    {{ form_start(form, {attr: {class: 'form-stack', 'data-turbo': 'false'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.email) }}
+        <button class="btn btn--primary btn--block" type="submit">{{ 'identity.resend.submit'|trans }}</button>
+    {{ form_end(form) }}
+    <footer class="identity-card__footer">
+        <p><a href="{{ path('app_login') }}">{{ 'identity.check_email.login'|trans }}</a></p>
+    </footer>
+</section>
+{% endblock %}

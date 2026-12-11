@@ -1,0 +1,7 @@
+# Traduction arabe absente du bundle scheb/2fa 8.9 (meme cles que SchebTwoFactorBundle.fr.yml).
+auth_code: 'رمز التحقق'
+choose_provider: 'تغيير طريقة التحقق'
+login: 'تسجيل الدخول'
+code_invalid: 'رمز التحقق غير صحيح. أدخل الرمز الظاهر حاليًا في تطبيقك أو رمزًا احتياطيًا.'
+trusted: 'هذا جهاز موثوق'
+cancel: 'إلغاء'

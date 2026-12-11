@@ -1,0 +1,115 @@
+{# Membres et invitations de l organisation ACTIVE. Chaque action : POST + jeton CSRF propre a la ligne ;
+   les boutons ne sont affiches que si le Voter l autorise (le serveur re-verifie). #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'org.members.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+{% if invitation_form %}{% form_theme invitation_form 'identity/_form_theme.html.twig' %}{% endif %}
+<header class="page-head">
+    <h1>{{ 'org.members.title'|trans }}</h1>
+    <p class="page-head__meta">
+        <strong class="page-head__org" id="org-name">{{ organization.name }}</strong>
+        <a href="{{ path('app_organizations') }}">{{ 'org.switcher.change'|trans }}</a>
+    </p>
+</header>
+
+<section class="settings settings--wide" aria-labelledby="members-title">
+    <div class="settings__intro">
+        <h2 id="members-title">{{ 'org.members.list'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        <ul role="list" class="row-list" id="members">
+            {% for row in members %}
+                {% set membership = row.membership %}
+                {% set member_name = membership.user.displayName ?: membership.user.email %}
+                <li class="row-list__item member" data-membership="{{ membership.id }}">
+                    <div class="row-list__main">
+                        <span class="row-list__title member__email">{{ member_name }}</span>
+                        {% if membership.user.displayName %}<span class="row-list__secondary member__secondary" dir="ltr">{{ membership.user.email }}</span>{% endif %}
+                        <span class="row-list__tags">
+                            <span class="badge badge--role" data-role="{{ membership.role.value }}">{{ ('org.role.' ~ membership.role.value)|trans }}</span>
+                            {% if row.is_self %}<span class="badge badge--neutral">{{ 'org.members.you'|trans }}</span>{% endif %}
+                        </span>
+                    </div>
+
+                    {% if row.assignable_roles is not empty or row.can_remove %}
+                        <div class="row-list__actions">
+                            {% if row.assignable_roles is not empty %}
+                                <form method="post" action="{{ path('app_membership_role', {id: membership.id}) }}" class="member__role" data-turbo="false">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('membership_role' ~ membership.id) }}">
+                                    <label class="visually-hidden" for="role-{{ membership.id }}">{{ 'org.members.change_role'|trans }} {{ member_name }}</label>
+                                    <select class="select" id="role-{{ membership.id }}" name="role">
+                                        {% if membership.role not in row.assignable_roles %}<option value="" selected disabled>{{ ('org.role.' ~ membership.role.value)|trans }}</option>{% endif %}
+                                        {% for role in row.assignable_roles %}
+                                            <option value="{{ role.value }}"{% if role == membership.role %} selected{% endif %}>{{ ('org.role.' ~ role.value)|trans }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="btn btn--secondary" type="submit">{{ 'org.members.change_role_submit'|trans }}<span class="visually-hidden"> {{ member_name }}</span></button>
+                                </form>
+                            {% endif %}
+
+                            {% if row.can_remove %}
+                                <form method="post" action="{{ path('app_membership_remove', {id: membership.id}) }}" class="member__remove" data-turbo="false">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('membership_remove' ~ membership.id) }}">
+                                    <button class="btn btn--ghost btn--ghost-danger" type="submit">
+                                        {{- (row.is_self ? 'org.members.leave' : 'org.members.remove')|trans -}}
+                                        {% if not row.is_self %}<span class="visually-hidden"> {{ member_name }}</span>{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+{% if can_invite %}
+    <section class="settings" aria-labelledby="invitations-title">
+        <div class="settings__intro">
+            <h2 id="invitations-title">{{ 'org.invitation.title'|trans }}</h2>
+        </div>
+        <div class="settings__body">
+            {{ form_start(invitation_form, {attr: {class: 'form-stack', id: 'invitation-form', 'data-turbo': 'false'}}) }}
+                {{ form_errors(invitation_form) }}
+                {{ form_row(invitation_form.email) }}
+                {{ form_row(invitation_form.role) }}
+                <div class="form-actions">
+                    <button class="btn btn--primary" type="submit">{{ 'org.invitation.submit'|trans }}</button>
+                </div>
+            {{ form_end(invitation_form) }}
+        </div>
+    </section>
+
+    <section class="settings settings--wide" aria-labelledby="pending-title">
+        <div class="settings__intro">
+            <h2 id="pending-title">{{ 'org.invitation.pending'|trans }}</h2>
+        </div>
+        <div class="settings__body">
+            {% if invitations is empty %}
+                <p class="empty-state" id="invitations-empty">{{ 'org.invitation.none'|trans }}</p>
+            {% else %}
+                <ul role="list" class="row-list" id="invitations">
+                    {% for invitation in invitations %}
+                        <li class="row-list__item" data-invitation="{{ invitation.id }}">
+                            <div class="row-list__main">
+                                <span class="row-list__title" dir="ltr">{{ invitation.email }}</span>
+                                <span class="row-list__secondary">{{ 'org.invitation.expires'|trans }} <time datetime="{{ invitation.expiresAt|date('c') }}" dir="ltr">{{ invitation.expiresAt|date('Y-m-d') }}</time></span>
+                                <span class="row-list__tags"><span class="badge badge--role">{{ ('org.role.' ~ invitation.role.value)|trans }}</span></span>
+                            </div>
+                            <div class="row-list__actions">
+                                <form method="post" action="{{ path('app_invitation_revoke', {id: invitation.id}) }}" data-turbo="false">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('invitation_revoke' ~ invitation.id) }}">
+                                    <button class="btn btn--ghost btn--ghost-danger" type="submit">{{ 'org.invitation.revoke'|trans }}<span class="visually-hidden"> {{ invitation.email }}</span></button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

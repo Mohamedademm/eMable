@@ -1,0 +1,19 @@
+{# Page IDENTIQUE que l adresse existe ou non (anti-enumeration). #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block identity_layout %}card{% endblock %}
+{% block page_title %}{{ 'identity.check_email.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<section class="identity-card" aria-labelledby="check-email-title">
+    <header class="identity-card__header">
+        <span class="identity-card__icon">{{ include('_partials/_icon.html.twig', {name: 'success'}) }}</span>
+        <h1 id="check-email-title">{{ 'identity.check_email.title'|trans }}</h1>
+    </header>
+    <p id="check-email-message">{{ 'identity.check_email.body'|trans }}</p>
+    <footer class="identity-card__footer">
+        <p><a href="{{ path('app_verify_resend') }}">{{ 'identity.check_email.resend'|trans }}</a></p>
+        <p><a href="{{ path('app_login') }}">{{ 'identity.check_email.login'|trans }}</a></p>
+    </footer>
+</section>
+{% endblock %}

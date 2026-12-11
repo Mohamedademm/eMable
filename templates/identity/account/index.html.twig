@@ -1,0 +1,95 @@
+{% extends 'identity/_layout.html.twig' %}
+{% form_theme profile_form 'identity/_form_theme.html.twig' %}
+{% form_theme password_form 'identity/_form_theme.html.twig' %}
+{% form_theme email_form 'identity/_form_theme.html.twig' %}
+{% form_theme close_form 'identity/_form_theme.html.twig' %}
+
+{% block page_title %}{{ 'account.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<header class="page-head">
+    <h1>{{ 'account.title'|trans }}</h1>
+    <p class="page-head__meta" id="account-email">
+        <span class="page-head__label">{{ 'account.signed_in_as'|trans }}</span>
+        <strong dir="ltr">{{ app.user.email }}</strong>
+    </p>
+    {% if app.user.pendingEmail %}
+        <p class="page-head__meta" id="account-pending-email">
+            <span class="badge badge--warning">{{ include('_partials/_icon.html.twig', {name: 'pending'}) }}{{ 'account.email.pending'|trans }}</span>
+            <strong dir="ltr">{{ app.user.pendingEmail }}</strong>
+        </p>
+    {% endif %}
+</header>
+
+<section class="settings" aria-labelledby="profile-title">
+    <div class="settings__intro">
+        <h2 id="profile-title">{{ 'account.profile.title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        {{ form_start(profile_form, {attr: {class: 'form-stack', id: 'profile-form', 'data-turbo': 'false'}}) }}
+            {{ form_errors(profile_form) }}
+            {{ form_row(profile_form.displayName) }}
+            {{ form_row(profile_form.locale) }}
+            {{ form_row(profile_form.emailNotifications) }}
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'account.profile.submit'|trans }}</button>
+            </div>
+        {{ form_end(profile_form) }}
+    </div>
+</section>
+
+<section class="settings" aria-labelledby="password-title">
+    <div class="settings__intro">
+        <h2 id="password-title">{{ 'account.password.title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        {{ form_start(password_form, {attr: {class: 'form-stack', id: 'password-form', 'data-turbo': 'false'}}) }}
+            {{ form_errors(password_form) }}
+            {{ form_row(password_form.currentPassword) }}
+            {{ form_row(password_form.plainPassword.first) }}
+            {{ form_row(password_form.plainPassword.second) }}
+            {{ form_errors(password_form.plainPassword) }}
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'account.password.submit'|trans }}</button>
+            </div>
+        {{ form_end(password_form) }}
+    </div>
+</section>
+
+<section class="settings" aria-labelledby="email-title">
+    <div class="settings__intro">
+        <h2 id="email-title">{{ 'account.email.title'|trans }}</h2>
+        <p>{{ 'account.email.intro'|trans }}</p>
+    </div>
+    <div class="settings__body">
+        {{ form_start(email_form, {attr: {class: 'form-stack', id: 'email-form', 'data-turbo': 'false'}}) }}
+            {{ form_errors(email_form) }}
+            {{ form_row(email_form.newEmail) }}
+            {{ form_row(email_form.currentPassword) }}
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'account.email.submit'|trans }}</button>
+            </div>
+        {{ form_end(email_form) }}
+    </div>
+</section>
+
+<section class="settings settings--danger" aria-labelledby="close-title">
+    <div class="settings__intro">
+        <h2 id="close-title">{{ 'account.close.title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        <div class="alert alert--warning">
+            {{ include('_partials/_icon.html.twig', {name: 'warning'}) }}
+            <div><p>{{ 'account.close.warning'|trans }}</p></div>
+        </div>
+        {{ form_start(close_form, {attr: {class: 'form-stack', id: 'close-form', 'data-turbo': 'false'}}) }}
+            {{ form_errors(close_form) }}
+            {{ form_row(close_form.currentPassword) }}
+            {{ form_row(close_form.confirm) }}
+            <div class="form-actions">
+                <button class="btn btn--danger" type="submit">{{ 'account.close.submit'|trans }}</button>
+            </div>
+        {{ form_end(close_form) }}
+    </div>
+</section>
+{% endblock %}

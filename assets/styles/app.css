@@ -1,0 +1,5 @@
+/* Point d'entree CSS : jetons, base, composants (CSS natif, sans Tailwind). */
+@import url("./tokens.css");
+@import url("./base.css");
+@import url("./components.css");
+@import url("./identity.css");

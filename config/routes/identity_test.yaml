@@ -1,0 +1,9 @@
+# Route de TEST uniquement : sonde /admin pour prouver access_control + MFA obligatoire des admins
+# (aucune page d'administration n'existe encore au Lot 1). Jamais chargee hors environnement test.
+when@test:
+    identity_test_admin_probe:
+        path: /admin/_probe
+        controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+        methods: [GET]
+        defaults:
+            template: _test/admin_probe.html.twig

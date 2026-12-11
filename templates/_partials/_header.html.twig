@@ -1,0 +1,22 @@
+{%- set current_route = app.request.attributes.get('_route') -%}
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a class="brand" href="{{ path('app_home') }}"{% if current_route == 'app_home' and app.request.query.get('transaction') is null %} aria-current="page"{% endif %}>
+            {{ include('_partials/_icon.html.twig', {name: 'logo'}) }}
+            <span>eMable</span>
+            <span class="visually-hidden">{{ 'nav.home'|trans }}</span>
+        </a>
+        <nav class="site-nav" aria-label="{{ 'nav.main'|trans }}">
+            <ul role="list">
+                <li><a href="{{ path('app_home', {transaction: 'buy'}) }}#recherche"
+                       {% if current_route == 'app_home' and app.request.query.get('transaction') == 'buy' %}aria-current="page"{% endif %}>{{ 'nav.buy'|trans }}</a></li>
+                <li><a href="{{ path('app_home', {transaction: 'rent'}) }}#recherche"
+                       {% if current_route == 'app_home' and app.request.query.get('transaction') == 'rent' %}aria-current="page"{% endif %}>{{ 'nav.rent'|trans }}</a></li>
+            </ul>
+        </nav>
+        <div class="header-tools">
+            {{ include('_partials/_theme_toggle.html.twig') }}
+            {{ include('_partials/_lang_switch.html.twig') }}
+        </div>
+    </div>
+</header>

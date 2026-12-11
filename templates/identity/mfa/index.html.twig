@@ -1,0 +1,124 @@
+{# Securite du compte : MFA TOTP. Aucun QR code externe : cle a saisir (deja groupee par 4 par le controleur) + bouton copier (copie la cle sans espaces) + lien otpauth://.
+   Le bouton copier reste masque sans JavaScript (controleur Stimulus "clipboard") ; la cle reste selectionnable. #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'identity.mfa.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+{% if confirm_form %}{% form_theme confirm_form 'identity/_form_theme.html.twig' %}{% endif %}
+{% if backup_form %}{% form_theme backup_form 'identity/_form_theme.html.twig' %}{% endif %}
+{% if disable_form %}{% form_theme disable_form 'identity/_form_theme.html.twig' %}{% endif %}
+{%- set status = enabled ? 'enabled' : (pending ? 'pending' : 'disabled') -%}
+{%- set status_style = {enabled: {tone: 'success', icon: 'published'}, pending: {tone: 'warning', icon: 'pending'}, disabled: {tone: 'neutral', icon: 'draft'}}[status] -%}
+<header class="page-head">
+    <h1>{{ 'identity.mfa.title'|trans }}</h1>
+</header>
+
+{% if mfa_required and not enabled %}
+    <div class="alert alert--warning" role="status" id="mfa-required">
+        {{ include('_partials/_icon.html.twig', {name: 'warning'}) }}
+        <div><p>{{ 'identity.mfa.required_notice'|trans }}</p></div>
+    </div>
+{% endif %}
+
+<section class="settings" aria-labelledby="mfa-status-title">
+    <div class="settings__intro">
+        <h2 id="mfa-status-title">{{ 'identity.mfa.status.title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        <p id="mfa-status" class="badge badge--{{ status_style.tone }} badge--lg" data-status="{{ status }}">
+            {{ include('_partials/_icon.html.twig', {name: status_style.icon}) }}
+            <span>{{ ('identity.mfa.status.' ~ status)|trans }}</span>
+        </p>
+        {% if enabled %}
+            <p class="settings__note">{{ 'identity.mfa.backup.remaining'|trans({count: backup_code_count}) }}</p>
+        {% endif %}
+        {% if not enabled and not pending %}
+            <h3 id="mfa-start-title">{{ 'identity.mfa.start.title'|trans }}</h3>
+            <p>{{ 'identity.mfa.start.intro'|trans }}</p>
+            <form method="post" action="{{ path('app_mfa_start') }}" id="mfa-start-form" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('mfa_start') }}">
+                <button class="btn btn--primary" type="submit">{{ 'identity.mfa.start.submit'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+</section>
+
+{% if pending %}
+    <section class="settings" aria-labelledby="mfa-setup-title">
+        <div class="settings__intro">
+            <h2 id="mfa-setup-title">{{ 'identity.mfa.setup.title'|trans }}</h2>
+        </div>
+        <div class="settings__body">
+            <ol role="list" class="steps">
+                <li class="steps__item">
+                    <p>{{ 'identity.mfa.setup.step_key'|trans }}</p>
+                    <div class="key-plate" data-controller="clipboard" data-clipboard-text-value="{{ secret|replace({' ': ''}) }}"
+                         data-clipboard-success-value="{{ 'identity.mfa.setup.copied'|trans }}" data-clipboard-failure-value="{{ 'identity.mfa.setup.copy_failed'|trans }}">
+                        <span class="key-plate__label" id="mfa-secret-label">{{ 'identity.mfa.setup.key_label'|trans }}</span>
+                        <code class="key-plate__key" id="mfa-secret" translate="no" dir="ltr">
+                            {%- for group in secret|split(' ') -%}
+                                <span class="key-plate__group">{{ group }}</span>{% if not loop.last %} {% endif %}
+                            {%- endfor -%}
+                        </code>
+                        <button class="btn btn--secondary key-plate__copy" type="button" hidden
+                                data-clipboard-target="button" data-action="clipboard#copy">{{ 'identity.mfa.setup.copy'|trans }}</button>
+                        <p class="key-plate__status" role="status" data-clipboard-target="status"></p>
+                    </div>
+                </li>
+                <li class="steps__item">
+                    <p>{{ 'identity.mfa.setup.step_link'|trans }}</p>
+                    <p><a class="btn btn--secondary" id="mfa-otpauth" href="{{ otpauth_uri }}" rel="nofollow">{{ 'identity.mfa.setup.open_app'|trans }}</a></p>
+                </li>
+                <li class="steps__item">
+                    <p>{{ 'identity.mfa.setup.step_confirm'|trans }}</p>
+                    {{ form_start(confirm_form, {attr: {class: 'form-stack', id: 'mfa-confirm-form', 'data-turbo': 'false'}}) }}
+                        {{ form_errors(confirm_form) }}
+                        {{ form_row(confirm_form.code) }}
+                        <div class="form-actions">
+                            <button class="btn btn--primary" type="submit">{{ 'identity.mfa.setup.submit'|trans }}</button>
+                        </div>
+                    {{ form_end(confirm_form) }}
+                </li>
+            </ol>
+        </div>
+    </section>
+{% endif %}
+
+{% if backup_form %}
+    <section class="settings" aria-labelledby="mfa-backup-title">
+        <div class="settings__intro">
+            <h2 id="mfa-backup-title">{{ 'identity.mfa.backup.title'|trans }}</h2>
+            <p>{{ 'identity.mfa.backup.intro'|trans }}</p>
+        </div>
+        <div class="settings__body">
+            {{ form_start(backup_form, {attr: {class: 'form-stack', id: 'mfa-backup-form', 'data-turbo': 'false'}}) }}
+                {{ form_errors(backup_form) }}
+                {{ form_row(backup_form.code) }}
+                <div class="form-actions">
+                    <button class="btn btn--secondary" type="submit">{{ 'identity.mfa.backup.submit'|trans }}</button>
+                </div>
+            {{ form_end(backup_form) }}
+        </div>
+    </section>
+{% endif %}
+
+{% if disable_form %}
+    <section class="settings settings--danger" aria-labelledby="mfa-disable-title">
+        <div class="settings__intro">
+            <h2 id="mfa-disable-title">{{ 'identity.mfa.disable.title'|trans }}</h2>
+            <p>{{ 'identity.mfa.disable.intro'|trans }}</p>
+        </div>
+        <div class="settings__body">
+            {{ form_start(disable_form, {attr: {class: 'form-stack', id: 'mfa-disable-form', 'data-turbo': 'false'}}) }}
+                {{ form_errors(disable_form) }}
+                {{ form_row(disable_form.currentPassword) }}
+                {{ form_row(disable_form.code) }}
+                <div class="form-actions">
+                    <button class="btn btn--danger" type="submit">{{ 'identity.mfa.disable.submit'|trans }}</button>
+                </div>
+            {{ form_end(disable_form) }}
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

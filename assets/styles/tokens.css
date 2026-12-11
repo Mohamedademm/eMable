@@ -1,0 +1,134 @@
+/*
+ * eMable design tokens (cahier des charges §7.2 / §7.3).
+ * Toute couleur de l'interface passe par ces variables : aucune valeur en dur ailleurs.
+ * Les variantes "-strong" / "-on" sont derivees pour garantir un contraste AA (>= 4.5:1)
+ * quand la teinte de base sert de texte (ex. attention #D97706 = 3.2:1 sur blanc).
+ */
+:root {
+    color-scheme: light;
+
+    /* Palette Light (§7.2) */
+    --color-bg: #F6F8FC;
+    --color-surface: #FFFFFF;
+    --color-surface-2: #EEF2F8;
+    --color-primary: #173B67;
+    --color-on-primary: #FFFFFF;
+    --color-accent: #2F80ED;
+    --color-accent-2: #13A89E;
+    --color-text: #142033;
+    --color-text-2-ref: #64748B; /* valeur du cahier : 4.48:1 sur le fond #F6F8FC (< AA) */
+    --color-text-2: #5B6B80;     /* ajustee : 5.12:1 sur fond, 5.44:1 sur surface */
+    --color-border: #E3EAF2;
+    --color-border-strong: #7A8BA2;
+    --color-success: #16865A;
+    --color-warning: #D97706;
+    --color-danger: #C43D4B;
+
+    /* Variantes texte AA (sur surface et sur fond teinte) */
+    --color-link: #1F5FB8;
+    --color-success-strong: #11694A;
+    --color-warning-strong: #8A4B05;
+    --color-danger-strong: #A32F3C;
+    --color-info-strong: #1F5FB8;
+    --color-neutral-strong: #475569;
+
+    /* Hero */
+    --hero-bg: #173B67;
+    --hero-text: #FFFFFF;
+    --hero-text-2: #C9D7EA;
+    --hero-grid: rgb(255 255 255 / 0.07);
+
+    /* Focus */
+    --focus-ring: #2F80ED;
+    --focus-ring-offset: #FFFFFF;
+    --hero-focus-ring: #FFFFFF;
+
+    /* Ombres (teintees primaire, pas de gris generique) */
+    --shadow-sm: 0 1px 2px rgb(23 59 103 / 0.08);
+    --shadow-md: 0 6px 18px -6px rgb(23 59 103 / 0.18);
+    --shadow-lg: 0 18px 40px -16px rgb(23 59 103 / 0.32);
+
+    /* Squelette */
+    --skeleton-base: #E3EAF2;
+    --skeleton-shine: #F6F8FC;
+
+    /* Espacements (echelle 4 px) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+
+    /* Rayons : hierarchie volontaire (champ < carte < panneau) */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+
+    /* Typographie : piles systeme uniquement (aucun telechargement) */
+    --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-arabic: "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", "Arabic Typesetting", Tahoma, system-ui, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+
+    /* Echelle typographique (rapport ~1.25) */
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.5625rem;
+    --text-2xl: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+    --leading-tight: 1.2;
+    --leading-body: 1.55;
+
+    /* Divers */
+    --target-min: 44px;
+    --container: 72rem;
+    --duration-fast: 150ms;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Palette Dark (§7.3) */
+    --color-bg: #0B1220;
+    --color-surface: #111C2E;
+    --color-surface-2: #1A2940;
+    --color-primary: #7CB5FF;
+    --color-on-primary: #0B1220;
+    --color-accent: #4D9BFF;
+    --color-accent-2: #38C7BB;
+    --color-text: #E8EEF8;
+    --color-text-2: #9CAEC4;
+    --color-border: #26364C;
+    --color-border-strong: #5B7090;
+    --color-success: #3CC48A;
+    --color-warning: #F0A43A;
+    --color-danger: #F07A86;
+
+    --color-link: #7CB5FF;
+    --color-success-strong: #5FD3A2;
+    --color-warning-strong: #F5B95E;
+    --color-danger-strong: #F59AA3;
+    --color-info-strong: #7CB5FF;
+    --color-neutral-strong: #B8C6D8;
+
+    --hero-bg: #1A2940;
+    --hero-text: #E8EEF8;
+    --hero-text-2: #9CAEC4;
+    --hero-grid: rgb(124 181 255 / 0.08);
+
+    --focus-ring: #7CB5FF;
+    --focus-ring-offset: #0B1220;
+    --hero-focus-ring: #7CB5FF;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 6px 18px -6px rgb(0 0 0 / 0.55);
+    --shadow-lg: 0 18px 40px -16px rgb(0 0 0 / 0.7);
+
+    --skeleton-base: #1A2940;
+    --skeleton-shine: #26364C;
+}

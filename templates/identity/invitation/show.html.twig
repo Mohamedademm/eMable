@@ -1,0 +1,31 @@
+{% extends 'identity/_layout.html.twig' %}
+
+{% block identity_layout %}card{% endblock %}
+{% block page_title %}{{ 'org.invitation.show.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<section class="identity-card" aria-labelledby="invitation-title">
+    <header class="identity-card__header">
+        <h1 id="invitation-title">{{ 'org.invitation.show.title'|trans }}</h1>
+    </header>
+    {% if problem %}
+        <div class="alert alert--error" role="alert" id="invitation-problem">
+            {{ include('_partials/_icon.html.twig', {name: 'error'}) }}
+            <div><p>{{ problem|trans }}</p></div>
+        </div>
+        <footer class="identity-card__footer">
+            <p><a href="{{ path('app_organizations') }}">{{ 'org.invitation.show.back'|trans }}</a></p>
+        </footer>
+    {% else %}
+        <p>{{ 'org.invitation.show.body'|trans }}</p>
+        <div class="invitation-summary">
+            <strong class="invitation-summary__name" id="invitation-organization">{{ invitation.organization.name }}</strong>
+            <span class="badge badge--role">{{ ('org.role.' ~ invitation.role.value)|trans }}</span>
+        </div>
+        <form method="post" action="{{ path('app_invitation_accept') }}" id="invitation-accept-form" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('invitation_accept') }}">
+            <button class="btn btn--primary btn--block" type="submit">{{ 'org.invitation.show.accept'|trans }}</button>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

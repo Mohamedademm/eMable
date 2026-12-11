@@ -1,0 +1,33 @@
+{# Codes de secours affiches UNE seule fois (reponse "no-store") ; seules les empreintes sont stockees.
+   Le bouton copier (controleur Stimulus "clipboard") copie un code par ligne ; masque sans JavaScript. #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'identity.mfa.codes.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<header class="page-head">
+    <h1>{{ 'identity.mfa.codes.title'|trans }}</h1>
+</header>
+<div class="alert alert--success" role="status">
+    {{ include('_partials/_icon.html.twig', {name: 'success'}) }}
+    <div><p>{{ 'identity.mfa.codes.enabled'|trans }}</p></div>
+</div>
+<div class="alert alert--warning">
+    {{ include('_partials/_icon.html.twig', {name: 'warning'}) }}
+    <div><p>{{ 'identity.mfa.codes.warning'|trans }}</p></div>
+</div>
+<div class="key-plate key-plate--codes" data-controller="clipboard" data-clipboard-text-value="{{ codes|join("\n") }}"
+     data-clipboard-success-value="{{ 'identity.mfa.codes.copied'|trans }}" data-clipboard-failure-value="{{ 'identity.mfa.setup.copy_failed'|trans }}">
+    <ul role="list" id="backup-codes" class="code-grid" dir="ltr" translate="no">
+        {% for code in codes %}
+            <li><code>{{ code }}</code></li>
+        {% endfor %}
+    </ul>
+    <button class="btn btn--secondary key-plate__copy" type="button" hidden
+            data-clipboard-target="button" data-action="clipboard#copy">{{ 'identity.mfa.codes.copy'|trans }}</button>
+    <p class="key-plate__status" role="status" data-clipboard-target="status"></p>
+</div>
+<div class="form-actions">
+    <a class="btn btn--primary" href="{{ path('app_mfa') }}">{{ 'identity.mfa.codes.done'|trans }}</a>
+</div>
+{% endblock %}

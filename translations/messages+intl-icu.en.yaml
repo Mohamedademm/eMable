@@ -1,0 +1,406 @@
+meta:
+    title: 'eMable: buy or rent property in Tunisia'
+    description: 'Apartments, villas, land and commercial spaces for sale or rent in Tunisia. Every listing is checked before it goes live.'
+
+nav:
+    skip: 'Skip to main content'
+    home: 'Home'
+    main: 'Main navigation'
+    buy: 'Buy'
+    rent: 'Rent'
+    language: 'Language'
+
+theme:
+    dark: 'Dark theme'
+
+home:
+    hero:
+        title: 'Buy or rent in Tunisia, from verified listings'
+        lead: 'Our team reviews every listing before it goes live. Search by city, property type and budget.'
+    types:
+        title: 'Property types'
+        intro: 'From a city-centre studio to a building plot, find the property that fits your plans.'
+
+search:
+    label: 'Search for a property'
+    transaction: 'Transaction type'
+    buy: 'Buy'
+    rent: 'Rent'
+    place:
+        label: 'City, governorate or neighbourhood'
+        placeholder: 'e.g. La Marsa, Sfax, Ennasr'
+    type:
+        label: 'Property type'
+        any: 'All types'
+    budget:
+        label: 'Maximum budget (TND)'
+    submit: 'Search'
+
+property:
+    apartment:
+        name: 'Apartment'
+        desc: 'From studios to four-bedroom flats, in town or in a residence.'
+    house:
+        name: 'Villa or house'
+        desc: 'Detached houses and villas, with or without a garden.'
+    land:
+        name: 'Land'
+        desc: 'Building plots and farmland, in town or on the outskirts.'
+    shop:
+        name: 'Commercial space'
+        desc: 'Shops and ground-floor premises in good locations for your business.'
+    office:
+        name: 'Office'
+        desc: 'Offices and open-plan floors for professionals and companies.'
+
+listing:
+    price: 'TND {amount, number}'
+    surface: 'Area'
+    surface_value: '{m2, number} m²'
+    rooms: 'Rooms'
+    rooms_value: '{count, plural, one {# room} other {# rooms}}'
+    status:
+        draft: 'Draft'
+        pending: 'Under review'
+        published: 'Published'
+        rejected: 'Rejected'
+        closed: 'Sold or rented'
+        archived: 'Archived'
+
+footer:
+    tagline: 'The property platform where every listing is verified.'
+    copyright: '© {year} eMable. All rights reserved.'
+
+styleguide:
+    title: 'Component guide'
+    intro: 'Internal reference for the colours, buttons, fields and states used across eMable. Switch theme and language to check each variant.'
+    colors: 'Colours'
+    buttons: 'Buttons'
+    fields: 'Form fields'
+    badges: 'Listing statuses'
+    card: 'Listing card and loading state'
+    alerts: 'Alerts'
+    loading: 'Loading listing'
+    btn:
+        publish: 'Publish listing'
+        save_draft: 'Save draft'
+        cancel: 'Cancel'
+        delete: 'Delete listing'
+        disabled: 'Publishing unavailable'
+        back_home: 'Back to home'
+    field:
+        title:
+            label: 'Listing title'
+            hint: 'Between 10 and 90 characters. Include the property type and neighbourhood.'
+        price:
+            label: 'Price (TND)'
+            error: 'Enter a whole number, without decimals. Example: 385000.'
+        governorate:
+            label: 'Governorate'
+            tunis: 'Tunis'
+            sfax: 'Sfax'
+            sousse: 'Sousse'
+        ref:
+            label: 'Listing reference'
+        alerts: 'Email me new listings like this one'
+    sample:
+        title: 'Bright three-bedroom flat with terrace'
+        place: 'La Marsa, Tunis'
+    alert:
+        info:
+            title: 'Listing sent for review'
+            body: 'Our team reviews it within 48 hours. You will get an email as soon as it is published.'
+        success:
+            title: 'Listing published'
+            body: 'It now appears in search results.'
+        warning:
+            title: 'Photos missing'
+            body: 'Listings with at least 5 photos get more enquiries. Add some before publishing.'
+        error:
+            title: 'Listing rejected'
+            body: 'The price does not match the description. Correct it, then resubmit the listing.'
+
+# ---------- Identity (Lot 1): sign-in, registration, MFA ----------
+identity:
+    login:
+        title: 'Sign in'
+        intro: 'Access your eMable space.'
+        submit: 'Sign in'
+        forgot: 'Forgot your password?'
+        no_account: 'No account yet?'
+        register: 'Create an account'
+        resend: 'Resend the confirmation e-mail'
+    field:
+        email: 'E-mail address'
+        password: 'Password'
+        new_password: 'New password'
+        new_password_repeat: 'Confirm the new password'
+    register:
+        title: 'Create your account'
+        intro: 'Enter your e-mail address. We will send you a link to confirm the address is yours, then you will choose your password.'
+        submit: 'Send me the confirmation link'
+        have_account: 'Already have an account? Sign in'
+    check_email:
+        title: 'Check your inbox'
+        body: 'We have just sent an e-mail to the address you entered. Open it and follow the link to continue. It may take a few minutes to arrive, so check your spam folder too.'
+        login: 'Go to the sign-in page'
+        resend: 'Nothing received? Resend the e-mail'
+    resend:
+        title: 'Resend the confirmation e-mail'
+        intro: 'Enter the address you registered with. If an unconfirmed account uses it, we will send you a new link.'
+        submit: 'Resend the link'
+    verify:
+        success: 'Your e-mail address is confirmed and your password is saved. You can now sign in.'
+        invalid: 'This link is invalid, has already been used, or has expired. If your account is not active yet, request a new link.'
+    set_password:
+        title: 'Choose your password'
+        intro: 'Your e-mail address is confirmed. Now choose the password for your account; you will use it to sign in. Your account becomes active as soon as it is saved.'
+        submit: 'Save my password'
+    reset:
+        invalid: 'This reset link is invalid or has expired. Make a new request.'
+        success: 'Your password has been changed. Sign in with your new password.'
+        request:
+            title: 'Forgot your password'
+            intro: 'Enter the e-mail address of your account. We will send you a link to choose a new password.'
+            submit: 'Send the link'
+        check_email:
+            title: 'Check your inbox'
+            body: 'If an account uses this address, you will receive a link to choose a new password. Check your spam folder too.'
+            expires: 'The link is valid for {duration}.'
+            retry: 'Make a new request'
+        form:
+            title: 'Choose a new password'
+            submit: 'Save the password'
+    password:
+        help: 'At least 12 characters. A phrase of several words is easy to remember and hard to guess.'
+        mismatch: 'The two passwords do not match.'
+        too_short: 'The password must be at least 12 characters long.'
+        too_weak: 'This password is too easy to guess. Make it longer or combine several words.'
+    validation:
+        required: 'This field is required.'
+        email: 'Enter a valid e-mail address, in the format name@domain.com.'
+        choice: 'Choose an option from the list.'
+        too_long: 'This text is too long.'
+    mfa:
+        title: 'Account security'
+        required: 'Your role requires two-step verification. Turn it on to continue.'
+        required_notice: 'Two-step verification is mandatory for your role. Turn it on to access the rest of the application.'
+        required_for_role: 'Two-step verification is mandatory for your role, so it cannot be turned off.'
+        already_enabled: 'Two-step verification is already on.'
+        code_invalid: 'Incorrect code. Enter the 6-digit code currently shown in your app.'
+        code_format: 'The code must have 6 digits.'
+        too_many_attempts: 'Too many attempts. Wait a few minutes before trying again.'
+        disabled: 'Two-step verification is turned off.'
+        not_enrolled: 'Two-step verification is not set up for this account.'
+        status:
+            title: 'Two-step verification'
+            enabled: 'On'
+            disabled: 'Off'
+            pending: 'Setup in progress'
+        start:
+            title: 'Turn on two-step verification'
+            intro: 'On top of your password, you will be asked for a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis…) each time you sign in.'
+            submit: 'Start setup'
+        setup:
+            title: 'Set up your app'
+            step_key: 'In your authenticator app, add an account and enter this key.'
+            key_label: 'Setup key'
+            copy: 'Copy the key'
+            copied: 'Key copied to the clipboard.'
+            copy_failed: 'Copy failed. Select the key and copy it manually.'
+            step_link: 'If the app is installed on this device, you can open it directly.'
+            open_app: 'Open in the authenticator app'
+            step_confirm: 'Enter the 6-digit code shown by the app to finish.'
+            submit: 'Turn on'
+        field:
+            code: '6-digit code'
+            code_help: 'The code changes every 30 seconds.'
+        backup:
+            title: 'Backup codes'
+            intro: 'If you lose access to your app, a backup code lets you sign in once. Generating new codes cancels the old ones.'
+            remaining: '{count, plural, =0 {No backup codes left. Generate new ones.} one {# backup code left.} other {# backup codes left.}}'
+            submit: 'Generate new codes'
+        codes:
+            title: 'Your backup codes'
+            warning: 'Write these codes down and keep them somewhere safe: they will never be shown again. Each code works only once.'
+            enabled: 'Two-step verification is active on your account.'
+            copy: 'Copy the codes'
+            copied: 'Codes copied to the clipboard.'
+            done: 'I have saved my codes'
+        disable:
+            title: 'Turn off two-step verification'
+            intro: 'Your account will then be protected by your password only. Confirm with your password and a code from the app.'
+            submit: 'Turn off'
+        login:
+            title: 'Two-step verification'
+            intro: 'Enter the 6-digit code shown by your authenticator app, or one of your backup codes.'
+            code: 'Verification code'
+            code_help: '6-digit code or backup code.'
+            submit: 'Verify'
+            cancel: 'Cancel and sign out'
+    invitation:
+        revoked: 'This invitation has been cancelled by the agency.'
+        already_accepted: 'This invitation has already been accepted.'
+        expired: 'This invitation has expired. Ask the agency to send you a new one.'
+        email_mismatch: 'This invitation was sent to a different e-mail address. Sign in with the matching account.'
+        invalid_token: 'This invitation link is invalid.'
+    account:
+        closed: 'This account has been closed.'
+    email:
+        invalid: 'This e-mail address is not valid.'
+    locale:
+        unsupported: 'This language is not available.'
+    membership:
+        last_owner: 'The agency must keep at least one owner. Appoint another owner before continuing.'
+    organization:
+        invalid_name: 'The agency name is required and must not exceed 120 characters.'
+        invalid_slug: 'This agency identifier is not valid.'
+    role:
+        unknown: 'This role does not exist.'
+
+# ---------- Account ----------
+account:
+    title: 'My account'
+    signed_in_as: 'Sign-in address'
+    nav:
+        label: 'Account area'
+        account: 'Profile'
+        security: 'Security'
+        organizations: 'Agencies'
+        logout: 'Sign out'
+    field:
+        display_name: 'Display name'
+        locale: 'Language for the interface and e-mails'
+        email_notifications: 'Receive notifications by e-mail'
+        new_email: 'New e-mail address'
+        current_password: 'Current password'
+    locale:
+        fr: 'Français'
+        ar: 'العربية'
+        en: 'English'
+    profile:
+        title: 'Profile'
+        submit: 'Save profile'
+        saved: 'Profile saved.'
+    password:
+        title: 'Password'
+        submit: 'Change password'
+        changed: 'Your password has been changed.'
+        current_invalid: 'The current password is incorrect.'
+    email:
+        title: 'E-mail address'
+        intro: 'We will send a confirmation link to the new address. The change takes effect once you click it, and your current address will be notified.'
+        submit: 'Send the confirmation link'
+        pending: 'Awaiting confirmation'
+        change_requested: 'If this address is available, a confirmation link has just been sent to it. The change takes effect once you click it.'
+        changed: 'Your e-mail address has been changed. Sign in with the new address.'
+        same: 'This is already your current address.'
+        unavailable: 'This address cannot be used.'
+    close:
+        title: 'Close the account'
+        warning: 'Closing is permanent: your personal information is erased, you leave your agencies and all your sessions are ended.'
+        confirm: 'I understand that this action is permanent'
+        confirm_required: 'Tick the box to confirm the closure.'
+        submit: 'Permanently close my account'
+        done: 'Your account has been closed and your personal information erased.'
+        last_owner: 'You are the last owner of an agency. Appoint another owner before closing your account.'
+
+# ---------- Agencies (organisations) ----------
+org:
+    title: 'My agencies'
+    created: 'Agency created. You are its owner.'
+    activated: 'Active agency changed.'
+    none_active: 'First choose the agency you want to work on.'
+    field:
+        name: 'Agency name'
+    create:
+        title: 'Create an agency'
+        submit: 'Create the agency'
+    switcher:
+        title: 'Your agencies'
+        active: 'Active agency'
+        activate: 'Work on this agency'
+        change: 'Change agency'
+        empty: 'You are not part of any agency yet. Create your own below or accept an invitation.'
+    members:
+        title: 'Team'
+        list: 'Members'
+        link: 'Manage the team'
+        you: 'You'
+        change_role: 'Role'
+        change_role_submit: 'Change role'
+        remove: 'Remove'
+        leave: 'Leave the agency'
+    member:
+        role_changed: 'Role changed.'
+        removed: 'Member removed from the agency.'
+        left: 'You have left the agency.'
+    role:
+        owner: 'Owner'
+        manager: 'Manager'
+        agent: 'Agent'
+        assistant: 'Assistant'
+    invitation:
+        title: 'Invite a member'
+        submit: 'Send the invitation'
+        sent: 'Invitation sent.'
+        revoke: 'Cancel the invitation'
+        revoked: 'Invitation cancelled.'
+        accepted: 'Invitation accepted. You are now part of the agency.'
+        already_member: 'This person is already part of the agency.'
+        invalid: 'This invitation cannot be found or is no longer valid.'
+        too_many: 'Too many invitations sent in a short time. Try again later.'
+        pending: 'Pending invitations'
+        none: 'No pending invitations.'
+        expires: 'Expires on'
+        field:
+            email: 'E-mail address of the person'
+            role: 'Role'
+        show:
+            title: 'Invitation'
+            body: 'You are invited to join the following agency, with the role shown.'
+            accept: 'Accept the invitation'
+            back: 'Back to my agencies'
+
+# ---------- Transactional e-mails ----------
+email:
+    footer:
+        automatic: 'This e-mail was sent automatically by eMable. Please do not reply.'
+    link_expires: 'This link is valid for {duration}.'
+    link_fallback: 'If the button does not work, copy this link into your browser:'
+    verify_email:
+        subject: 'Confirm your address and choose your password'
+        intro: 'Welcome to eMable. To activate your account, click the button below: you will confirm your e-mail address, then choose your password.'
+        cta: 'Choose my password'
+        ignore: 'If you did not ask to create an eMable account, ignore this e-mail: no account will be activated and no password will be saved.'
+    account_exists:
+        subject: 'You already have an eMable account'
+        intro: 'Someone, maybe you, tried to create an eMable account with this address. An account already exists: you can sign in or choose a new password.'
+        login: 'Sign in'
+        reset: 'Choose a new password'
+        ignore: 'If this was not you, ignore this e-mail: your account has not been changed.'
+    reset_password:
+        subject: 'Choose a new password'
+        intro: 'You asked to change the password of your eMable account. Use the button below to choose a new one.'
+        cta: 'Choose a new password'
+        ignore: 'If you did not make this request, ignore this e-mail: your password stays the same.'
+    email_change_verify:
+        subject: 'Confirm your new e-mail address'
+        intro: 'You asked to use this address for your eMable account. Confirm it to complete the change.'
+        cta: 'Confirm the new address'
+        ignore: 'If you did not make this request, ignore this e-mail: nothing will be changed.'
+    email_change_notice:
+        subject: 'E-mail address change requested on your account'
+        intro: 'Someone asked to replace the e-mail address of your eMable account. The change only takes effect after confirmation from the new address.'
+        not_you: 'If you did not make this request, change your password right away.'
+        reset: 'Change my password'
+    invitation:
+        subject: 'Invitation to join {organization} on eMable'
+        intro: '{organization} invites you to join its team on eMable.'
+        role: 'Proposed role: {role}'
+        cta: 'View the invitation'
+        expires: 'This invitation expires on {date} (UTC).'
+        ignore: 'If you do not know this agency, ignore this e-mail.'
+
+form:
+    csrf_invalid: 'The form has expired. Reload the page and try again.'

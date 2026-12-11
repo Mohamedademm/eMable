@@ -1,0 +1,14 @@
+{% extends 'email/identity/_layout.html.twig' %}
+
+{% block heading %}{{ 'email.invitation.subject'|trans({organization: organization_name}) }}{% endblock %}
+
+{% block content %}
+<p>{{ 'email.invitation.intro'|trans({organization: organization_name}) }}</p>
+{# Une cle parametree par phrase (ordre des mots libre en AR/RTL) ; le fuseau "(UTC)" vit dans la traduction. #}
+<p id="invitation-role">{{ 'email.invitation.role'|trans({role: ('org.role.' ~ role)|trans}) }}</p>
+<p><a class="button" href="{{ invitation_url }}" id="invitation-link">{{ 'email.invitation.cta'|trans }}</a></p>
+<p class="fallback">{{ 'email.link_fallback'|trans }}<br>
+<a href="{{ invitation_url }}">{{ invitation_url|raw }}</a></p>
+<p class="note" id="invitation-expires">{{ 'email.invitation.expires'|trans({date: expires_at|date('Y-m-d H:i', 'UTC')}) }}</p>
+<p class="note">{{ 'email.invitation.ignore'|trans }}</p>
+{% endblock %}

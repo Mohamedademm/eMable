@@ -1,0 +1,40 @@
+{%- set locale = app.request.locale -%}
+<!DOCTYPE html>
+<html lang="{{ locale }}" dir="{{ locale == 'ar' ? 'rtl' : 'ltr' }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{{ 'meta.title'|trans }}{% endblock %}</title>
+        <meta name="description" content="{% block description %}{{ 'meta.description'|trans }}{% endblock %}">
+        {% block meta %}{% endblock %}
+        <meta name="color-scheme" content="light dark">
+        <meta name="csp-nonce" content="{{ csp_nonce() }}">
+        {# Anti-flash : applique le theme (choix memorise, sinon preference systeme) avant le premier rendu. #}
+        <script nonce="{{ csp_nonce() }}">
+            (function () {
+                var t = null;
+                try { t = localStorage.getItem('emable-theme'); } catch (e) {}
+                if (t !== 'dark' && t !== 'light') {
+                    t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            })();
+        </script>
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173B67'/%3E%3Cpath d='M7 15 16 8l9 7M10 13v11h12V13' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        {% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app', {nonce: csp_nonce()}) }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body>
+        <a class="skip-link" href="#contenu">{{ 'nav.skip'|trans }}</a>
+        {{ include('_partials/_header.html.twig') }}
+        <main id="contenu" tabindex="-1">
+            {% block body %}{% endblock %}
+        </main>
+        {{ include('_partials/_footer.html.twig') }}
+    </body>
+</html>

@@ -1,0 +1,18 @@
+# Messages des contraintes du module Identity (domaine validators). Meme texte que dans messages :
+# le theme identity/_form_theme.html.twig affiche la cle traduite dans messages.
+account:
+    close:
+        confirm_required: 'Tick the box to confirm the closure.'
+    password:
+        current_invalid: 'The current password is incorrect.'
+identity:
+    mfa:
+        code_format: 'The code must have 6 digits.'
+    password:
+        too_short: 'The password must be at least 12 characters long.'
+        too_weak: 'This password is too easy to guess. Make it longer or combine several words.'
+    validation:
+        choice: 'Choose an option from the list.'
+        email: 'Enter a valid e-mail address, in the format name@domain.com.'
+        required: 'This field is required.'
+        too_long: 'This text is too long.'

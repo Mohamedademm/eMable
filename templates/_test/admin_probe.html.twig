@@ -1,0 +1,5 @@
+{# Environnement de TEST uniquement (config/routes/identity_test.yaml, when@test) : sonde de l'acces /admin.
+   Hors templates/identity : ce n'est pas une interface livree, ses marqueurs ne sont pas traduits. #}
+{% extends 'identity/_layout.html.twig' %}
+{% block page_title %}admin probe{% endblock %}
+{% block identity_content %}<p id="admin-probe">admin-probe-ok</p>{% endblock %}

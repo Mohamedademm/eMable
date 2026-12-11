@@ -1,0 +1,30 @@
+# Limiteurs applicatifs (la connexion utilise security.firewalls.main.login_throttling).
+# Utilises par la tache 1.B : cle = IP (+ identifiant normalise quand il existe).
+framework:
+    rate_limiter:
+        registration:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
+        password_reset_request:
+            policy: sliding_window
+            limit: 3
+            interval: '15 minutes'
+        verification_email_resend:
+            policy: sliding_window
+            limit: 3
+            interval: '15 minutes'
+        invitation_send:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+        mfa_setup:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+        # Lot 2.0 : mot de passe ACTUEL demande par les formulaires du compte (mot de passe, e-mail,
+        # fermeture, desactivation MFA). Cle = utilisateur ; un succes remet le compteur a zero.
+        current_password:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'

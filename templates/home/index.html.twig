@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+            <h1 id="hero-title">{{ 'home.hero.title'|trans }}</h1>
+            <p class="hero__lead">{{ 'home.hero.lead'|trans }}</p>
+
+            {# Coquille : la recherche sera branchee plus tard ; champs et libelles sont deja definitifs. #}
+            <form class="search-panel" id="recherche" role="search" method="get" action="{{ path('app_home') }}"
+                  aria-label="{{ 'search.label'|trans }}">
+                <fieldset class="segmented">
+                    <legend class="visually-hidden">{{ 'search.transaction'|trans }}</legend>
+                    <label>
+                        <input type="radio" name="transaction" value="buy" {{ transaction == 'buy' ? 'checked' }}>
+                        <span>{{ 'search.buy'|trans }}</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="transaction" value="rent" {{ transaction == 'rent' ? 'checked' }}>
+                        <span>{{ 'search.rent'|trans }}</span>
+                    </label>
+                </fieldset>
+
+                <div class="search-panel__fields">
+                    <div class="field">
+                        <label class="field__label" for="search-place">{{ 'search.place.label'|trans }}</label>
+                        <input class="input" type="text" id="search-place" name="place" autocomplete="off"
+                               placeholder="{{ 'search.place.placeholder'|trans }}">
+                    </div>
+                    <div class="field">
+                        <label class="field__label" for="search-type">{{ 'search.type.label'|trans }}</label>
+                        <select class="select" id="search-type" name="type">
+                            <option value="">{{ 'search.type.any'|trans }}</option>
+                            {% for type in ['apartment', 'house', 'land', 'shop', 'office'] %}
+                                <option value="{{ type }}">{{ ('property.' ~ type ~ '.name')|trans }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field__label" for="search-budget">{{ 'search.budget.label'|trans }}</label>
+                        <input class="input" type="number" id="search-budget" name="budget" min="0" step="1000"
+                               inputmode="numeric">
+                    </div>
+                    <button class="btn btn--primary" type="submit">
+                        {{ include('_partials/_icon.html.twig', {name: 'search'}) }}
+                        {{ 'search.submit'|trans }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="section" aria-labelledby="types-title">
+        <div class="container">
+            <h2 id="types-title">{{ 'home.types.title'|trans }}</h2>
+            <p class="section__intro">{{ 'home.types.intro'|trans }}</p>
+            <ul class="types" role="list">
+                {% for type in ['apartment', 'house', 'land', 'shop', 'office'] %}
+                    <li class="type-item">
+                        {{ include('_partials/_icon.html.twig', {name: type}) }}
+                        <div>
+                            <h3>{{ ('property.' ~ type ~ '.name')|trans }}</h3>
+                            <p>{{ ('property.' ~ type ~ '.desc')|trans }}</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+{% endblock %}

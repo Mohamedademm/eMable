@@ -1,0 +1,17 @@
+# Second facteur (scheb/2fa) avec prefixe de langue (fr|ar|en) : la page herite de la langue et de la
+# direction (RTL pour l'arabe) de la connexion. La langue du routeur est "collante" (LocaleListener) :
+# les redirections vers 2fa_login / 2fa_login_check reprennent la langue de la requete en cours.
+2fa_login:
+    path: /{_locale}/2fa
+    requirements:
+        _locale: 'fr|ar|en'
+    defaults:
+        _controller: "scheb_two_factor.form_controller::form"
+        _locale: fr
+
+2fa_login_check:
+    path: /{_locale}/2fa_check
+    requirements:
+        _locale: 'fr|ar|en'
+    defaults:
+        _locale: fr

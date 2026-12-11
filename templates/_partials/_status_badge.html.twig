@@ -1,0 +1,5 @@
+{# Badge de statut d'annonce : couleur + icone + texte (jamais la couleur seule). #}
+<span class="badge badge--{{ status }}">
+    {{ include('_partials/_icon.html.twig', {name: status}) }}
+    {{ ('listing.status.' ~ status)|trans }}
+</span>

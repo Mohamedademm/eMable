@@ -1,0 +1,23 @@
+{# Selecteur de langue : garde la page courante (route + parametres + requete). Rechargement complet
+   (data-turbo="false") pour que lang/dir de <html> soient recalcules par le serveur. #}
+{%- set route = app.request.attributes.get('_route') -%}
+{%- set params = app.request.attributes.get('_route_params')|default({}) -%}
+{%- if route is null or params._locale is not defined -%}
+    {%- set route = 'app_home' -%}
+    {%- set params = {} -%}
+{%- endif -%}
+{#- Liste blanche des parametres de requete conserves ; les parametres de route priment. -#}
+{%- set allowed_query = ['transaction', 'q', 'page', 'sort'] -%}
+{%- set languages = {fr: {code: 'FR', name: 'Français'}, ar: {code: 'ع', name: 'العربية'}, en: {code: 'EN', name: 'English'}} -%}
+<nav class="lang-switch" aria-label="{{ 'nav.language'|trans }}">
+    <ul role="list">
+        {% for locale, lang in languages %}
+            <li>
+                <a href="{{ path(route, app.request.query.all|filter((v, k) => k in allowed_query and v is not iterable)|merge(params)|merge({_locale: locale})) }}"
+                   hreflang="{{ locale }}" lang="{{ locale }}"
+                   {% if locale == app.request.locale %}aria-current="true"{% endif %}
+                   data-turbo="false">{{ lang.code }}<span class="visually-hidden"> {{ lang.name }}</span></a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>

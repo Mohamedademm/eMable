@@ -1,0 +1,20 @@
+{% extends 'identity/_layout.html.twig' %}
+{% form_theme form 'identity/_form_theme.html.twig' %}
+
+{% block identity_layout %}card{% endblock %}
+{% block page_title %}{{ 'identity.reset.form.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<section class="identity-card" aria-labelledby="reset-title">
+    <header class="identity-card__header">
+        <h1 id="reset-title">{{ 'identity.reset.form.title'|trans }}</h1>
+    </header>
+    {{ form_start(form, {attr: {class: 'form-stack', 'data-turbo': 'false'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.plainPassword.first) }}
+        {{ form_row(form.plainPassword.second) }}
+        {{ form_errors(form.plainPassword) }}
+        <button class="btn btn--primary btn--block" type="submit">{{ 'identity.reset.form.submit'|trans }}</button>
+    {{ form_end(form) }}
+</section>
+{% endblock %}

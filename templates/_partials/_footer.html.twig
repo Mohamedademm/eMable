@@ -1,0 +1,12 @@
+<footer class="site-footer">
+    <div class="container site-footer__inner">
+        <div>
+            <p class="brand">
+                {{ include('_partials/_icon.html.twig', {name: 'logo'}) }}
+                <span>eMable</span>
+            </p>
+            <p>{{ 'footer.tagline'|trans }}</p>
+        </div>
+        <p>{{ 'footer.copyright'|trans({year: 'now'|date('Y')}) }}</p>
+    </div>
+</footer>

@@ -1,0 +1,172 @@
+/* Base : reset leger, typographie, focus, utilitaires. Proprietes logiques pour le RTL. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-block-size: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+:lang(ar) body,
+:lang(ar) input,
+:lang(ar) select,
+:lang(ar) button,
+:lang(ar) textarea {
+    font-family: var(--font-arabic);
+}
+
+/* L'arabe se lit mieux avec un interligne plus genereux et sans approche serree. */
+:lang(ar) body {
+    line-height: 1.75;
+}
+
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3 {
+    letter-spacing: 0;
+    font-family: var(--font-arabic);
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+}
+
+h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: var(--text-xl); font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-size: var(--text-lg); font-weight: 600; }
+
+p {
+    margin: 0;
+    max-inline-size: 68ch;
+}
+
+a {
+    color: var(--color-link);
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+img,
+svg {
+    display: block;
+    max-inline-size: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+:where(ul[role="list"]),
+:where(ol[role="list"]) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Focus visible : anneau double (offset de la couleur du fond) pour rester lisible partout */
+:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+main:focus {
+    outline: none;
+}
+
+/* Lien d'evitement */
+.skip-link {
+    position: absolute;
+    inset-inline-start: var(--space-4);
+    inset-block-start: var(--space-2);
+    z-index: 100;
+    padding: var(--space-3) var(--space-4);
+    min-block-size: var(--target-min);
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+/* L attribut hidden l emporte toujours (ex. bouton copier masque sans JavaScript). */
+[hidden] {
+    display: none !important;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.container {
+    inline-size: 100%;
+    max-inline-size: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+    .container {
+        padding-inline: var(--space-6);
+    }
+}
+
+/* Les icones directionnelles se retournent en RTL */
+[dir="rtl"] .icon-flip {
+    transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

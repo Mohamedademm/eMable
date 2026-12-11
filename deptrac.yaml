@@ -1,0 +1,28 @@
+# Frontieres du monolithe modulaire (cahier §8.3-8.4).
+# Un module metier ne depend que de Shared ; Shared ne depend d'aucun module ;
+# la couche Web (src/Controller) orchestre les modules.
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - { name: Shared,        collectors: [{ type: directory, value: src/Shared/.* }] }
+    - { name: Identity,      collectors: [{ type: directory, value: src/Identity/.* }] }
+    - { name: Property,      collectors: [{ type: directory, value: src/Property/.* }] }
+    - { name: Search,        collectors: [{ type: directory, value: src/Search/.* }] }
+    - { name: CRM,           collectors: [{ type: directory, value: src/CRM/.* }] }
+    - { name: Communication, collectors: [{ type: directory, value: src/Communication/.* }] }
+    - { name: Billing,       collectors: [{ type: directory, value: src/Billing/.* }] }
+    - { name: Cms,           collectors: [{ type: directory, value: src/Cms/.* }] }
+    - { name: Admin,         collectors: [{ type: directory, value: src/Admin/.* }] }
+    - { name: Web,           collectors: [{ type: directory, value: src/Controller/.* }] }
+  ruleset:
+    Shared: ~
+    Identity: [Shared]
+    Property: [Shared, Identity]
+    Search: [Shared, Property]
+    CRM: [Shared, Identity, Property]
+    Communication: [Shared, Identity]
+    Billing: [Shared, Identity]
+    Cms: [Shared]
+    Admin: [Shared, Identity, Property, CRM, Communication, Billing, Cms]
+    Web: [Shared, Identity, Property, Search, CRM, Communication, Billing, Cms, Admin]

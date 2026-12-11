@@ -1,0 +1,20 @@
+{# Page IDENTIQUE que l adresse existe ou non (jeton factice si besoin) : anti-enumeration. #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block identity_layout %}card{% endblock %}
+{% block page_title %}{{ 'identity.reset.check_email.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<section class="identity-card" aria-labelledby="reset-check-title">
+    <header class="identity-card__header">
+        <span class="identity-card__icon">{{ include('_partials/_icon.html.twig', {name: 'success'}) }}</span>
+        <h1 id="reset-check-title">{{ 'identity.reset.check_email.title'|trans }}</h1>
+    </header>
+    <p id="reset-check-message">{{ 'identity.reset.check_email.body'|trans }}</p>
+    <p class="identity-card__note">{{ 'identity.reset.check_email.expires'|trans({duration: reset_token.expirationMessageKey|trans(reset_token.expirationMessageData, 'ResetPasswordBundle')}) }}</p>
+    <footer class="identity-card__footer">
+        <p><a href="{{ path('app_forgot_password_request') }}">{{ 'identity.reset.check_email.retry'|trans }}</a></p>
+        <p><a href="{{ path('app_login') }}">{{ 'identity.check_email.login'|trans }}</a></p>
+    </footer>
+</section>
+{% endblock %}

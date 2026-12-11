@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'styleguide.title'|trans }} | eMable{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+<div class="container">
+    <section class="sg-section" aria-labelledby="sg-title">
+        <h1 id="sg-title">{{ 'styleguide.title'|trans }}</h1>
+        <p class="section__intro">{{ 'styleguide.intro'|trans }}</p>
+    </section>
+
+    <section class="sg-section" aria-labelledby="sg-colors">
+        <h2 id="sg-colors">{{ 'styleguide.colors'|trans }}</h2>
+        <ul class="sg-grid" role="list">
+            {% for token in ['bg', 'surface', 'surface-2', 'primary', 'accent', 'accent-2', 'text', 'text-2', 'border', 'success', 'warning', 'danger'] %}
+                <li class="swatch">
+                    <span class="swatch__chip swatch__chip--{{ token }}"></span>
+                    <code dir="ltr">--color-{{ token }}</code>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="sg-section" aria-labelledby="sg-buttons">
+        <h2 id="sg-buttons">{{ 'styleguide.buttons'|trans }}</h2>
+        <div class="sg-row">
+            <button class="btn btn--primary" type="button">{{ 'styleguide.btn.publish'|trans }}</button>
+            <button class="btn btn--secondary" type="button">{{ 'styleguide.btn.save_draft'|trans }}</button>
+            <button class="btn btn--ghost" type="button">{{ 'styleguide.btn.cancel'|trans }}</button>
+            <button class="btn btn--danger" type="button">{{ 'styleguide.btn.delete'|trans }}</button>
+            <button class="btn btn--primary" type="button" disabled>{{ 'styleguide.btn.disabled'|trans }}</button>
+            <a class="btn btn--secondary" href="{{ path('app_home') }}">
+                {{ 'styleguide.btn.back_home'|trans }}
+                {{ include('_partials/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}
+            </a>
+        </div>
+    </section>
+
+    <section class="sg-section" aria-labelledby="sg-fields">
+        <h2 id="sg-fields">{{ 'styleguide.fields'|trans }}</h2>
+        <form class="sg-stack" action="#sg-fields" method="get" novalidate>
+            <div class="field">
+                <label class="field__label" for="sg-title-input">{{ 'styleguide.field.title.label'|trans }}</label>
+                <input class="input" id="sg-title-input" type="text" aria-describedby="sg-title-hint">
+                <span class="field__hint" id="sg-title-hint">{{ 'styleguide.field.title.hint'|trans }}</span>
+            </div>
+            <div class="field">
+                <label class="field__label" for="sg-price">{{ 'styleguide.field.price.label'|trans }}</label>
+                <input class="input" id="sg-price" type="text" inputmode="numeric" value="12,5"
+                       aria-invalid="true" aria-describedby="sg-price-error">
+                <span class="field__error" id="sg-price-error">
+                    {{ include('_partials/_icon.html.twig', {name: 'error'}) }}
+                    {{ 'styleguide.field.price.error'|trans }}
+                </span>
+            </div>
+            <div class="field">
+                <label class="field__label" for="sg-governorate">{{ 'styleguide.field.governorate.label'|trans }}</label>
+                <select class="select" id="sg-governorate">
+                    <option>{{ 'styleguide.field.governorate.tunis'|trans }}</option>
+                    <option>{{ 'styleguide.field.governorate.sfax'|trans }}</option>
+                    <option>{{ 'styleguide.field.governorate.sousse'|trans }}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="sg-ref">{{ 'styleguide.field.ref.label'|trans }}</label>
+                <input class="input" id="sg-ref" type="text" value="EM-2026-000123" disabled>
+            </div>
+            <label class="check">
+                <input type="checkbox" checked>
+                {{ 'styleguide.field.alerts'|trans }}
+            </label>
+        </form>
+    </section>
+
+    <section class="sg-section" aria-labelledby="sg-badges">
+        <h2 id="sg-badges">{{ 'styleguide.badges'|trans }}</h2>
+        <ul class="sg-row" role="list">
+            {% for status in statuses %}
+                <li>{{ include('_partials/_status_badge.html.twig', {status: status}) }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="sg-section" aria-labelledby="sg-card">
+        <h2 id="sg-card">{{ 'styleguide.card'|trans }}</h2>
+        <div class="sg-grid">
+            <article class="listing-card">
+                <div class="listing-card__media">
+                    {{ include('_partials/_icon.html.twig', {name: 'image'}) }}
+                    {{ include('_partials/_status_badge.html.twig', {status: 'published'}) }}
+                </div>
+                <div class="listing-card__body">
+                    <p class="listing-card__price">{{ 'listing.price'|trans({amount: 385000}) }}</p>
+                    <h3 class="listing-card__title"><a href="#sg-card">{{ 'styleguide.sample.title'|trans }}</a></h3>
+                    <p class="listing-card__place">
+                        {{ include('_partials/_icon.html.twig', {name: 'pin'}) }}
+                        {{ 'styleguide.sample.place'|trans }}
+                    </p>
+                    <dl class="listing-card__facts">
+                        <div><dt>{{ 'listing.surface'|trans }}</dt><dd>{{ 'listing.surface_value'|trans({m2: 128}) }}</dd></div>
+                        <div><dt>{{ 'listing.rooms'|trans }}</dt><dd>{{ 'listing.rooms_value'|trans({count: 4}) }}</dd></div>
+                    </dl>
+                </div>
+            </article>
+
+            <div class="listing-card" aria-busy="true">
+                <span class="visually-hidden" role="status">{{ 'styleguide.loading'|trans }}</span>
+                <span class="skeleton skeleton--media" aria-hidden="true"></span>
+                <div class="listing-card__body" aria-hidden="true">
+                    <span class="skeleton skeleton--price"></span>
+                    <span class="skeleton skeleton--line"></span>
+                    <span class="skeleton skeleton--line skeleton--short"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section" aria-labelledby="sg-alerts">
+        <h2 id="sg-alerts">{{ 'styleguide.alerts'|trans }}</h2>
+        <div class="sg-stack">
+            {% for tone in ['info', 'success', 'warning', 'error'] %}
+                <div class="alert alert--{{ tone }}">
+                    {{ include('_partials/_icon.html.twig', {name: tone}) }}
+                    <div>
+                        <p class="alert__title">{{ ('styleguide.alert.' ~ tone ~ '.title')|trans }}</p>
+                        <p>{{ ('styleguide.alert.' ~ tone ~ '.body')|trans }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

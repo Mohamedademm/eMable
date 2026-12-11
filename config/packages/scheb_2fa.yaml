@@ -1,0 +1,18 @@
+# Configuration : vendor/scheb/2fa-bundle/DependencyInjection/Configuration.php (v8).
+# MFA TOTP obligatoire pour ROLE_ADMIN / ROLE_SUPER_ADMIN (blocage applique par la tache 1.B).
+scheb_two_factor:
+    security_tokens:
+        - Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken
+        - Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken
+    # Anti-rejeu : un code TOTP deja utilise est refuse pendant sa fenetre de validite.
+    code_reuse_cache: cache.app
+    code_reuse_cache_duration: 90
+    totp:
+        enabled: true
+        issuer: 'eMable'
+        # Tolerance d'horloge en secondes (une demi-periode).
+        leeway: 15
+        # Gabarit du 2e facteur (tache 1.B) : composants du styleguide, cles de traduction.
+        template: identity/security/2fa_form.html.twig
+    backup_codes:
+        enabled: true

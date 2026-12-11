@@ -1,0 +1,4 @@
+# أخطاء تسجيل الدخول الخاصة بـ eMable (UserChecker)، نطاق security.
+auth:
+    email_not_verified: 'أكّد بريدك الإلكتروني أولًا: افتح الرابط الذي وصلك بعد التسجيل.'
+    account_closed: 'تم إغلاق هذا الحساب.'

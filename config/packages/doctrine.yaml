@@ -1,0 +1,73 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+
+        # IMPORTANT: You MUST configure your server version,
+        # either here or in the DATABASE_URL env var (see .env file)
+        #server_version: '16'
+
+        profiling_collect_backtrace: '%kernel.debug%'
+
+        # Lot 2 : type tsvector (colonne de recherche plein texte tenue par un trigger) ; les sequences de references
+        # publiques (listing_reference_seq, property_reference_seq) sont creees par migration, pas par Doctrine.
+        types:
+            tsvector: App\Property\Infrastructure\Doctrine\Type\TsVectorType
+        mapping_types:
+            tsvector: tsvector
+        schema_filter: '~^(?!.*_reference_seq$)~'
+    orm:
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore
+        identity_generation_preferences:
+            Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
+        auto_mapping: true
+        mappings:
+            App:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\Entity'
+            Identity:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Identity/Domain'
+                prefix: 'App\Identity\Domain'
+            Property:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Property/Domain'
+                prefix: 'App\Property\Domain'
+            Shared:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Shared/Domain'
+                prefix: 'App\Shared\Domain'
+        filters:
+            # Isolation multi-organisation (L1-b) : pilote par OrganizationFilterControl.
+            organization:
+                class: App\Shared\Infrastructure\Doctrine\OrganizationFilter
+                enabled: false
+
+when@test:
+    doctrine:
+        dbal:
+            # "TEST_TOKEN" is typically set by ParaTest
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool
+
+    framework:
+        cache:
+            pools:
+                doctrine.result_cache_pool:
+                    adapter: cache.app
+                doctrine.system_cache_pool:
+                    adapter: cache.system

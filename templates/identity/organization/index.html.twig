@@ -1,0 +1,61 @@
+{# Mes agences : selecteur d organisation active + creation (le createur devient owner). #}
+{% extends 'identity/_layout.html.twig' %}
+{% form_theme create_form 'identity/_form_theme.html.twig' %}
+
+{% block page_title %}{{ 'org.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<header class="page-head">
+    <h1>{{ 'org.title'|trans }}</h1>
+</header>
+
+<section class="settings settings--wide" aria-labelledby="org-list-title">
+    <div class="settings__intro">
+        <h2 id="org-list-title">{{ 'org.switcher.title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        {% if memberships is empty %}
+            <p class="empty-state" id="org-empty">{{ 'org.switcher.empty'|trans }}</p>
+        {% else %}
+            <ul role="list" class="row-list" id="org-switcher">
+                {% for membership in memberships %}
+                    {% set organization = membership.organization %}
+                    {% set is_active = organization.id.toRfc4122 == active_organization_id %}
+                    <li class="row-list__item{{ is_active ? ' row-list__item--active' }}" data-organization="{{ organization.id }}">
+                        <div class="row-list__main">
+                            <strong class="row-list__title">{{ organization.name }}</strong>
+                            <span class="badge badge--role">{{ ('org.role.' ~ membership.role.value)|trans }}</span>
+                        </div>
+                        <div class="row-list__actions">
+                            {% if is_active %}
+                                <span class="badge badge--success" aria-current="true">{{ include('_partials/_icon.html.twig', {name: 'published'}) }}{{ 'org.switcher.active'|trans }}</span>
+                                <a class="btn btn--secondary" href="{{ path('app_organization_members') }}">{{ 'org.members.link'|trans }}</a>
+                            {% else %}
+                                <form method="post" action="{{ path('app_organization_activate', {id: organization.id}) }}" data-turbo="false">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('organization_activate') }}">
+                                    <button class="btn btn--secondary" type="submit">{{ 'org.switcher.activate'|trans }}<span class="visually-hidden"> {{ organization.name }}</span></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</section>
+
+<section class="settings" aria-labelledby="org-create-title">
+    <div class="settings__intro">
+        <h2 id="org-create-title">{{ 'org.create.title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        {{ form_start(create_form, {attr: {class: 'form-stack', id: 'org-create-form', 'data-turbo': 'false'}}) }}
+            {{ form_errors(create_form) }}
+            {{ form_row(create_form.name) }}
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'org.create.submit'|trans }}</button>
+            </div>
+        {{ form_end(create_form) }}
+    </div>
+</section>
+{% endblock %}

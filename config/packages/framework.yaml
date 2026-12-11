@@ -1,0 +1,23 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Liste blanche des noms d'hote (anti Host-header poisoning : les liens des e-mails de reset,
+    # verification et invitation sont construits depuis l'hote de la requete). REGEX a definir en prod.
+    trusted_hosts: ['%env(TRUSTED_HOSTS)%']
+
+    # Note that the session will be started ONLY if you read or write from it.
+    # Cookie de session : Secure si HTTPS (auto), SameSite=Lax, HttpOnly (cahier §11.1).
+    session:
+        cookie_secure: auto
+        cookie_samesite: lax
+        cookie_httponly: true
+
+    #esi: true
+    #fragments: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

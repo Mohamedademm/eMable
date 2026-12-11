@@ -1,0 +1,20 @@
+{# Navigation du compte (utilisateur connecte). Deconnexion : POST + CSRF "logout". #}
+{%- set current_route = app.request.attributes.get('_route') -%}
+{%- set items = [
+    {route: 'app_account', prefixes: ['app_account'], label: 'account.nav.account'},
+    {route: 'app_mfa', prefixes: ['app_mfa'], label: 'account.nav.security'},
+    {route: 'app_organizations', prefixes: ['app_organization', 'app_invitation', 'app_membership'], label: 'account.nav.organizations'},
+] -%}
+<nav class="account-nav" aria-label="{{ 'account.nav.label'|trans }}">
+    <ul role="list" class="account-nav__list">
+        {% for item in items %}
+            <li><a class="account-nav__link" href="{{ path(item.route) }}"{% if current_route is not null and item.prefixes|filter(p => current_route starts with p)|length > 0 %} aria-current="page"{% endif %}>{{ item.label|trans }}</a></li>
+        {% endfor %}
+        <li class="account-nav__logout">
+            <form method="post" action="{{ path('_logout_main') }}" data-turbo="false">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                <button class="account-nav__link account-nav__button" type="submit">{{ 'account.nav.logout'|trans }}</button>
+            </form>
+        </li>
+    </ul>
+</nav>

@@ -1,0 +1,16 @@
+{# Messages flash : la valeur est une cle de traduction (domaine messages). Couleur + icone + texte. #}
+{% set tones = {success: 'success', error: 'error', warning: 'warning', info: 'info'} %}
+{% set flashes = app.flashes %}
+{% if flashes is not empty %}
+    <div class="identity__flashes">
+        {% for type, messages in flashes %}
+            {% for message in messages %}
+                {% set tone = tones[type]|default('info') %}
+                <div class="alert alert--{{ tone }}" role="{{ tone == 'error' ? 'alert' : 'status' }}">
+                    {{ include('_partials/_icon.html.twig', {name: tone}) }}
+                    <div><p>{{ message|trans }}</p></div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

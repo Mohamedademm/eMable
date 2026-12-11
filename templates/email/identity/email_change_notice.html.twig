@@ -1,0 +1,12 @@
+{# Alerte envoyee a l ANCIENNE adresse lors d une demande de changement d e-mail. #}
+{% extends 'email/identity/_layout.html.twig' %}
+
+{% block heading %}{{ 'email.email_change_notice.subject'|trans }}{% endblock %}
+
+{% block content %}
+<p>{{ 'email.email_change_notice.intro'|trans }}</p>
+<p><strong>{{ 'email.email_change_notice.not_you'|trans }}</strong></p>
+<p><a class="button" href="{{ reset_url }}" id="reset-link">{{ 'email.email_change_notice.reset'|trans }}</a></p>
+<p class="fallback">{{ 'email.link_fallback'|trans }}<br>
+<a href="{{ reset_url }}">{{ reset_url|raw }}</a></p>
+{% endblock %}

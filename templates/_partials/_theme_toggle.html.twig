@@ -1,0 +1,7 @@
+<button type="button" class="theme-toggle"
+        data-controller="theme" data-action="theme#toggle"
+        aria-pressed="false">
+    {{ include('_partials/_icon.html.twig', {name: 'moon', class: 'icon-moon'}) }}
+    {{ include('_partials/_icon.html.twig', {name: 'sun', class: 'icon-sun'}) }}
+    <span class="visually-hidden">{{ 'theme.dark'|trans }}</span>
+</button>

@@ -1,0 +1,13 @@
+{# Envoye quand quelqu un tente de s inscrire avec une adresse deja utilisee (anti-enumeration). #}
+{% extends 'email/identity/_layout.html.twig' %}
+
+{% block heading %}{{ 'email.account_exists.subject'|trans }}{% endblock %}
+
+{% block content %}
+<p>{{ 'email.account_exists.intro'|trans }}</p>
+<p><a class="button" href="{{ login_url }}" id="login-link">{{ 'email.account_exists.login'|trans }}</a></p>
+<p class="fallback"><a href="{{ login_url }}">{{ login_url|raw }}</a></p>
+<p><a class="button button--secondary" href="{{ reset_url }}" id="reset-link">{{ 'email.account_exists.reset'|trans }}</a></p>
+<p class="fallback"><a href="{{ reset_url }}">{{ reset_url|raw }}</a></p>
+<p class="note">{{ 'email.account_exists.ignore'|trans }}</p>
+{% endblock %}

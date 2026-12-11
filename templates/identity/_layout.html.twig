@@ -1,0 +1,26 @@
+{# Gabarit des parcours Identity. Pages privees ou transactionnelles : jamais indexees.
+   Deux mises en page (bloc "identity_layout") :
+   - "app" (defaut) : espace compte, navigation laterale des 1024 px, rangee en haut en dessous ;
+   - "card" : parcours courts (connexion, inscription, reinitialisation, 2FA, invitation), une carte centree.
+   Le controleur Stimulus "focus-error" place le focus sur le premier champ en erreur apres un envoi. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ block('page_title') }} · eMable{% endblock %}
+
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+{%- set layout = block('identity_layout')|trim -%}
+{%- set signed_in = is_granted('IS_AUTHENTICATED_FULLY') -%}
+<div class="container identity identity--{{ layout == 'card' ? 'card' : 'app' }}{{ signed_in ? ' identity--signed-in' }}" data-controller="focus-error">
+    {% if signed_in %}
+        {{ include('identity/_account_nav.html.twig') }}
+    {% endif %}
+    <div class="identity__main">
+        {{ include('identity/_flashes.html.twig') }}
+        {% block identity_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block identity_layout %}app{% endblock %}

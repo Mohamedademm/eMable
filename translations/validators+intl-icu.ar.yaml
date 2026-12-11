@@ -1,0 +1,18 @@
+# Messages des contraintes du module Identity (domaine validators). Meme texte que dans messages :
+# le theme identity/_form_theme.html.twig affiche la cle traduite dans messages.
+account:
+    close:
+        confirm_required: 'حدّد المربّع لتأكيد الإغلاق.'
+    password:
+        current_invalid: 'كلمة المرور الحالية غير صحيحة.'
+identity:
+    mfa:
+        code_format: 'يجب أن يتكوّن الرمز من 6 أرقام.'
+    password:
+        too_short: 'يجب أن تتكوّن كلمة المرور من 12 حرفًا على الأقل.'
+        too_weak: 'كلمة المرور هذه سهلة التخمين. أطِلها أو اجمع بين عدة كلمات.'
+    validation:
+        choice: 'اختر أحد الخيارات من القائمة.'
+        email: 'أدخل بريدًا إلكترونيًا صالحًا.'
+        required: 'هذا الحقل إلزامي.'
+        too_long: 'هذا النص طويل جدًا.'

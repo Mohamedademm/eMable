@@ -1,0 +1,42 @@
+{% extends 'identity/_layout.html.twig' %}
+
+{% block identity_layout %}card{% endblock %}
+{% block page_title %}{{ 'identity.login.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<section class="identity-card" aria-labelledby="login-title">
+    <header class="identity-card__header">
+        <h1 id="login-title">{{ 'identity.login.title'|trans }}</h1>
+        <p class="identity-card__intro">{{ 'identity.login.intro'|trans }}</p>
+    </header>
+
+    {% if error %}
+        {# Message generique (domaine "security") : ne revele pas si le compte existe. #}
+        <div class="alert alert--error" role="alert" id="login-error">
+            {{ include('_partials/_icon.html.twig', {name: 'error'}) }}
+            <div><p>{{ error.messageKey|trans(error.messageData, 'security') }}</p></div>
+        </div>
+    {% endif %}
+
+    <form class="form-stack" method="post" action="{{ path('app_login') }}" novalidate data-turbo="false">
+        <div class="field">
+            <label class="field__label" for="username">{{ 'identity.field.email'|trans }}</label>
+            <input class="input" type="email" id="username" name="_username" value="{{ last_username }}"
+                   autocomplete="username" spellcheck="false" autocapitalize="none" required autofocus{% if error %} aria-invalid="true" aria-describedby="login-error"{% endif %}>
+        </div>
+        <div class="field">
+            <label class="field__label" for="password">{{ 'identity.field.password'|trans }}</label>
+            <input class="input" type="password" id="password" name="_password"
+                   autocomplete="current-password" required{% if error %} aria-invalid="true" aria-describedby="login-error"{% endif %}>
+            <a class="field__aside" href="{{ path('app_forgot_password_request') }}">{{ 'identity.login.forgot'|trans }}</a>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" data-controller="csrf-protection">
+        <button class="btn btn--primary btn--block" type="submit">{{ 'identity.login.submit'|trans }}</button>
+    </form>
+
+    <footer class="identity-card__footer">
+        <p>{{ 'identity.login.no_account'|trans }} <a href="{{ path('app_register') }}">{{ 'identity.login.register'|trans }}</a></p>
+        <p><a href="{{ path('app_verify_resend') }}">{{ 'identity.login.resend'|trans }}</a></p>
+    </footer>
+</section>
+{% endblock %}

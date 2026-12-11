@@ -1,0 +1,406 @@
+meta:
+    title: 'eMable : acheter ou louer un bien immobilier en Tunisie'
+    description: 'Appartements, villas, terrains et locaux à vendre ou à louer en Tunisie. Chaque annonce est vérifiée avant publication.'
+
+nav:
+    skip: 'Aller au contenu principal'
+    home: 'Accueil'
+    main: 'Navigation principale'
+    buy: 'Acheter'
+    rent: 'Louer'
+    language: 'Langue'
+
+theme:
+    dark: 'Thème sombre'
+
+home:
+    hero:
+        title: 'Acheter ou louer en Tunisie, sur des annonces vérifiées'
+        lead: 'Chaque annonce est relue par notre équipe avant d’être publiée. Cherchez par ville, type de bien et budget.'
+    types:
+        title: 'Types de biens'
+        intro: 'Du studio en centre-ville au terrain à bâtir, trouvez le bien qui correspond à votre projet.'
+
+search:
+    label: 'Rechercher un bien'
+    transaction: 'Type de transaction'
+    buy: 'Acheter'
+    rent: 'Louer'
+    place:
+        label: 'Ville, gouvernorat ou quartier'
+        placeholder: 'Ex. La Marsa, Sfax, Ennasr'
+    type:
+        label: 'Type de bien'
+        any: 'Tous les types'
+    budget:
+        label: 'Budget maximum (TND)'
+    submit: 'Rechercher'
+
+property:
+    apartment:
+        name: 'Appartement'
+        desc: 'Du studio au S+4, en centre-ville ou en résidence.'
+    house:
+        name: 'Villa ou maison'
+        desc: 'Maisons individuelles et villas, avec ou sans jardin.'
+    land:
+        name: 'Terrain'
+        desc: 'Terrains constructibles ou agricoles, en ville comme en périphérie.'
+    shop:
+        name: 'Local commercial'
+        desc: 'Boutiques et locaux en rez-de-chaussée, bien placés pour votre activité.'
+    office:
+        name: 'Bureau'
+        desc: 'Bureaux et plateaux pour professions libérales et entreprises.'
+
+listing:
+    price: '{amount, number} TND'
+    surface: 'Surface'
+    surface_value: '{m2, number} m²'
+    rooms: 'Pièces'
+    rooms_value: '{count, plural, one {# pièce} other {# pièces}}'
+    status:
+        draft: 'Brouillon'
+        pending: 'En cours de vérification'
+        published: 'Publiée'
+        rejected: 'Refusée'
+        closed: 'Vendue ou louée'
+        archived: 'Archivée'
+
+footer:
+    tagline: 'La plateforme immobilière où chaque annonce est vérifiée.'
+    copyright: '© {year} eMable. Tous droits réservés.'
+
+styleguide:
+    title: 'Guide des composants'
+    intro: 'Référence interne des couleurs, boutons, champs et états utilisés dans eMable. Basculez le thème et la langue pour vérifier chaque variante.'
+    colors: 'Couleurs'
+    buttons: 'Boutons'
+    fields: 'Champs de formulaire'
+    badges: 'Statuts d’annonce'
+    card: 'Carte d’annonce et chargement'
+    alerts: 'Alertes'
+    loading: 'Chargement de l’annonce'
+    btn:
+        publish: 'Publier l’annonce'
+        save_draft: 'Enregistrer le brouillon'
+        cancel: 'Annuler'
+        delete: 'Supprimer l’annonce'
+        disabled: 'Publication indisponible'
+        back_home: 'Retour à l’accueil'
+    field:
+        title:
+            label: 'Titre de l’annonce'
+            hint: 'Entre 10 et 90 caractères. Indiquez le type de bien et le quartier.'
+        price:
+            label: 'Prix (TND)'
+            error: 'Saisissez un nombre entier, sans virgule. Exemple : 385000.'
+        governorate:
+            label: 'Gouvernorat'
+            tunis: 'Tunis'
+            sfax: 'Sfax'
+            sousse: 'Sousse'
+        ref:
+            label: 'Référence de l’annonce'
+        alerts: 'Me prévenir par e-mail des nouvelles annonces similaires'
+    sample:
+        title: 'Appartement S+3 lumineux avec terrasse'
+        place: 'La Marsa, Tunis'
+    alert:
+        info:
+            title: 'Annonce envoyée en vérification'
+            body: 'Notre équipe la relit sous 48 heures. Vous recevrez un e-mail dès sa publication.'
+        success:
+            title: 'Annonce publiée'
+            body: 'Elle est désormais visible dans les résultats de recherche.'
+        warning:
+            title: 'Photos manquantes'
+            body: 'Les annonces avec au moins 5 photos reçoivent plus de demandes. Ajoutez-en avant de publier.'
+        error:
+            title: 'Annonce refusée'
+            body: 'Le prix indiqué ne correspond pas à la description. Corrigez-le puis soumettez à nouveau l’annonce.'
+
+# ---------- Identity (Lot 1) : connexion, inscription, MFA ----------
+identity:
+    login:
+        title: 'Se connecter'
+        intro: 'Accédez à votre espace eMable.'
+        submit: 'Se connecter'
+        forgot: 'Mot de passe oublié ?'
+        no_account: 'Pas encore de compte ?'
+        register: 'Créer un compte'
+        resend: 'Renvoyer l’e-mail de confirmation'
+    field:
+        email: 'Adresse e-mail'
+        password: 'Mot de passe'
+        new_password: 'Nouveau mot de passe'
+        new_password_repeat: 'Confirmez le nouveau mot de passe'
+    register:
+        title: 'Créer votre compte'
+        intro: 'Saisissez votre adresse e-mail. Nous vous enverrons un lien pour confirmer que cette adresse est bien la vôtre, puis vous choisirez votre mot de passe.'
+        submit: 'Recevoir le lien de confirmation'
+        have_account: 'Vous avez déjà un compte ? Connectez-vous'
+    check_email:
+        title: 'Vérifiez votre boîte de réception'
+        body: 'Nous venons d’envoyer un e-mail à l’adresse indiquée. Ouvrez-le et suivez le lien pour continuer. Il peut mettre quelques minutes à arriver : pensez à regarder dans les courriers indésirables.'
+        login: 'Aller à la page de connexion'
+        resend: 'Rien reçu ? Renvoyer l’e-mail'
+    resend:
+        title: 'Renvoyer l’e-mail de confirmation'
+        intro: 'Saisissez l’adresse utilisée lors de l’inscription. Si un compte non confirmé y est associé, nous vous enverrons un nouveau lien.'
+        submit: 'Renvoyer le lien'
+    verify:
+        success: 'Votre adresse e-mail est confirmée et votre mot de passe est enregistré. Vous pouvez maintenant vous connecter.'
+        invalid: 'Ce lien est invalide, déjà utilisé ou expiré. Si votre compte n’est pas encore activé, demandez un nouveau lien.'
+    set_password:
+        title: 'Choisissez votre mot de passe'
+        intro: 'Votre adresse e-mail est confirmée. Choisissez maintenant le mot de passe de votre compte : il vous servira à vous connecter. Votre compte sera activé dès son enregistrement.'
+        submit: 'Enregistrer mon mot de passe'
+    reset:
+        invalid: 'Ce lien de réinitialisation est invalide ou a expiré. Faites une nouvelle demande.'
+        success: 'Votre mot de passe a été modifié. Connectez-vous avec le nouveau mot de passe.'
+        request:
+            title: 'Mot de passe oublié'
+            intro: 'Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.'
+            submit: 'Envoyer le lien'
+        check_email:
+            title: 'Vérifiez votre boîte de réception'
+            body: 'Si un compte est associé à cette adresse, vous allez recevoir un lien pour choisir un nouveau mot de passe. Pensez à regarder dans les courriers indésirables.'
+            expires: 'Le lien reste valable {duration}.'
+            retry: 'Faire une nouvelle demande'
+        form:
+            title: 'Choisir un nouveau mot de passe'
+            submit: 'Enregistrer le mot de passe'
+    password:
+        help: 'Au moins 12 caractères. Une phrase de plusieurs mots est facile à retenir et difficile à deviner.'
+        mismatch: 'Les deux mots de passe ne sont pas identiques.'
+        too_short: 'Le mot de passe doit contenir au moins 12 caractères.'
+        too_weak: 'Ce mot de passe est trop facile à deviner. Allongez-le ou combinez plusieurs mots.'
+    validation:
+        required: 'Ce champ est obligatoire.'
+        email: 'Saisissez une adresse e-mail valide, au format nom@domaine.com.'
+        choice: 'Choisissez une option dans la liste.'
+        too_long: 'Ce texte est trop long.'
+    mfa:
+        title: 'Sécurité du compte'
+        required: 'Votre rôle exige la validation en deux étapes. Activez-la pour continuer.'
+        required_notice: 'La validation en deux étapes est obligatoire pour votre rôle. Activez-la pour accéder au reste de l’application.'
+        required_for_role: 'La validation en deux étapes est obligatoire pour votre rôle : elle ne peut pas être désactivée.'
+        already_enabled: 'La validation en deux étapes est déjà activée.'
+        code_invalid: 'Code incorrect. Saisissez le code à 6 chiffres affiché en ce moment dans votre application.'
+        code_format: 'Le code doit comporter 6 chiffres.'
+        too_many_attempts: 'Trop de tentatives. Patientez quelques minutes avant de réessayer.'
+        disabled: 'La validation en deux étapes est désactivée.'
+        not_enrolled: 'La validation en deux étapes n’est pas configurée pour ce compte.'
+        status:
+            title: 'Validation en deux étapes'
+            enabled: 'Activée'
+            disabled: 'Désactivée'
+            pending: 'Configuration en cours'
+        start:
+            title: 'Activer la validation en deux étapes'
+            intro: 'En plus du mot de passe, un code à 6 chiffres généré par une application d’authentification (Google Authenticator, Microsoft Authenticator, Aegis…) vous sera demandé à chaque connexion.'
+            submit: 'Commencer la configuration'
+        setup:
+            title: 'Configurer votre application'
+            step_key: 'Dans votre application d’authentification, ajoutez un compte et saisissez cette clé.'
+            key_label: 'Clé de configuration'
+            copy: 'Copier la clé'
+            copied: 'Clé copiée dans le presse-papiers.'
+            copy_failed: 'Copie impossible. Sélectionnez la clé et copiez-la manuellement.'
+            step_link: 'Si l’application est installée sur cet appareil, vous pouvez l’ouvrir directement.'
+            open_app: 'Ouvrir dans l’application d’authentification'
+            step_confirm: 'Saisissez le code à 6 chiffres affiché par l’application pour terminer.'
+            submit: 'Activer'
+        field:
+            code: 'Code à 6 chiffres'
+            code_help: 'Le code change toutes les 30 secondes.'
+        backup:
+            title: 'Codes de secours'
+            intro: 'Si vous perdez l’accès à votre application, un code de secours vous permet de vous connecter une fois. Générer de nouveaux codes annule les anciens.'
+            remaining: '{count, plural, =0 {Aucun code de secours restant. Générez-en de nouveaux.} one {# code de secours restant.} other {# codes de secours restants.}}'
+            submit: 'Générer de nouveaux codes'
+        codes:
+            title: 'Vos codes de secours'
+            warning: 'Notez ces codes et conservez-les en lieu sûr : ils ne seront plus jamais affichés. Chaque code ne fonctionne qu’une seule fois.'
+            enabled: 'La validation en deux étapes est active sur votre compte.'
+            copy: 'Copier les codes'
+            copied: 'Codes copiés dans le presse-papiers.'
+            done: 'J’ai noté mes codes'
+        disable:
+            title: 'Désactiver la validation en deux étapes'
+            intro: 'Votre compte ne sera plus protégé que par votre mot de passe. Confirmez avec votre mot de passe et un code de l’application.'
+            submit: 'Désactiver'
+        login:
+            title: 'Validation en deux étapes'
+            intro: 'Saisissez le code à 6 chiffres affiché par votre application d’authentification, ou l’un de vos codes de secours.'
+            code: 'Code de vérification'
+            code_help: 'Code à 6 chiffres ou code de secours.'
+            submit: 'Vérifier'
+            cancel: 'Annuler et se déconnecter'
+    invitation:
+        revoked: 'Cette invitation a été annulée par l’agence.'
+        already_accepted: 'Cette invitation a déjà été acceptée.'
+        expired: 'Cette invitation a expiré. Demandez à l’agence de vous en envoyer une nouvelle.'
+        email_mismatch: 'Cette invitation a été envoyée à une autre adresse e-mail. Connectez-vous avec le compte correspondant.'
+        invalid_token: 'Ce lien d’invitation est invalide.'
+    account:
+        closed: 'Ce compte a été fermé.'
+    email:
+        invalid: 'Cette adresse e-mail n’est pas valide.'
+    locale:
+        unsupported: 'Cette langue n’est pas disponible.'
+    membership:
+        last_owner: 'L’agence doit garder au moins un propriétaire. Désignez-en un autre avant de continuer.'
+    organization:
+        invalid_name: 'Le nom de l’agence est obligatoire et ne doit pas dépasser 120 caractères.'
+        invalid_slug: 'Cet identifiant d’agence n’est pas valide.'
+    role:
+        unknown: 'Ce rôle n’existe pas.'
+
+# ---------- Compte ----------
+account:
+    title: 'Mon compte'
+    signed_in_as: 'Adresse de connexion'
+    nav:
+        label: 'Espace compte'
+        account: 'Profil'
+        security: 'Sécurité'
+        organizations: 'Agences'
+        logout: 'Se déconnecter'
+    field:
+        display_name: 'Nom affiché'
+        locale: 'Langue de l’interface et des e-mails'
+        email_notifications: 'Recevoir les notifications par e-mail'
+        new_email: 'Nouvelle adresse e-mail'
+        current_password: 'Mot de passe actuel'
+    locale:
+        fr: 'Français'
+        ar: 'العربية'
+        en: 'English'
+    profile:
+        title: 'Profil'
+        submit: 'Enregistrer le profil'
+        saved: 'Profil enregistré.'
+    password:
+        title: 'Mot de passe'
+        submit: 'Changer le mot de passe'
+        changed: 'Votre mot de passe a été modifié.'
+        current_invalid: 'Le mot de passe actuel est incorrect.'
+    email:
+        title: 'Adresse e-mail'
+        intro: 'Nous enverrons un lien de confirmation à la nouvelle adresse. Le changement prendra effet après votre clic, et votre adresse actuelle sera prévenue.'
+        submit: 'Envoyer le lien de confirmation'
+        pending: 'En attente de confirmation'
+        change_requested: 'Si cette adresse est disponible, un lien de confirmation vient d’y être envoyé. Le changement prendra effet après votre clic.'
+        changed: 'Votre adresse e-mail a été modifiée. Connectez-vous avec la nouvelle adresse.'
+        same: 'C’est déjà votre adresse actuelle.'
+        unavailable: 'Cette adresse ne peut pas être utilisée.'
+    close:
+        title: 'Fermer le compte'
+        warning: 'La fermeture est définitive : vos informations personnelles sont effacées, vous quittez vos agences et toutes vos sessions sont fermées.'
+        confirm: 'Je comprends que cette action est définitive'
+        confirm_required: 'Cochez la case pour confirmer la fermeture.'
+        submit: 'Fermer définitivement mon compte'
+        done: 'Votre compte a été fermé et vos informations personnelles ont été effacées.'
+        last_owner: 'Vous êtes le dernier propriétaire d’une agence. Désignez un autre propriétaire avant de fermer votre compte.'
+
+# ---------- Agences (organisations) ----------
+org:
+    title: 'Mes agences'
+    created: 'Agence créée. Vous en êtes le propriétaire.'
+    activated: 'Agence active modifiée.'
+    none_active: 'Choisissez d’abord l’agence sur laquelle travailler.'
+    field:
+        name: 'Nom de l’agence'
+    create:
+        title: 'Créer une agence'
+        submit: 'Créer l’agence'
+    switcher:
+        title: 'Vos agences'
+        active: 'Agence active'
+        activate: 'Travailler sur cette agence'
+        change: 'Changer d’agence'
+        empty: 'Vous ne faites partie d’aucune agence pour l’instant. Créez la vôtre ci-dessous ou acceptez une invitation.'
+    members:
+        title: 'Équipe'
+        list: 'Membres'
+        link: 'Gérer l’équipe'
+        you: 'Vous'
+        change_role: 'Rôle'
+        change_role_submit: 'Modifier le rôle'
+        remove: 'Retirer'
+        leave: 'Quitter l’agence'
+    member:
+        role_changed: 'Rôle modifié.'
+        removed: 'Membre retiré de l’agence.'
+        left: 'Vous avez quitté l’agence.'
+    role:
+        owner: 'Propriétaire'
+        manager: 'Gestionnaire'
+        agent: 'Agent'
+        assistant: 'Assistant'
+    invitation:
+        title: 'Inviter un membre'
+        submit: 'Envoyer l’invitation'
+        sent: 'Invitation envoyée.'
+        revoke: 'Annuler l’invitation'
+        revoked: 'Invitation annulée.'
+        accepted: 'Invitation acceptée. Vous faites maintenant partie de l’agence.'
+        already_member: 'Cette personne fait déjà partie de l’agence.'
+        invalid: 'Cette invitation est introuvable ou n’est plus valide.'
+        too_many: 'Trop d’invitations envoyées en peu de temps. Réessayez plus tard.'
+        pending: 'Invitations en attente'
+        none: 'Aucune invitation en attente.'
+        expires: 'Expire le'
+        field:
+            email: 'Adresse e-mail de la personne'
+            role: 'Rôle'
+        show:
+            title: 'Invitation'
+            body: 'Vous êtes invité à rejoindre l’agence suivante, avec le rôle indiqué.'
+            accept: 'Accepter l’invitation'
+            back: 'Retour à mes agences'
+
+# ---------- E-mails transactionnels ----------
+email:
+    footer:
+        automatic: 'Cet e-mail a été envoyé automatiquement par eMable. Merci de ne pas y répondre.'
+    link_expires: 'Ce lien reste valable {duration}.'
+    link_fallback: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :'
+    verify_email:
+        subject: 'Confirmez votre adresse et choisissez votre mot de passe'
+        intro: 'Bienvenue sur eMable. Pour activer votre compte, cliquez sur le bouton ci-dessous : vous confirmerez votre adresse e-mail, puis vous choisirez votre mot de passe.'
+        cta: 'Choisir mon mot de passe'
+        ignore: 'Si vous n’avez pas demandé la création d’un compte eMable, ignorez cet e-mail : aucun compte ne sera activé et aucun mot de passe ne sera enregistré.'
+    account_exists:
+        subject: 'Vous avez déjà un compte eMable'
+        intro: 'Quelqu’un, peut-être vous, a essayé de créer un compte eMable avec cette adresse. Un compte existe déjà : vous pouvez vous connecter ou choisir un nouveau mot de passe.'
+        login: 'Se connecter'
+        reset: 'Choisir un nouveau mot de passe'
+        ignore: 'Si ce n’était pas vous, ignorez cet e-mail : votre compte n’a pas été modifié.'
+    reset_password:
+        subject: 'Choisissez un nouveau mot de passe'
+        intro: 'Vous avez demandé à changer le mot de passe de votre compte eMable. Utilisez le bouton ci-dessous pour en choisir un nouveau.'
+        cta: 'Choisir un nouveau mot de passe'
+        ignore: 'Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : votre mot de passe reste inchangé.'
+    email_change_verify:
+        subject: 'Confirmez votre nouvelle adresse e-mail'
+        intro: 'Vous avez demandé à utiliser cette adresse pour votre compte eMable. Confirmez-la pour terminer le changement.'
+        cta: 'Confirmer la nouvelle adresse'
+        ignore: 'Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : aucun changement ne sera fait.'
+    email_change_notice:
+        subject: 'Demande de changement d’adresse e-mail sur votre compte'
+        intro: 'Quelqu’un a demandé à remplacer l’adresse e-mail de votre compte eMable. Le changement ne prendra effet qu’après confirmation depuis la nouvelle adresse.'
+        not_you: 'Si vous n’êtes pas à l’origine de cette demande, changez votre mot de passe sans attendre.'
+        reset: 'Changer mon mot de passe'
+    invitation:
+        subject: 'Invitation à rejoindre {organization} sur eMable'
+        intro: '{organization} vous invite à rejoindre son équipe sur eMable.'
+        role: 'Rôle proposé : {role}'
+        cta: 'Voir l’invitation'
+        expires: 'Cette invitation expire le {date} (UTC).'
+        ignore: 'Si vous ne connaissez pas cette agence, ignorez cet e-mail.'
+
+form:
+    csrf_invalid: 'Le formulaire a expiré. Rechargez la page et réessayez.'
