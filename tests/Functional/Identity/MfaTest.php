@@ -253,6 +253,35 @@ final class MfaTest extends IdentityWebTestCase
         }
     }
 
+    public function testSecondFactorAttemptsAreThrottledAndEvenTheRightCodeIsRefusedOnceBlocked(): void
+    {
+        $user = $this->createUser('mfa.brute@example.test', true, [RoleCatalog::ROLE_ADMIN]);
+        $secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+        $user->startTotpEnrollment($secret);
+        $user->confirmTotp(new \DateTimeImmutable());
+        $this->em->flush();
+
+        $crawler = $this->login('mfa.brute@example.test');
+        self::assertSame('/fr/2fa', $this->currentPath());
+
+        // Plafond : 5 essais (mauvais codes) puis blocage.
+        for ($i = 1; $i <= 5; ++$i) {
+            $this->submitForm($crawler, 'form[action="/fr/2fa_check"]', ['_auth_code' => self::wrongCode($secret)]);
+            $crawler = $this->followAll();
+            self::assertSame('/fr/2fa', $this->currentPath(), 'essai '.$i);
+        }
+
+        // 6e essai AVEC LE BON CODE : refuse par le limiteur du pare-feu (login_throttling s'applique aussi a l'authentificateur du 2e facteur).
+        $this->submitForm($crawler, 'form[action="/fr/2fa_check"]', ['_auth_code' => self::totpCode($secret)]);
+        $crawler = $this->followAll();
+        self::assertSame('/fr/2fa', $this->currentPath());
+        self::assertCount(1, $crawler->filter('#mfa-error'));
+
+        $this->client->request('GET', '/admin/_probe');
+        self::assertResponseRedirects();
+        self::assertSelectorNotExists('#admin-probe');
+    }
+
     private static function wrongCode(string $secret): string
     {
         return str_pad((string) (((int) self::totpCode($secret) + 500000) % 1000000), 6, '0', \STR_PAD_LEFT);

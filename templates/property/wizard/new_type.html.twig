@@ -1,0 +1,45 @@
+{# Etape 2 : type de bien. Aucun enregistrement : GET vers l'etape 3 (le brouillon est cree a la localisation). #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'wizard.step.type'|trans }}{% endblock %}
+
+{% block identity_content %}
+{%- set icons = {apartment: 'apartment', studio: 'apartment', duplex: 'apartment', villa: 'house', house: 'house', land: 'land', farm: 'land', shop: 'shop', warehouse: 'shop', building: 'office', office: 'office'} -%}
+<header class="page-head">
+    <h1>{{ 'wizard.new.title'|trans }}</h1>
+</header>
+
+{{ include('property/wizard/_steps.html.twig') }}
+
+<section class="settings settings--wide" aria-labelledby="wizard-step-title">
+    <div class="settings__intro">
+        <h2 id="wizard-step-title">{{ 'wizard.step.type'|trans }}</h2>
+        <p>{{ 'wizard.intro.type'|trans }}</p>
+    </div>
+    <div class="settings__body">
+        <form method="get" action="{{ path('app_listing_new_location') }}" class="form-stack" id="wizard-type-form" data-turbo="false" data-controller="submit-guard">
+            <input type="hidden" name="operation" value="{{ operation.value }}">
+            <input type="hidden" name="scope" value="{{ scope_key }}">
+            <fieldset class="field field--group">
+                <legend class="field__label">{{ 'wizard.field.type'|trans }}</legend>
+                <div class="choice-grid">
+                    {% for type in types %}
+                        <label class="choice-card" for="type-{{ type.code }}">
+                            <input type="radio" id="type-{{ type.code }}" name="type" value="{{ type.code }}" required{{ type.code == selected ? ' checked' }}>
+                            <span class="choice-card__body">
+                                {{ include('property/_icon.html.twig', {name: icons[type.code]|default('house')}) }}
+                                <span class="choice-card__label">{{ type.name.for(locale) }}</span>
+                                {{ include('property/_icon.html.twig', {name: 'check', class: 'choice-card__tick'}) }}
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'wizard.continue'|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</button>
+                <a class="btn btn--ghost" href="{{ path('app_listing_new', {operation: operation.value, scope: scope_key}) }}">{{ 'wizard.previous'|trans }}</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

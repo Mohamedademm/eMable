@@ -1,0 +1,35 @@
+{# Etape 3 : localisation. L'envoi CREE le brouillon (bien + annonce) puis ouvre l'etape "Caracteristiques". #}
+{% extends 'identity/_layout.html.twig' %}
+{% import 'property/wizard/_fields.html.twig' as fields %}
+{% form_theme form 'property/wizard/_form_theme.html.twig' %}
+
+{% block page_title %}{{ 'wizard.step.location'|trans }}{% endblock %}
+
+{% block identity_content %}
+<header class="page-head">
+    <h1>{{ 'wizard.new.title'|trans }}</h1>
+</header>
+
+{{ include('property/wizard/_steps.html.twig') }}
+
+<section class="settings settings--wide" aria-labelledby="wizard-step-title">
+    <div class="settings__intro">
+        <h2 id="wizard-step-title">{{ 'wizard.step.location'|trans }}</h2>
+        <p>{{ 'wizard.intro.location'|trans }}</p>
+        <p class="settings__note" id="wizard-summary">{{ ('wizard.operation.' ~ operation.value)|trans }} · {{ type.name.for(locale) }}</p>
+    </div>
+    <div class="settings__body">
+        {{ form_start(form, {attr: {class: 'form-stack form-stack--grid', id: 'wizard-form', novalidate: 'novalidate', 'data-turbo': 'false', 'data-controller': 'submit-guard'}}) }}
+            {{ form_errors(form) }}
+            {% for child in form %}
+                {% if not child.rendered %}{{ fields.field(child) }}{% endif %}
+            {% endfor %}
+            {{ form_rest(form) }}
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'wizard.create_draft'|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</button>
+                <a class="btn btn--ghost" href="{{ path('app_listing_new_type', {operation: operation.value, scope: scope_key, type: type.code}) }}">{{ 'wizard.previous'|trans }}</a>
+            </div>
+        {{ form_end(form, {render_rest: false}) }}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{# Carte d'annonce reutilisable (Mes annonces ; la recherche publique du Lot 4 pourra l'embarquer telle quelle).
+   Utilisation : {% embed 'property/_listing_card.html.twig' with {listing: l, photo: p, href: url} %}{% block actions %}...{% endblock %}{% endembed %}
+   - listing (Listing), photo (ListingMedia ou null), href (lien du titre, etendu a toute la carte) ;
+   - blocs : notice (sous les faits : motif de refus...) et actions (boutons, au-dessus du lien etendu).
+   Le premier .badge de la carte est le statut ; la photo est une miniature servie par le controleur de medias. #}
+{%- set property = listing.property -%}
+{%- set locale = app.request.locale -%}
+{%- set area = property.livingArea ?: property.landArea -%}
+<article class="listing-card listing-card--wide" data-card="listing">
+    <div class="listing-card__media">
+        {% if photo %}
+            <img src="{{ path('property_media', {id: photo.id, variant: 'thumb'}) }}"
+                 srcset="{{ path('property_media', {id: photo.id, variant: 'thumb'}) }} 320w, {{ path('property_media', {id: photo.id, variant: 'medium'}) }} 960w"
+                 sizes="(min-width: 1024px) 18rem, (min-width: 640px) 45vw, 92vw"
+                 alt="{{ photo.caption|default('') }}" width="320" height="240" loading="lazy" decoding="async">
+        {% else %}
+            <span class="listing-card__placeholder">
+                {{ include('property/_icon.html.twig', {name: 'image'}) }}
+                <span>{{ 'property.card.no_photo'|trans }}</span>
+            </span>
+        {% endif %}
+        {{ include('property/_status_badge.html.twig', {status: listing.status.value}) }}
+    </div>
+    <div class="listing-card__body">
+        <p class="listing-card__price">{{ listing.price|listing_price }}</p>
+        <h3 class="listing-card__title"><a class="listing-card__link" href="{{ href }}">{{ listing.title ?: 'property.my.untitled'|trans }}</a></h3>
+        <p class="listing-card__place">
+            {{ include('property/_icon.html.twig', {name: 'pin'}) }}
+            <span>{{ property.city.name.for(locale) }}{% if property.district %} · {{ property.district.name.for(locale) }}{% endif %}</span>
+        </p>
+        <dl class="listing-card__facts">
+            <div><dt>{{ 'wizard.field.type'|trans }}</dt><dd>{{ property.type.name.for(locale) }}</dd></div>
+            {% if area %}<div><dt>{{ 'listing.surface'|trans }}</dt><dd>{{ 'listing.surface_value'|trans({m2: area}) }}</dd></div>{% endif %}
+            {% if property.rooms is not null %}<div><dt>{{ 'listing.rooms'|trans }}</dt><dd>{{ property.rooms }}</dd></div>{% endif %}
+        </dl>
+        <p class="listing-card__meta">
+            <span class="tag tag--{{ listing.operation.value }}">{{ include('property/_icon.html.twig', {name: listing.operation.value == 'sale' ? 'sale' : 'rent'}) }}{{ ('wizard.operation.' ~ listing.operation.value)|trans }}</span>
+            <span class="listing-card__ref"><span class="visually-hidden">{{ 'property.my.reference'|trans }} </span>{{ listing.reference }}</span>
+            {% if property.organization %}<span class="listing-card__org">{{ property.organization.name }}</span>{% endif %}
+        </p>
+        {% block notice %}{% endblock %}
+    </div>
+    <div class="listing-card__actions">
+        {% block actions %}{% endblock %}
+    </div>
+</article>

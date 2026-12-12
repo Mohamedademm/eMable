@@ -137,7 +137,7 @@ abstract class PropertyDatabaseTestCase extends DatabaseTestCase
     /**
      * Brouillon COMPLET (titre, description, contact) pret a etre soumis.
      */
-    protected function createDraft(User $actor, Property $property, Operation $operation = Operation::Sale, ?Price $price = null): Listing
+    protected function createDraft(User $actor, Property $property, Operation $operation = Operation::Sale, ?Price $price = null, bool $withPhoto = true): Listing
     {
         $price ??= Operation::Rent === $operation
             ? Price::fixed(Money::of(900_000, 'TND'), \App\Property\Domain\RentPeriod::Month)
@@ -151,6 +151,11 @@ abstract class PropertyDatabaseTestCase extends DatabaseTestCase
             $price,
         );
         $this->listings()->changeContact($actor, $listing, 'Contact Test', '+21620123456', null);
+        if ($withPhoto) {
+            // Regle metier : au moins une photo pour soumettre (ListingTransitionService).
+            $this->em->persist(\App\Property\Media\Domain\ListingMedia::create($listing, 'ab/'.bin2hex(random_bytes(16)), 'image/jpeg', 800, 600, 1000, 0, true, null, new \DateTimeImmutable()));
+            $this->em->flush();
+        }
 
         return $listing;
     }

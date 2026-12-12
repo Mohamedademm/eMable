@@ -24,6 +24,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  *
  * Chargement : php bin/console doctrine:fixtures:load --purge-exclusions=audit_log
  * (audit_log est append-only : le trigger PostgreSQL refuse le DELETE de la purge).
+ * Les referentiels vides par la purge sont recharges par ReferenceDataFixtures.
  */
 final class DemoIdentityFixtures extends Fixture
 {

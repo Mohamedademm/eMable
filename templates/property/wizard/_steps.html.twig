@@ -1,0 +1,25 @@
+{# Progression de l'assistant : liste ordonnee, etape courante annoncee (aria-current="step").
+   Sans brouillon (etapes 1 a 3 de la creation) les etapes ne sont pas des liens ; "Transaction" n'est jamais un lien
+   (l'operation est figee a la creation du brouillon). Sur mobile la liste defile horizontalement (etape courante
+   centree par le controleur wizard-steps) et un compteur "Etape X sur Y" reste visible. #}
+{%- set all_steps = ['transaction', 'type', 'location', 'details', 'description', 'media', 'contact', 'review'] -%}
+{%- set position = 0 -%}
+{%- for item in all_steps -%}{%- if item == current -%}{%- set position = loop.index -%}{%- endif -%}{%- endfor -%}
+<nav class="wizard-steps" aria-label="{{ 'wizard.steps.label'|trans }}" data-controller="wizard-steps">
+    <p class="wizard-steps__count">
+        <span>{{ 'wizard.steps.progress'|trans({current: position, total: all_steps|length}) }}</span>
+        <progress class="wizard-steps__bar" max="{{ all_steps|length }}" value="{{ position }}" aria-hidden="true">{{ position }}/{{ all_steps|length }}</progress>
+    </p>
+    <ol role="list" class="wizard-steps__list">
+        {% for item in all_steps %}
+            {%- set done = loop.index < position -%}
+            <li class="wizard-steps__item{{ item == current ? ' wizard-steps__item--current' }}{{ done ? ' wizard-steps__item--done' }}"{% if item == current %} aria-current="step"{% endif %}>
+                {% if listing is defined and listing is not null and item != 'transaction' and item != current %}
+                    <a href="{{ path('app_listing_step', {id: listing.id, step: item}) }}">{{ ('wizard.step.' ~ item)|trans }}</a>
+                {% else %}
+                    <span>{{ ('wizard.step.' ~ item)|trans }}</span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

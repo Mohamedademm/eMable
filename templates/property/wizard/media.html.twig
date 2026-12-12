@@ -1,0 +1,175 @@
+{# Etape "Photos" : envoi multiple, photo principale, legendes, ordre (boutons monter/descendre, utilisables au clavier),
+   suppression. Toutes les actions sont des formulaires POST (jeton CSRF par annonce) : l'etape fonctionne sans JavaScript.
+   Le controleur Stimulus "media" les ameliore sans rien changer au contrat serveur : envoi photo par photo avec progression,
+   glisser-deposer, deplacement au clavier, actions sans rechargement (la zone "media-gallery" est remplacee par celle de
+   la reponse du serveur, qui reste seule juge). Aucun style ni script en ligne. #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'wizard.step.media'|trans }}{% endblock %}
+
+{% block identity_content %}
+{%- set csrf_id = 'listing_media_' ~ listing.id -%}
+{%- set max_files = 20 -%}
+{%- set texts = {
+    waiting: 'wizard.media.queue.waiting'|trans,
+    uploading: 'wizard.media.queue.uploading'|trans({percent: '%percent%'}),
+    processing: 'wizard.media.queue.processing'|trans,
+    done: 'wizard.media.queue.done'|trans,
+    failed: 'wizard.media.queue.failed'|trans,
+    typeRefused: 'property.media.type_not_allowed'|trans,
+    sizeRefused: 'property.media.too_large'|trans,
+    limitRefused: 'property.media.limit_reached'|trans,
+    network: 'wizard.media.queue.network'|trans,
+    session: 'wizard.media.queue.session'|trans,
+    summary: 'wizard.media.queue.summary'|trans({done: '%done%', total: '%total%'}),
+    dismiss: 'wizard.media.queue.dismiss'|trans,
+    dropActive: 'wizard.media.drop_active'|trans,
+    deleteConfirm: 'wizard.media.delete_confirm'|trans,
+    moved: 'wizard.media.moved'|trans({position: '%position%', total: '%total%'}),
+    busy: 'wizard.media.busy'|trans,
+} -%}
+<header class="page-head">
+    <h1>{{ 'wizard.step.media'|trans }}</h1>
+    <p class="page-head__meta"><span class="page-head__label">{{ 'property.my.reference'|trans }}</span> <strong>{{ listing.reference }}</strong> {{ include('property/_status_badge.html.twig', {status: listing.status.value}) }}</p>
+</header>
+
+{{ include('property/wizard/_steps.html.twig') }}
+
+<div data-controller="media"
+     data-media-max-files-value="{{ max_files }}"
+     data-media-max-bytes-value="8388608"
+     data-media-types-value="{{ ['image/jpeg', 'image/png', 'image/webp']|json_encode|e('html_attr') }}"
+     data-media-texts-value="{{ texts|json_encode|e('html_attr') }}"
+     class="media-step">
+
+    <section class="settings settings--wide" aria-labelledby="media-upload-title">
+        <div class="settings__intro">
+            <h2 id="media-upload-title">{{ 'wizard.media.upload_title'|trans }}</h2>
+            <p>{{ 'wizard.intro.media'|trans }}</p>
+        </div>
+        <div class="settings__body">
+            <form method="post" action="{{ path('app_listing_media_upload', {id: listing.id}) }}" enctype="multipart/form-data" class="form-stack" id="media-upload-form" data-turbo="false" data-media-target="form">
+                <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                <div class="dropzone" data-media-target="dropzone">
+                    {{ include('property/_icon.html.twig', {name: 'upload', class: 'dropzone__icon'}) }}
+                    <p class="dropzone__hint" data-media-target="dropHint" hidden>{{ 'wizard.media.drop'|trans }}</p>
+                    <div class="field">
+                        <label class="field__label" for="photos">{{ 'wizard.media.choose'|trans }}</label>
+                        <input class="input input--file" type="file" id="photos" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="photos_help" data-media-target="input">
+                        <span class="field__hint" id="photos_help">{{ 'wizard.media.help'|trans }}</span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn--primary" type="submit" data-media-target="submit">{{ include('property/_icon.html.twig', {name: 'upload'}) }}{{ 'wizard.media.upload'|trans }}</button>
+                </div>
+            </form>
+
+            {# File d'envoi : une ligne par photo (nom, progression, etat). Remplie par le controleur. #}
+            <ul role="list" class="upload-queue" data-media-target="queue" aria-label="{{ 'wizard.media.queue.label'|trans }}" hidden></ul>
+
+            <template data-media-target="rowTemplate">
+                <li class="upload-row" data-state="waiting">
+                    <span class="skeleton upload-row__thumb" aria-hidden="true"></span>
+                    <div class="upload-row__main">
+                        <span class="upload-row__name" data-name></span>
+                        <span class="upload-row__size" data-size></span>
+                        <progress class="upload-row__bar" max="100" data-bar></progress>
+                        <span class="upload-row__state">
+                            {{ include('property/_icon.html.twig', {name: 'success', class: 'upload-row__icon upload-row__icon--done'}) }}
+                            {{ include('property/_icon.html.twig', {name: 'error', class: 'upload-row__icon upload-row__icon--failed'}) }}
+                            <span data-state-text></span>
+                        </span>
+                    </div>
+                    <button type="button" class="btn btn--ghost" data-dismiss hidden>{{ include('property/_icon.html.twig', {name: 'close'}) }}{{ 'wizard.media.queue.dismiss'|trans }}</button>
+                </li>
+            </template>
+            <template data-media-target="alertTemplate">
+                <div class="alert alert--error">
+                    {{ include('property/_icon.html.twig', {name: 'error'}) }}
+                    <div><p data-text></p></div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <section class="settings settings--wide" aria-labelledby="media-list-title">
+        <div class="settings__intro">
+            <h2 id="media-list-title">{{ 'wizard.media.list_title'|trans }}</h2>
+        </div>
+        <div class="settings__body">
+            <p class="media-feedback" role="status" aria-live="polite" data-media-target="status"></p>
+            <div class="media-alerts" role="alert" data-media-target="alerts"></div>
+
+            {# Zone remplacee apres chaque action : tout ce qui depend de la liste de photos est ici. #}
+            <div class="media-gallery" id="media-gallery" data-media-target="gallery" data-count="{{ media|length }}" tabindex="-1">
+                <p class="media-count">{{ include('property/_icon.html.twig', {name: 'image'}) }}<span>{{ 'wizard.media.count'|trans({count: media|length, max: max_files}) }}</span></p>
+                {% if media is empty %}
+                    <div class="empty-state empty-state--center" id="media-empty">
+                        {{ include('property/_icon.html.twig', {name: 'image'}) }}
+                        <p class="empty-state__title">{{ 'wizard.media.empty_title'|trans }}</p>
+                        <p>{{ 'wizard.media.empty'|trans }}</p>
+                    </div>
+                {% else %}
+                    {% if media|length > 1 %}
+                        <p class="field__hint media-reorder-help">{{ 'wizard.media.reorder_help'|trans }}</p>
+                    {% endif %}
+                    <ol role="list" class="media-grid" id="media-list">
+                        {% for photo in media %}
+                            <li class="media-item{{ photo.primary ? ' media-item--primary' }}" data-media="{{ photo.id }}" id="media-{{ photo.id }}" tabindex="-1" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">
+                                <div class="media-item__thumb">
+                                    <img src="{{ path('property_media', {id: photo.id, variant: 'thumb'}) }}"
+                                         srcset="{{ path('property_media', {id: photo.id, variant: 'thumb'}) }} 320w, {{ path('property_media', {id: photo.id, variant: 'medium'}) }} 960w"
+                                         sizes="(min-width: 1024px) 16rem, (min-width: 640px) 40vw, 90vw"
+                                         alt="{{ photo.caption|default('') }}" width="320" height="240" loading="lazy" decoding="async">
+                                    {% if photo.primary %}<span class="badge badge--success media-item__primary" data-primary="true">{{ include('property/_icon.html.twig', {name: 'star'}) }}{{ 'wizard.media.primary'|trans }}</span>{% endif %}
+                                    <span class="media-item__position">{{ 'wizard.media.position'|trans({position: loop.index, total: loop.length}) }}</span>
+                                    <span class="media-item__grip" data-media-grip hidden title="{{ 'wizard.media.drag'|trans }}">{{ include('property/_icon.html.twig', {name: 'grip'}) }}<span class="visually-hidden">{{ 'wizard.media.drag'|trans }}</span></span>
+                                </div>
+                                <div class="media-item__body">
+                                    <form method="post" action="{{ path('app_listing_media_action', {id: listing.id, mediaId: photo.id, action: 'caption'}) }}" data-turbo="false" class="media-item__caption">
+                                        <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                                        <label class="field__label" for="caption-{{ photo.id }}">{{ 'wizard.media.caption'|trans }}</label>
+                                        <div class="media-item__caption-row">
+                                            <input class="input" type="text" id="caption-{{ photo.id }}" name="caption" value="{{ photo.caption|default('') }}" maxlength="200" autocomplete="off">
+                                            <button class="btn btn--secondary" type="submit">{{ include('property/_icon.html.twig', {name: 'check'}) }}{{ 'wizard.media.save_caption'|trans }}<span class="visually-hidden"> {{ 'wizard.media.photo_n'|trans({position: loop.index}) }}</span></button>
+                                        </div>
+                                    </form>
+                                    <div class="media-item__actions">
+                                        {% if not photo.primary %}
+                                            <form method="post" action="{{ path('app_listing_media_action', {id: listing.id, mediaId: photo.id, action: 'primary'}) }}" data-turbo="false">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                                                <button class="btn btn--secondary" type="submit">{{ include('property/_icon.html.twig', {name: 'star'}) }}{{ 'wizard.media.make_primary'|trans }}<span class="visually-hidden"> {{ 'wizard.media.photo_n'|trans({position: loop.index}) }}</span></button>
+                                            </form>
+                                        {% endif %}
+                                        {% if not loop.first %}
+                                            <form method="post" action="{{ path('app_listing_media_action', {id: listing.id, mediaId: photo.id, action: 'up'}) }}" data-turbo="false">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                                                <button class="btn btn--ghost" type="submit">{{ include('property/_icon.html.twig', {name: 'up'}) }}{{ 'wizard.media.move_up'|trans }}<span class="visually-hidden"> {{ 'wizard.media.photo_n'|trans({position: loop.index}) }}</span></button>
+                                            </form>
+                                        {% endif %}
+                                        {% if not loop.last %}
+                                            <form method="post" action="{{ path('app_listing_media_action', {id: listing.id, mediaId: photo.id, action: 'down'}) }}" data-turbo="false">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                                                <button class="btn btn--ghost" type="submit">{{ include('property/_icon.html.twig', {name: 'down'}) }}{{ 'wizard.media.move_down'|trans }}<span class="visually-hidden"> {{ 'wizard.media.photo_n'|trans({position: loop.index}) }}</span></button>
+                                            </form>
+                                        {% endif %}
+                                        <form method="post" action="{{ path('app_listing_media_action', {id: listing.id, mediaId: photo.id, action: 'delete'}) }}" data-turbo="false">
+                                            <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                                            <button class="btn btn--ghost btn--ghost-danger" type="submit" data-media-delete>{{ include('property/_icon.html.twig', {name: 'trash'}) }}<span data-media-delete-label>{{ 'wizard.media.delete'|trans }}</span><span class="visually-hidden"> {{ 'wizard.media.photo_n'|trans({position: loop.index}) }}</span></button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn--primary" id="media-continue" href="{{ path('app_listing_step', {id: listing.id, step: 'contact'}) }}">{{ 'wizard.continue'|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</a>
+                <a class="btn btn--ghost" href="{{ path('app_my_listings') }}">{{ 'wizard.back_to_list'|trans }}</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

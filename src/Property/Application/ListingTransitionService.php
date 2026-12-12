@@ -11,6 +11,7 @@ use App\Property\Domain\ListingCompleteness;
 use App\Property\Domain\ListingStatusHistory;
 use App\Property\Domain\ListingTransition;
 use App\Property\Infrastructure\Doctrine\Repository\ListingRepository;
+use App\Property\Media\Infrastructure\Doctrine\ListingMediaRepository;
 use App\Shared\Infrastructure\Audit\AuditLogger;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,7 @@ final class ListingTransitionService
         private readonly ActorAccess $access,
         private readonly AuditLogger $audit,
         private readonly ClockInterface $clock,
+        private readonly ListingMediaRepository $media,
     ) {
     }
 
@@ -95,24 +97,45 @@ final class ListingTransitionService
     /**
      * Tache d'expiration : passe en "expiree" les annonces publiees dont la fin de publication est atteinte.
      *
-     * @return int nombre d'annonces expirees
+     * Isolee par annonce : un perdant de concurrence (ou une transition devenue interdite) est ignore et le lot continue.
+     * Un echec de flush ferme l'EntityManager (Doctrine) : on s'arrete alors proprement, en le signalant (interrupted),
+     * et le prochain passage reprend les annonces restantes.
      */
-    public function expireDue(int $limit = 200): int
+    public function expireDue(int $limit = 200): ExpiryResult
     {
-        $count = 0;
+        $expired = 0;
+        $skipped = 0;
         foreach ($this->listings->findDueForExpiry($this->clock->now(), $limit) as $listing) {
-            $this->apply($listing, ListingTransition::Expire, null);
-            ++$count;
+            try {
+                $this->apply($listing, ListingTransition::Expire, null);
+                ++$expired;
+            } catch (PropertyError) {
+                ++$skipped;
+                if (!$this->entityManager->isOpen()) {
+                    return new ExpiryResult($expired, $skipped, true);
+                }
+            }
         }
 
-        return $count;
+        return new ExpiryResult($expired, $skipped, false);
+    }
+
+    /**
+     * Champs manquants pour soumettre (regle unique, "au moins un media" comprise) : utilisee par la garde de soumission
+     * ET par le controle affiche au proprietaire, pour qu'ils ne divergent jamais.
+     *
+     * @return list<string>
+     */
+    public function missingForSubmission(Listing $listing): array
+    {
+        return ListingCompleteness::missingFields($listing, $this->media->countFor($listing), true);
     }
 
     private function assertSubmittable(Listing $listing): void
     {
         $listing->refreshFingerprint();
 
-        $missing = ListingCompleteness::missingFields($listing);
+        $missing = $this->missingForSubmission($listing);
         if ([] !== $missing) {
             throw PropertyError::incomplete(...$missing);
         }

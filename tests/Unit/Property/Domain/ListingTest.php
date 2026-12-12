@@ -149,6 +149,58 @@ final class ListingTest extends TestCase
         self::assertSame(['external_links'], ListingCompleteness::missingFields($linked));
     }
 
+    public function testExternalLinksAreDetectedThroughShortenersInvisibleCharactersAndTheContactName(): void
+    {
+        $property = CatalogFactory::property($this->owner, type: CatalogFactory::type('apartment'));
+        $now = CatalogFactory::now();
+
+        $descriptions = [
+            'shortener with path' => 'Appartement de trois pieces, details sur bit.ly/x pour plus de renseignements.',
+            'shortener without path' => 'Appartement de trois pieces, details via tinyurl.com pour plus de renseignements.',
+            'generic domain and path' => 'Appartement de trois pieces, voir agence-fantome.xyz/annonce pour les details.',
+            'zero-width space' => "Appartement de trois pieces, voir evil\u{200B}.com pour plus de renseignements.",
+            'soft hyphen and bidi mark' => "Appartement de trois pieces, voir ev\u{00AD}il.c\u{200F}om pour plus de details.",
+            'fullwidth characters' => 'Appartement de trois pieces, voir ｗｗｗ．evil．ｃｏｍ pour plus de details.',
+            'ideographic full stop' => "Appartement de trois pieces, voir evil\u{3002}com pour plus de renseignements.",
+        ];
+        foreach ($descriptions as $label => $description) {
+            $listing = CatalogFactory::listing($property);
+            $listing->editContent('Appartement a vendre a Tunis', $description, $now);
+            self::assertSame(['external_links'], ListingCompleteness::missingFields($listing), $label);
+        }
+
+        $title = CatalogFactory::listing($property);
+        $title->editContent("Appartement wa.me/216\u{200B}20123456", 'Appartement de trois pieces au deuxieme etage, proche des commerces.', $now);
+        self::assertContains('external_links', ListingCompleteness::missingFields($title), 'title is checked too');
+
+        $contact = CatalogFactory::listing($property);
+        $contact->changeContact('Visitez bit.ly/x', '+21620123456', null, $now);
+        self::assertSame(['external_links'], ListingCompleteness::missingFields($contact), 'contact name is shown publicly: same rule');
+
+        $clean = CatalogFactory::listing($property);
+        $clean->editContent('Appartement a vendre a Tunis', 'Appartement de 3 pieces, 90 m2 a 250.000 TND, etage 2/5, proche du metro.', $now);
+        self::assertSame([], ListingCompleteness::missingFields($clean), 'ordinary figures and slashes are not links');
+    }
+
+    public function testBidiControlsAreRefusedInSingleLineFieldsButArabicTextIsAccepted(): void
+    {
+        $property = CatalogFactory::property($this->owner, type: CatalogFactory::type('apartment'));
+        $now = CatalogFactory::now();
+
+        $title = CatalogFactory::listing($property);
+        $title->editContent("Appartement \u{202E}etisnoc a vendre", 'Appartement de trois pieces au deuxieme etage, proche des commerces.', $now);
+        self::assertSame(['title'], ListingCompleteness::missingFields($title));
+
+        $contact = CatalogFactory::listing($property);
+        $contact->changeContact("Nadia \u{2066}Ben Salah", '+21620123456', null, $now);
+        self::assertSame(['contact'], ListingCompleteness::missingFields($contact));
+
+        $arabic = CatalogFactory::listing($property);
+        $arabic->editContent('شقة جميلة للبيع في تونس', 'شقة من ثلاث غرف في الطابق الثاني، قريبة من المحلات ووسائل النقل.', $now);
+        $arabic->changeContact('نادية بن صالح', '+21620123456', null, $now);
+        self::assertSame([], ListingCompleteness::missingFields($arabic));
+    }
+
     public function testCompletenessNeedsALandAreaForLandAndRoomsForResidential(): void
     {
         $land = CatalogFactory::property($this->owner, type: CatalogFactory::type('land', PropertyCategory::Land));

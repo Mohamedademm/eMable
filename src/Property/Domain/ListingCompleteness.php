@@ -16,7 +16,20 @@ final class ListingCompleteness
     public const TITLE_MIN = 10;
     public const DESCRIPTION_MIN = 30;
 
-    private const EXTERNAL_LINK = '~(?:https?://|ftp://|www\.|\b[a-z0-9-]+\.(?:com|net|org|info|biz|io|me|tn|fr|co)\b)~iu';
+    /**
+     * Lien externe, apres normalisation (voir normalize()) : schema, "www.", raccourcisseur connu (meme sans chemin),
+     * domaine d'un TLD courant, ou motif generique "domaine.tld/" (n'importe quel TLD, suivi d'un chemin).
+     */
+    private const EXTERNAL_LINK = '~(?:https?://|ftp://|www\.'
+        .'|\b(?:bit\.ly|t\.co|tinyurl\.com|goo\.gl|cutt\.ly|is\.gd|ow\.ly|rb\.gy|rebrand\.ly|shorturl\.at|tiny\.cc|wa\.me|t\.me|lnkd\.in|buff\.ly|v\.gd)\b'
+        .'|\b[a-z0-9-]+\.(?:com|net|org|info|biz|io|me|tn|fr|co)\b'
+        .'|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}/)~iu';
+
+    /** Caracteres de format (Cf : zero-width, soft hyphen, BOM, marques et controles bidi...) : invisibles, ils cachent un lien. */
+    private const FORMAT_CHARS = '~\p{Cf}+~u';
+
+    /** Controles bidi d'integration, de remplacement et d'isolation (U+202A-202E, U+2066-2069) : usurpation d'affichage. */
+    private const BIDI_CONTROLS = '~[\x{202A}-\x{202E}\x{2066}-\x{2069}]~u';
 
     /**
      * @param int  $mediaCount   nombre de medias attaches (module Media, tache 2.B)
@@ -35,7 +48,13 @@ final class ListingCompleteness
         if (mb_strlen($listing->getDescription()) < self::DESCRIPTION_MIN) {
             $missing[] = 'description';
         }
-        if (1 === preg_match(self::EXTERNAL_LINK, $listing->getTitle().' '.$listing->getDescription())) {
+        // Titre et nom de contact sont mono-ligne : un controle bidi y masque ou inverse le texte affiche.
+        if (1 === preg_match(self::BIDI_CONTROLS, $listing->getTitle())) {
+            $missing[] = 'title';
+        }
+        // Le nom de contact est affiche comme le titre : meme controle de lien externe.
+        $visibleText = $listing->getTitle()."\n".$listing->getDescription()."\n".($listing->getContactName() ?? '');
+        if (1 === preg_match(self::EXTERNAL_LINK, self::normalize($visibleText))) {
             $missing[] = 'external_links';
         }
 
@@ -53,13 +72,26 @@ final class ListingCompleteness
         if ($property->getOwner()->isClosed()) {
             $missing[] = 'owner';
         }
-        if (null === $listing->getContactPhone() && null === $listing->getContactEmail()) {
+        if (null === $listing->getContactPhone() && null === $listing->getContactEmail()
+            || 1 === preg_match(self::BIDI_CONTROLS, $listing->getContactName() ?? '')) {
             $missing[] = 'contact';
         }
         if ($requireMedia && $mediaCount < 1) {
             $missing[] = 'media';
         }
 
-        return $missing;
+        return array_values(array_unique($missing));
+    }
+
+    /**
+     * Forme comparable pour detecter un lien deguise : NFKC (pleine chasse, ligatures, formes de compatibilite),
+     * sans caracteres de format invisibles, points ideographiques ramenes a ".".
+     */
+    private static function normalize(string $text): string
+    {
+        $normalized = \Normalizer::normalize($text, \Normalizer::FORM_KC);
+        $text = false === $normalized ? $text : $normalized;
+
+        return str_replace(['。', '｡', '․'], '.', (string) preg_replace(self::FORMAT_CHARS, '', $text));
     }
 }

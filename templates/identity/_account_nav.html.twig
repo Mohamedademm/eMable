@@ -2,6 +2,7 @@
 {%- set current_route = app.request.attributes.get('_route') -%}
 {%- set items = [
     {route: 'app_account', prefixes: ['app_account'], label: 'account.nav.account'},
+    {route: 'app_my_listings', prefixes: ['app_my_listings', 'app_listing'], label: 'account.nav.listings'},
     {route: 'app_mfa', prefixes: ['app_mfa'], label: 'account.nav.security'},
     {route: 'app_organizations', prefixes: ['app_organization', 'app_invitation', 'app_membership'], label: 'account.nav.organizations'},
 ] -%}

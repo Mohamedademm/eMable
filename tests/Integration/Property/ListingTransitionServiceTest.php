@@ -184,7 +184,21 @@ final class ListingTransitionServiceTest extends PropertyDatabaseTestCase
             self::assertSame('property.listing.incomplete', $e->getErrorCode());
             $fields = explode(',', (string) $e->getParameters()['fields']);
             sort($fields);
-            self::assertSame(['area', 'contact', 'description', 'rooms', 'title'], $fields);
+            self::assertSame(['area', 'contact', 'description', 'media', 'rooms', 'title'], $fields);
+        }
+        self::assertSame(ListingStatus::Draft, $listing->getStatus());
+    }
+
+    public function testSubmittingWithoutAnyPhotoIsRefusedEvenWhenEverythingElseIsComplete(): void
+    {
+        $listing = $this->createDraft($this->alice, $this->createProperty($this->alice), withPhoto: false);
+
+        try {
+            $this->transitions()->apply($listing, T::Submit, $this->alice);
+            self::fail('A listing without photo must not be submitted.');
+        } catch (PropertyError $e) {
+            self::assertSame('property.listing.incomplete', $e->getErrorCode());
+            self::assertSame('media', $e->getParameters()['fields']);
         }
         self::assertSame(ListingStatus::Draft, $listing->getStatus());
     }
@@ -289,14 +303,56 @@ final class ListingTransitionServiceTest extends PropertyDatabaseTestCase
         $this->connection->executeStatement("UPDATE listing SET published_at = now() - interval '100 days', expires_at = now() - interval '10 days' WHERE id IN (?, ?)", [$due->getId()->toRfc4122(), $reservedDue->getId()->toRfc4122()]);
         $this->em->clear();
 
-        $count = $this->transitions()->expireDue();
+        $result = $this->transitions()->expireDue();
 
-        self::assertSame(1, $count);
+        self::assertSame(1, $result->expired);
+        self::assertSame(0, $result->skipped);
+        self::assertFalse($result->interrupted);
         self::assertSame('expired', $this->connection->fetchOne('SELECT status FROM listing WHERE id = ?', [$due->getId()->toRfc4122()]));
         self::assertSame('published', $this->connection->fetchOne('SELECT status FROM listing WHERE id = ?', [$running->getId()->toRfc4122()]));
         self::assertSame('reserved', $this->connection->fetchOne('SELECT status FROM listing WHERE id = ?', [$reservedDue->getId()->toRfc4122()]), 'a reservation is never expired behind its back');
         self::assertSame(1, $this->countAudit('property.listing.expire', $due));
         self::assertNull($this->connection->fetchOne('SELECT actor_id FROM listing_status_history WHERE listing_id = ? AND transition = ?', [$due->getId()->toRfc4122(), 'expire']));
+    }
+
+    public function testExpiryRunSkipsAListingThatTurnsOutNotToBeExpirableAndKeepsGoing(): void
+    {
+        $first = $this->bring($this->createDraft($this->alice, $this->createProperty($this->alice)), ListingStatus::Archived, $this->alice);
+        $second = $this->bring($this->createDraft($this->bob, $this->createProperty($this->bob)), ListingStatus::Published, $this->bob);
+        $firstId = $first->getId()->toRfc4122();
+        $secondId = $second->getId()->toRfc4122();
+        $this->em->clear();
+        // Charge (donc "archivee" en memoire) AVANT qu'un autre processus la republie en base : la requete d'expiration la retrouve, l'etat du domaine la refuse.
+        $this->em->find(Listing::class, $firstId);
+        $this->connection->executeStatement("UPDATE listing SET status = 'published', published_at = now() - interval '100 days', expires_at = now() - interval '20 days' WHERE id = ?", [$firstId]);
+        $this->connection->executeStatement("UPDATE listing SET published_at = now() - interval '100 days', expires_at = now() - interval '10 days' WHERE id = ?", [$secondId]);
+
+        $result = $this->transitions()->expireDue();
+
+        self::assertSame(1, $result->skipped, 'the first listing is skipped');
+        self::assertSame(1, $result->expired, 'the loop keeps going after the skipped one');
+        self::assertFalse($result->interrupted);
+        self::assertSame('expired', $this->connection->fetchOne('SELECT status FROM listing WHERE id = ?', [$secondId]));
+    }
+
+    public function testExpiryRunStopsCleanlyWhenALostRaceClosesTheEntityManager(): void
+    {
+        $loser = $this->bring($this->createDraft($this->alice, $this->createProperty($this->alice)), ListingStatus::Published, $this->alice);
+        $other = $this->bring($this->createDraft($this->bob, $this->createProperty($this->bob)), ListingStatus::Published, $this->bob);
+        $loserId = $loser->getId()->toRfc4122();
+        $otherId = $other->getId()->toRfc4122();
+        $this->em->clear();
+        $this->em->find(Listing::class, $loserId);
+        $this->connection->executeStatement("UPDATE listing SET published_at = now() - interval '100 days', expires_at = now() - interval '20 days', version = version + 1 WHERE id = ?", [$loserId]);
+        $this->connection->executeStatement("UPDATE listing SET published_at = now() - interval '100 days', expires_at = now() - interval '10 days' WHERE id = ?", [$otherId]);
+
+        // Un autre processus a modifie l'annonce chargee : le flush echoue (version perimee) et Doctrine ferme l'EntityManager.
+        $result = $this->transitions()->expireDue();
+
+        self::assertTrue($result->interrupted, 'the run reports that it stopped early instead of crashing');
+        self::assertSame(1, $result->skipped);
+        self::assertSame(0, $result->expired);
+        self::assertFalse($this->em->isOpen());
     }
 
     public function testResubmittingAfterACorrectionRequestKeepsTheReasonUntilPublication(): void

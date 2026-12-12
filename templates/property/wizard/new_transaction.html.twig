@@ -1,0 +1,57 @@
+{# Etape 1 : transaction (vente / location) et espace (moi ou une de mes agences). Aucun enregistrement : GET vers l'etape 2. #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'wizard.new.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<header class="page-head">
+    <h1>{{ 'wizard.new.title'|trans }}</h1>
+</header>
+
+{{ include('property/wizard/_steps.html.twig') }}
+
+<section class="settings settings--wide" aria-labelledby="wizard-step-title">
+    <div class="settings__intro">
+        <h2 id="wizard-step-title">{{ 'wizard.step.transaction'|trans }}</h2>
+        <p>{{ 'wizard.intro.transaction'|trans }}</p>
+    </div>
+    <div class="settings__body">
+        <form method="get" action="{{ path('app_listing_new_type') }}" class="form-stack" id="wizard-transaction-form" data-turbo="false" data-controller="submit-guard">
+            <fieldset class="field field--group">
+                <legend class="field__label">{{ 'wizard.field.operation'|trans }}</legend>
+                <div class="choice-grid choice-grid--2">
+                    {% for item in operations %}
+                        <label class="choice-card" for="operation-{{ item.value }}">
+                            <input type="radio" id="operation-{{ item.value }}" name="operation" value="{{ item.value }}"{{ item == operation ? ' checked' }}>
+                            <span class="choice-card__body">
+                                {{ include('property/_icon.html.twig', {name: item.value == 'sale' ? 'sale' : 'rent'}) }}
+                                <span class="choice-card__label">{{ ('wizard.operation.' ~ item.value)|trans }}</span>
+                                {{ include('property/_icon.html.twig', {name: 'check', class: 'choice-card__tick'}) }}
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            {% if scopes|length > 1 %}
+                <div class="field field--narrow">
+                    <label class="field__label" for="scope">{{ 'wizard.field.scope'|trans }}</label>
+                    <select class="select" id="scope" name="scope" aria-describedby="scope_help">
+                        {% for scope in scopes %}
+                            <option value="{{ scope.key }}"{{ scope.key == scope_key ? ' selected' }}>{{ scope.personal ? 'wizard.scope.me'|trans : scope.organization.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="field__hint" id="scope_help">{{ 'wizard.help.scope'|trans }}</span>
+                </div>
+            {% else %}
+                <input type="hidden" name="scope" value="me">
+            {% endif %}
+
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'wizard.continue'|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</button>
+                <a class="btn btn--ghost" href="{{ path('app_my_listings') }}">{{ 'wizard.back_to_list'|trans }}</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

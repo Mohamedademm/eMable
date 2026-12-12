@@ -1,0 +1,19 @@
+{# Theme de formulaire de l'assistant : celui d'Identity (aria-describedby, aria-invalid, erreurs liees aux champs)
+   complete pour les cases et boutons radio (grille de ".check") et les zones de texte (".input"). #}
+{% extends 'identity/_form_theme.html.twig' %}
+
+{%- block choice_widget_expanded -%}
+    <div class="check-grid" {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            <label class="check" for="{{ child.vars.id }}">
+                {{- form_widget(child) -}}
+                <span>{{ child.vars.label is same as(false) ? '' : (child.vars.translation_domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, child.vars.translation_domain)) }}</span>
+            </label>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|merge({class: ('input textarea ' ~ attr.class|default(''))|trim}) -%}
+    <textarea {{ block('widget_attributes') }}>{{ value }}</textarea>
+{%- endblock textarea_widget -%}

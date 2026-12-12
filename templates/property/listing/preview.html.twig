@@ -1,0 +1,98 @@
+{# Apercu de l'annonce telle que le public la verra : meme donnees publiques (adresse precise masquee si choisi, coordonnees
+   arrondies), texte brut echappe (L2-i). Reserve a ceux qui gerent le bien ; jamais indexe, jamais mis en cache. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'property.preview.title'|trans }} · eMable{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block body %}
+{%- set locale = app.request.locale -%}
+{%- set public_address = property.publicAddressLine -%}
+{%- set public_coordinates = property.publicCoordinates -%}
+<div class="container listing-preview">
+    <div class="alert alert--info" role="status" id="preview-banner">
+        {{ include('property/_icon.html.twig', {name: 'eye'}) }}
+        <div>
+            <p><strong>{{ 'property.preview.banner'|trans }}</strong> {{ include('property/_status_badge.html.twig', {status: listing.status.value}) }}</p>
+            <p class="listing-preview__links">
+                {% if can_edit %}<a href="{{ path('app_listing_step', {id: listing.id, step: 'review'}) }}">{{ 'property.preview.back_to_edit'|trans }}</a>{% endif %}
+                <a href="{{ path('app_my_listings') }}">{{ 'wizard.back_to_list'|trans }}</a>
+            </p>
+        </div>
+    </div>
+
+    <article id="preview" aria-labelledby="preview-title" class="listing-preview__article">
+        <header class="listing-preview__head">
+            <p class="listing-preview__ref">{{ listing.reference }} · <span class="tag tag--{{ listing.operation.value }}">{{ include('property/_icon.html.twig', {name: listing.operation.value == 'sale' ? 'sale' : 'rent'}) }}{{ ('wizard.operation.' ~ listing.operation.value)|trans }}</span></p>
+            <h1 id="preview-title">{{ listing.title ?: 'property.my.untitled'|trans }}</h1>
+            <p id="preview-price" class="listing-preview__price"><strong>{{ listing.price|listing_price }}</strong></p>
+            <p id="preview-place" class="listing-preview__place">
+                {{ include('property/_icon.html.twig', {name: 'pin'}) }}
+                <span>
+                    {{ property.type.name.for(locale) }} · {{ property.city.name.for(locale) }}{% if property.district %} · {{ property.district.name.for(locale) }}{% endif %}
+                    {% if public_address %}<br><span id="preview-address">{{ public_address }}</span>{% endif %}
+                </span>
+            </p>
+            {% if public_coordinates %}
+                <p class="visually-hidden" id="preview-coordinates" data-latitude="{{ public_coordinates.latitude }}" data-longitude="{{ public_coordinates.longitude }}">{{ public_coordinates.latitude }}, {{ public_coordinates.longitude }}</p>
+            {% endif %}
+        </header>
+
+        {# La photo principale est celle du DRAPEAU (comme la carte publique et l'ecran Photos), pas celle de la position :
+           elle passe en premier (grande), les autres gardent leur ordre. #}
+        {%- set ordered_media = (media|filter(photo => photo.primary))|merge(media|filter(photo => not photo.primary)) -%}
+        {% if ordered_media is not empty %}
+            <ul role="list" class="gallery" id="preview-gallery">
+                {% for photo in ordered_media %}
+                    <li{% if photo.primary %} data-primary="true"{% endif %}>
+                        <figure>
+                            <img src="{{ path('property_media', {id: photo.id, variant: 'medium'}) }}" alt="{{ photo.caption|default('') }}" width="{{ photo.width < 960 ? photo.width : 960 }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async">
+                            {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+                        </figure>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="gallery-empty">{{ include('property/_icon.html.twig', {name: 'image'}) }}<span>{{ 'property.card.no_photo'|trans }}</span></div>
+        {% endif %}
+
+        <section aria-labelledby="preview-details-title" class="listing-preview__section">
+            <h2 id="preview-details-title">{{ 'property.preview.details'|trans }}</h2>
+            <dl class="summary summary--facts" id="preview-details">
+                {% if property.livingArea %}<div><dt>{{ 'wizard.field.livingArea'|trans }}</dt><dd>{{ 'listing.surface_value'|trans({m2: property.livingArea}) }}</dd></div>{% endif %}
+                {% if property.landArea %}<div><dt>{{ 'wizard.field.landArea'|trans }}</dt><dd>{{ 'listing.surface_value'|trans({m2: property.landArea}) }}</dd></div>{% endif %}
+                {% if property.rooms is not null %}<div><dt>{{ 'listing.rooms'|trans }}</dt><dd>{{ property.rooms }}</dd></div>{% endif %}
+                {% if property.bedrooms is not null %}<div><dt>{{ 'wizard.field.bedrooms'|trans }}</dt><dd>{{ property.bedrooms }}</dd></div>{% endif %}
+                {% if property.bathrooms is not null %}<div><dt>{{ 'wizard.field.bathrooms'|trans }}</dt><dd>{{ property.bathrooms }}</dd></div>{% endif %}
+                {% if property.floor is not null %}<div><dt>{{ 'wizard.field.floor'|trans }}</dt><dd>{{ property.floor }}</dd></div>{% endif %}
+                {% if property.yearBuilt %}<div><dt>{{ 'wizard.field.yearBuilt'|trans }}</dt><dd>{{ property.yearBuilt }}</dd></div>{% endif %}
+                {% if property.newBuild %}<div><dt>{{ 'wizard.field.new_build'|trans }}</dt><dd>{{ 'property.preview.yes_value'|trans }}</dd></div>{% endif %}
+            </dl>
+        </section>
+
+        {% if property.amenities is not empty %}
+            <section aria-labelledby="preview-amenities-title" class="listing-preview__section">
+                <h2 id="preview-amenities-title">{{ 'wizard.field.amenities'|trans }}</h2>
+                <ul role="list" id="preview-amenities" class="chips">
+                    {% for amenity in property.amenities %}<li><span class="chip chip--static">{{ include('property/_icon.html.twig', {name: 'check'}) }}{{ amenity.name.for(locale) }}</span></li>{% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="preview-description-title" class="listing-preview__section">
+            <h2 id="preview-description-title">{{ 'wizard.field.description'|trans }}</h2>
+            {# Texte brut : echappe par Twig puis retours a la ligne, jamais |raw. #}
+            <div id="preview-description" class="prose">{{ listing.description|nl2br }}</div>
+        </section>
+
+        <section aria-labelledby="preview-contact-title" class="listing-preview__section">
+            <h2 id="preview-contact-title">{{ 'wizard.step.contact'|trans }}</h2>
+            <p id="preview-contact" class="listing-preview__contact">
+                {% if listing.contactName %}<strong>{{ listing.contactName }}</strong><br>{% endif %}
+                {% if listing.contactPhone %}<span dir="ltr">{{ listing.contactPhone }}</span><br>{% endif %}
+                {% if listing.contactEmail %}<span dir="ltr">{{ listing.contactEmail }}</span>{% endif %}
+            </p>
+        </section>
+    </article>
+</div>
+{% endblock %}

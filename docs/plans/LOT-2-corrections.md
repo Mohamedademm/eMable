@@ -1,0 +1,18 @@
+# Lot 2 — correctifs issus de la revue independante (constats confirmes 3/3 sceptiques)
+Source detaillee : C:/Users/azizb/AppData/Local/Temp/claude/76b3e37affb1af21/9be37563-4c5f-49ee-8300-618cbd72394b/tasks/wp0bhb9k0.output (JSON, cle result[].confirmed[]) ; copie : %TEMP%/rev.txt.
+## Agent A (Dev) — fichiers: src/Property/Domain/ListingCompleteness.php, src/Property/Application/ListingTransitionService.php, src/Property/Media/Ui/MediaController.php, src/Property/Ui/Support/SubmissionCheck.php, src/DataFixtures/*, README.md, tests associes
+1. Les fixtures `doctrine:fixtures:load --purge-exclusions=audit_log` videntles referentiels (types, geographie) : l'assistant devient inutilisable. Corriger (fixtures qui rechargent les referentiels via ReferenceDataLoader, ou exclusions de purge) + README + test.
+2. MediaController: brouillon non pret (miniatures pas encore produites) servi en `private, no-cache` : doit etre `private, no-store` quand l'annonce n'est pas publiquement visible. Test sur un brouillon (rouge sans correctif).
+3. SubmissionCheck: regle photo dupliquee + commentaire perime depuis que le service applique la regle ; simplifier sans changer le comportement.
+4. ListingCompleteness `external_links`: normaliser (NFKC, retirer caracteres Cf/zero-width/bidi) avant test ; detecter raccourcisseurs et motif generique domaine.tld/ ; couvrir aussi contactName ; refuser bidi dans champs mono-ligne. Tests rouges sans correctif (bit.ly/x, evil<U+200B>.com, nom de contact).
+5. expireDue: un perdant de concurrence ferme l'EntityManager et interrompt le lot : isoler par annonce (attraper PropertyError/OptimisticLock, continuer; si EM ferme, arreter proprement en le signalant) + test.
+## Agent B (Dev) — fichiers: src/Property/Ui/Controller/MyListingsController.php, src/Property/Infrastructure/Doctrine/Repository/ListingRepository.php (ajouts seulement), templates/property/my_listings/**, tests/Functional/Property/MyListingsTest.php
+1. « Mes annonces »: filtrer/paginer en SQL (pas tout charger), supprimer le N+1 (miniature principale, compte medias, derniere raison) par jointures/requetes groupees ; test qui compte les requetes SQL (borne independante du nombre d'annonces).
+2. « Annuler le brouillon » (delete) et « Archiver »: confirmation avant action destructive (CSP: pas d'inline; controleur Stimulus dans assets/controllers/confirm_controller.js avec message traduit via data-attribute), libelles non ambigus. Cles de traduction: les lister dans ton rapport, ne PAS editer translations/ (Agent C les ajoute).
+## Agent C (Design) — fichiers: assets/styles/property.css, templates/property/listing/preview.html.twig, templates/property/wizard/**, assets/controllers/focus_error_controller.js, translations/** (seul editeur, FR/AR/EN identiques)
+1. Miniatures galerie: portrait deborde du cadre 4/3 (342x512 a 375px): object-fit: cover + ratio fixe.
+2. Photo principale: l'apercu suit la position, le reste suit le drapeau primaire: aligner l'apercu sur le drapeau.
+3. Erreur de validation hors ecran mobile: resume d'erreurs en haut + focus/scroll sur le premier champ en erreur visible.
+4. Ajoute les cles de traduction demandees par l'Agent B (confirmation: delete/archive) apres lecture de son rapport ; sinon cles `property.my.confirm.delete`, `property.my.confirm.archive`, boutons confirmer/annuler.
+## Regles communes
+Perimetre exclusif ci-dessus. Pas de commit. Tests cibles seulement (pas la suite complete). Pour chaque correctif: test rouge sans correctif (citer les noms), restaurer, cmp. composer cs:fix + phpstan sur tes fichiers. Rapport court (5 lignes max par point).

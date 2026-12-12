@@ -1,0 +1,101 @@
+{# Recapitulatif et soumission. Un manque est signale PAR CHAMP avec un lien vers l'etape a corriger ; un doublon exact du
+   meme proprietaire bloque la soumission. Rien n'est soumis tant que le controle n'est pas vert. #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'wizard.step.review'|trans }}{% endblock %}
+
+{% block identity_content %}
+{%- set resubmit = listing.status.value == 'needs_correction' -%}
+<header class="page-head">
+    <h1>{{ 'wizard.step.review'|trans }}</h1>
+    <p class="page-head__meta"><span class="page-head__label">{{ 'property.my.reference'|trans }}</span> <strong>{{ listing.reference }}</strong> {{ include('property/_status_badge.html.twig', {status: listing.status.value}) }}</p>
+</header>
+
+{{ include('property/wizard/_steps.html.twig') }}
+
+{% if error is defined and error %}
+    <div class="alert alert--error" role="alert" id="submit-error">
+        {{ include('property/_icon.html.twig', {name: 'error'}) }}
+        <div><p>{{ error|trans }}</p></div>
+    </div>
+{% endif %}
+
+{% if resubmit and listing.moderationReason %}
+    <div class="alert alert--warning" role="status" id="moderation-reason">
+        {{ include('property/_icon.html.twig', {name: 'warning'}) }}
+        <div>
+            <p class="alert__title">{{ 'property.my.reason.needs_correction'|trans }}</p>
+            <p>{{ listing.moderationReason|nl2br }}</p>
+        </div>
+    </div>
+{% endif %}
+
+<section class="settings settings--wide" aria-labelledby="review-check-title">
+    <div class="settings__intro">
+        <h2 id="review-check-title">{{ 'wizard.review.check_title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        {% if report.missing is empty %}
+            <p class="alert alert--success" id="review-complete">{{ include('property/_icon.html.twig', {name: 'success'}) }}<span>{{ 'wizard.review.complete'|trans }}</span></p>
+        {% else %}
+            <div class="alert alert--error" role="alert" id="review-missing">
+                {{ include('property/_icon.html.twig', {name: 'error'}) }}
+                <div>
+                    <p class="alert__title">{{ 'wizard.review.incomplete'|trans }}</p>
+                    <ul role="list" class="checklist">
+                        {% for field, target in report.stepsByField %}
+                            <li data-missing="{{ field }}">
+                                <span>{{ ('wizard.missing.' ~ field)|trans }}</span>
+                                <a href="{{ path('app_listing_step', {id: listing.id, step: target.value}) }}">{{ ('wizard.step.' ~ target.value)|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if report.duplicates is not empty %}
+            <div class="alert alert--warning" role="alert" id="review-duplicate">
+                {{ include('property/_icon.html.twig', {name: 'warning'}) }}
+                <div>
+                    <p class="alert__title">{{ 'property.listing.duplicate'|trans }}</p>
+                    <ul role="list" class="checklist">
+                        {% for other in report.duplicates %}
+                            <li><span>{{ other.reference }}</span> {{ include('property/_status_badge.html.twig', {status: other.status.value}) }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="settings settings--wide" aria-labelledby="review-summary-title">
+    <div class="settings__intro">
+        <h2 id="review-summary-title">{{ 'wizard.review.summary_title'|trans }}</h2>
+    </div>
+    <div class="settings__body">
+        <dl class="summary" id="review-summary">
+            <div><dt>{{ 'wizard.field.operation'|trans }}</dt><dd>{{ ('wizard.operation.' ~ listing.operation.value)|trans }}</dd></div>
+            <div><dt>{{ 'wizard.field.type'|trans }}</dt><dd>{{ property.type.name.for(app.request.locale) }}</dd></div>
+            <div><dt>{{ 'wizard.field.city'|trans }}</dt><dd>{{ property.city.name.for(app.request.locale) }}{% if property.district %} · {{ property.district.name.for(app.request.locale) }}{% endif %}</dd></div>
+            <div><dt>{{ 'wizard.field.title'|trans }}</dt><dd>{{ listing.title ?: '—' }}</dd></div>
+            <div><dt>{{ 'wizard.field.price'|trans }}</dt><dd>{{ listing.price|listing_price }}</dd></div>
+            <div><dt>{{ 'wizard.review.photos'|trans }}</dt><dd>{{ media_count }}</dd></div>
+        </dl>
+        <p><a class="btn btn--secondary" href="{{ path('app_listing_preview', {id: listing.id}) }}" id="review-preview">{{ include('property/_icon.html.twig', {name: 'eye'}) }}{{ 'wizard.review.preview'|trans }}</a></p>
+    </div>
+</section>
+
+<div class="form-actions form-actions--sticky">
+    {% if can_submit %}
+        <form method="post" action="{{ path('app_listing_action', {id: listing.id, action: 'submit'}) }}" data-turbo="false" id="submit-form" data-controller="submit-guard">
+            <input type="hidden" name="_token" value="{{ csrf_token('listing_submit_' ~ listing.id) }}">
+            <button class="btn btn--primary" type="submit">{{ (resubmit ? 'wizard.review.resubmit' : 'wizard.review.submit')|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</button>
+        </form>
+    {% else %}
+        <p class="field__hint" id="submit-forbidden">{{ 'wizard.review.submit_forbidden'|trans }}</p>
+    {% endif %}
+    <a class="btn btn--ghost" href="{{ path('app_my_listings') }}">{{ 'wizard.back_to_list'|trans }}</a>
+</div>
+{% endblock %}

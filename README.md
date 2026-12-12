@@ -30,7 +30,9 @@ Données **fictives** (poste de développement uniquement, jamais en production)
 comptes en `@example.test` (domaine réservé, RFC 2606 : aucune vraie boîte aux lettres).
 
 ```bash
-# Vide puis remplit la base de DEV (audit_log est exclu de la purge : table append-only)
+# Vide puis remplit la base de DEV (audit_log est exclu de la purge : table append-only).
+# Les référentiels (types de bien, équipements, géographie) sont rechargés par ReferenceDataFixtures :
+# sans eux l'assistant d'annonce serait inutilisable.
 php bin/console doctrine:fixtures:load --purge-exclusions=audit_log
 ```
 

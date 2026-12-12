@@ -1,0 +1,24 @@
+{# Badge de statut d'annonce (14 etats du cycle de vie, cahier §5.1) : TOUJOURS couleur + icone + texte, jamais la couleur seule.
+   Les tons viennent des jetons (draft, pending, info, warning, rejected, published, closed, archived) ; l'icone distingue
+   deux etats de meme ton (ex. "En modération" et "Réservée", tous deux bleus). Contraste AA verifie dans les deux themes. #}
+{%- set looks = {
+    draft: {tone: 'draft', icon: 'draft'},
+    submitted: {tone: 'pending', icon: 'pending'},
+    in_moderation: {tone: 'info', icon: 'review'},
+    needs_correction: {tone: 'warning', icon: 'warning'},
+    rejected: {tone: 'rejected', icon: 'rejected'},
+    published: {tone: 'published', icon: 'published'},
+    reserved: {tone: 'info', icon: 'key'},
+    sold: {tone: 'closed', icon: 'closed'},
+    rented: {tone: 'closed', icon: 'closed'},
+    suspended: {tone: 'warning', icon: 'suspended'},
+    expired: {tone: 'archived', icon: 'expired'},
+    archived: {tone: 'archived', icon: 'archived'},
+    deleted: {tone: 'archived', icon: 'trash'},
+    cancelled: {tone: 'archived', icon: 'expired'},
+} -%}
+{%- set look = looks[status]|default({tone: 'neutral', icon: 'info'}) -%}
+<span class="badge badge--{{ look.tone }}" data-status="{{ status }}">
+    {{ include('property/_icon.html.twig', {name: look.icon}) }}
+    {{ ('listing.status.' ~ status)|trans }}
+</span>

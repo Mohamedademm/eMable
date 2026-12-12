@@ -1,0 +1,81 @@
+{# Etape de l'assistant sur un brouillon existant (type, localisation, caracteristiques, description et prix, contact).
+   Brouillon automatique : le controleur Stimulus "autosave" renvoie le formulaire en arriere-plan ; le bouton reste la voie sure. #}
+{% extends 'identity/_layout.html.twig' %}
+{% import 'property/wizard/_fields.html.twig' as fields %}
+{% form_theme form 'property/wizard/_form_theme.html.twig' %}
+
+{% block page_title %}{{ ('wizard.step.' ~ step.value)|trans }}{% endblock %}
+
+{% block identity_content %}
+{%- set grid = step.value in ['details', 'location', 'contact'] -%}
+<header class="page-head">
+    <h1>{{ ('wizard.step.' ~ step.value)|trans }}</h1>
+    <p class="page-head__meta"><span class="page-head__label">{{ 'property.my.reference'|trans }}</span> <strong>{{ listing.reference }}</strong> {{ include('property/_status_badge.html.twig', {status: listing.status.value}) }}</p>
+</header>
+
+{{ include('property/wizard/_steps.html.twig') }}
+
+<section class="settings settings--wide" aria-labelledby="wizard-step-title">
+    <div class="settings__intro">
+        <h2 id="wizard-step-title">{{ ('wizard.step.' ~ step.value)|trans }}</h2>
+        <p>{{ ('wizard.intro.' ~ step.value)|trans }}</p>
+    </div>
+    <div class="settings__body">
+        {% if listing.status.value == 'needs_correction' and listing.moderationReason %}
+            <div class="alert alert--warning" role="status" id="moderation-reason">
+                {{ include('property/_icon.html.twig', {name: 'warning'}) }}
+                <div>
+                    <p class="alert__title">{{ 'property.my.reason.needs_correction'|trans }}</p>
+                    <p>{{ listing.moderationReason|nl2br }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        {# Resume des erreurs EN HAUT : sur mobile, un champ en erreur peut etre loin sous l'ecran. Chaque ligne est un lien
+           vers le champ (le controleur "focus-error" y place le focus) ; le texte reprend le libelle et le message du champ. #}
+        {%- set invalid_fields = [] -%}
+        {%- if form.vars.submitted -%}
+            {%- for child in form -%}
+                {%- if child.vars.errors|length > 0 -%}{%- set invalid_fields = invalid_fields|merge([child]) -%}{%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+        {% if invalid_fields is not empty %}
+            <div class="alert alert--error error-summary" id="error-summary" role="group" aria-labelledby="error-summary-title" tabindex="-1">
+                {{ include('property/_icon.html.twig', {name: 'error'}) }}
+                <div>
+                    <p class="alert__title" id="error-summary-title">{{ 'wizard.errors.summary_title'|trans({count: invalid_fields|length}) }}</p>
+                    <ul role="list" class="error-summary__list">
+                        {% for child in invalid_fields %}
+                            {%- set error = child.vars.errors[0] -%}
+                            {%- set field_label = child.vars.label is same as(false) or child.vars.label is null ? child.vars.name : (child.vars.translation_domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, child.vars.translation_domain)) -%}
+                            <li><a href="#{{ child.vars.id }}" data-action="focus-error#goto" data-summary-field="{{ child.vars.name }}"><strong>{{ field_label }}</strong> : {{ error.messageTemplate matches '/^[a-z0-9_]+(\\.[a-z0-9_]+)+$/' ? error.messageTemplate|trans(error.messageParameters) : error.message }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+
+        {{ form_start(form, {attr: {
+            class: 'form-stack' ~ (grid ? ' form-stack--grid'),
+            id: 'wizard-form',
+            novalidate: 'novalidate',
+            'data-controller': 'autosave',
+            'data-autosave-pending-text-value': 'wizard.autosave.pending'|trans,
+            'data-autosave-saving-text-value': 'wizard.autosave.saving'|trans,
+            'data-autosave-saved-text-value': 'wizard.autosave.saved'|trans,
+            'data-autosave-error-text-value': 'wizard.autosave.error'|trans,
+        }}) }}
+            {{ form_errors(form) }}
+            {% for child in form %}
+                {% if not child.rendered %}{{ fields.field(child) }}{% endif %}
+            {% endfor %}
+            {{ form_rest(form) }}
+            <p class="autosave" id="autosave-status" role="status" aria-live="polite" data-autosave-target="status"></p>
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'wizard.save_continue'|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</button>
+                <a class="btn btn--ghost" href="{{ path('app_my_listings') }}">{{ 'wizard.back_to_list'|trans }}</a>
+            </div>
+        {{ form_end(form, {render_rest: false}) }}
+    </div>
+</section>
+{% endblock %}

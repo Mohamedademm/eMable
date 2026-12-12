@@ -7,6 +7,8 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Racine du stockage des medias : HORS de public/ (L2-g). En production : un volume persistant (ou un adaptateur S3).
+    app.media_dir: '%kernel.project_dir%/var/media'
 
 services:
     # default configuration for services in *this* file
@@ -23,7 +25,17 @@ services:
     # please note that last definitions always *replace* previous ones
 
 when@test:
+    parameters:
+        # Un dossier de medias PAR processus de test (TEST_POOL_ID) : jamais le stockage de developpement.
+        app.media_dir: '%kernel.project_dir%/var/media_test_%env(TEST_POOL_ID)%'
     services:
+        App\Property\Media\Application\MediaService: { autowire: true, public: true }
+        App\Property\Media\Application\ThumbnailGenerator: { autowire: true, public: true }
+        App\Property\Media\Application\MediaStorage: { alias: App\Property\Media\Infrastructure\Storage\LocalMediaStorage, public: true }
+        App\Property\Media\Infrastructure\Image\ImageInspector: { autowire: true, public: true }
+        App\Property\Media\Infrastructure\Image\GdImageProcessor: { autowire: true, public: true }
+        App\Property\Media\Infrastructure\Image\MimeDetector: { autowire: true, public: true }
+        App\Property\Media\Infrastructure\Doctrine\ListingMediaRepository: { autowire: true, public: true }
         # Les tests d'integration recuperent ces services par le conteneur de test (les controleurs du Lot 2.C les rendront naturellement utilises).
         App\Property\Application\ListingService: { autowire: true, public: true }
         App\Property\Application\PropertyService: { autowire: true, public: true }

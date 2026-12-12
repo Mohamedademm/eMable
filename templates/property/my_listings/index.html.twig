@@ -1,0 +1,111 @@
+{# Mes annonces (cahier §4.5) : espaces (moi / agences), statut, motif de decision defavorable, actions permises.
+   Chaque annonce est une carte (property/_listing_card) ; le titre ouvre l'apercu, les actions sont de vrais liens et boutons. #}
+{% extends 'identity/_layout.html.twig' %}
+
+{% block page_title %}{{ 'property.my.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<header class="page-head page-head--actions">
+    <h1>{{ 'property.my.title'|trans }}</h1>
+    <a class="btn btn--primary" id="new-listing" href="{{ path('app_listing_new', scope_key != 'all' ? {scope: scope_key} : {}) }}">{{ include('property/_icon.html.twig', {name: 'plus'}) }}{{ 'property.my.new'|trans }}</a>
+</header>
+
+<form method="get" action="{{ path('app_my_listings') }}" class="toolbar" id="my-listings-scope" data-turbo="false" data-controller="submit-guard">
+    {% if status %}<input type="hidden" name="status" value="{{ status.value }}">{% endif %}
+    <div class="toolbar__field">
+        <label class="field__label" for="scope">{{ 'property.my.scope'|trans }}</label>
+        <select class="select" id="scope" name="scope">
+            <option value="all"{{ scope_key == 'all' ? ' selected' }}>{{ 'property.my.scope_all'|trans }}</option>
+            {% for scope in scopes %}
+                <option value="{{ scope.key }}"{{ scope.key == scope_key ? ' selected' }}>{{ scope.personal ? 'wizard.scope.me'|trans : scope.organization.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn--secondary" type="submit">{{ 'property.my.filter'|trans }}</button>
+</form>
+
+<nav aria-label="{{ 'property.my.status_filter'|trans }}" id="status-filter">
+    <ul role="list" class="chips">
+        <li><a class="chip" href="{{ path('app_my_listings', scope_key != 'all' ? {scope: scope_key} : {}) }}"{% if status is null %} aria-current="true"{% endif %}>{{ 'property.my.all'|trans }} <span class="chip__count">({{ total }})</span></a></li>
+        {% for item in statuses %}
+            {% if counts[item.value] is defined or status == item %}
+                <li><a class="chip" href="{{ path('app_my_listings', {status: item.value}|merge(scope_key != 'all' ? {scope: scope_key} : {})) }}"{% if status == item %} aria-current="true"{% endif %} data-status-filter="{{ item.value }}">{{ ('listing.status.' ~ item.value)|trans }} <span class="chip__count">({{ counts[item.value]|default(0) }})</span></a></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+
+<section aria-labelledby="my-listings-title">
+    <h2 id="my-listings-title" class="visually-hidden">{{ 'property.my.list_title'|trans }}</h2>
+    {% if rows is empty %}
+        <div class="empty-state empty-state--center" id="my-listings-empty">
+            {{ include('property/_icon.html.twig', {name: status ? 'archived' : 'house'}) }}
+            <p class="empty-state__title">{{ (status ? 'property.my.empty_filtered_title' : 'property.my.empty_title')|trans }}</p>
+            <p>{{ (status ? 'property.my.empty_filtered' : 'property.my.empty')|trans }}</p>
+            {% if not status %}
+                <a class="btn btn--primary" href="{{ path('app_listing_new', scope_key != 'all' ? {scope: scope_key} : {}) }}">{{ include('property/_icon.html.twig', {name: 'plus'}) }}{{ 'property.my.new'|trans }}</a>
+            {% else %}
+                <a class="btn btn--secondary" href="{{ path('app_my_listings', scope_key != 'all' ? {scope: scope_key} : {}) }}">{{ 'property.my.reset_filter'|trans }}</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="stack-overlay">
+        <ul role="list" class="card-grid" id="my-listings">
+            {% for row in rows %}
+                {% set listing = row.listing %}
+                <li data-listing="{{ listing.id }}" data-status="{{ listing.status.value }}">
+                    {% embed 'property/_listing_card.html.twig' with {listing: listing, photo: row.primaryPhoto, href: path('app_listing_preview', {id: listing.id}), row: row} %}
+                        {% block notice %}
+                            {% if listing.moderationReason and listing.status.value in ['needs_correction', 'rejected', 'suspended'] %}
+                                <div class="alert alert--{{ listing.status.value == 'needs_correction' ? 'warning' : 'error' }}" role="status" data-reason>
+                                    {{ include('property/_icon.html.twig', {name: listing.status.value == 'needs_correction' ? 'warning' : 'error'}) }}
+                                    <div>
+                                        <p class="alert__title">{{ ('property.my.reason.' ~ listing.status.value)|trans }}</p>
+                                        <p>{{ listing.moderationReason|nl2br }}</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endblock %}
+                        {% block actions %}
+                            {% if row.can('submit') %}
+                                {# La soumission passe par le recapitulatif (controle d'exhaustivite et de doublons visible). #}
+                                <a class="btn btn--primary" href="{{ path('app_listing_step', {id: listing.id, step: 'review'}) }}" data-action="submit">{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}{{ (listing.status.value == 'needs_correction' ? 'property.my.action.resubmit' : 'property.my.action.submit')|trans }}</a>
+                            {% endif %}
+                            {% if row.canEdit %}
+                                <a class="btn btn--secondary" href="{{ path('app_listing_step', {id: listing.id, step: listing.status.value == 'needs_correction' ? 'description' : 'details'}) }}">{{ include('property/_icon.html.twig', {name: 'edit'}) }}{{ (listing.status.value == 'needs_correction' ? 'property.my.action.correct' : 'property.my.action.edit')|trans }}</a>
+                            {% endif %}
+                            {% for action in ['duplicate', 'restore', 'archive', 'delete'] %}
+                                {% if row.can(action) %}
+                                    {# Archiver et annuler un brouillon demandent confirmation (controleur Stimulus "confirm", message traduit). #}
+                                    {% set destructive = action in ['archive', 'delete'] %}
+                                    <form method="post" action="{{ path('app_listing_action', {id: listing.id, action: action}) }}" data-turbo="false" data-controller="{{ destructive ? 'confirm submit-guard' : 'submit-guard' }}"{% if destructive %} data-confirm-message-value="{{ ('property.my.confirm.' ~ action)|trans({reference: listing.reference}) }}"{% endif %}>
+                                        <input type="hidden" name="_token" value="{{ csrf_token('listing_' ~ action ~ '_' ~ listing.id) }}">
+                                        <button class="btn btn--ghost{{ action in ['archive', 'delete'] ? ' btn--ghost-danger' }}" type="submit" data-action="{{ action }}">
+                                            {{ include('property/_icon.html.twig', {name: {duplicate: 'copy', restore: 'restore', archive: 'archived', delete: 'trash'}[action]}) }}{{ ('property.my.action.' ~ action)|trans }}<span class="visually-hidden"> {{ listing.reference }}</span>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% endfor %}
+                        {% endblock %}
+                    {% endembed %}
+                </li>
+            {% endfor %}
+        </ul>
+        {# Pendant une navigation Turbo (html[aria-busy]) les cartes laissent la place a des squelettes apres 400 ms. #}
+        <div class="card-grid card-grid--skeleton" aria-hidden="true">
+            {% for i in 1..min(rows|length, 6) %}{{ include('property/_listing_card_skeleton.html.twig') }}{% endfor %}
+        </div>
+        </div>
+
+        {% if pages > 1 %}
+            <nav aria-label="{{ 'property.my.pagination'|trans }}" id="pagination">
+                <ul role="list" class="chips chips--center">
+                    {% if page > 1 %}<li><a class="chip" rel="prev" href="{{ path('app_my_listings', {page: page - 1, scope: scope_key, status: status ? status.value : null}) }}">{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-back'}) }}{{ 'property.my.previous'|trans }}</a></li>{% endif %}
+                    <li><span class="chip chip--static" aria-current="page">{{ 'property.my.page'|trans({page: page, pages: pages}) }}</span></li>
+                    {% if page < pages %}<li><a class="chip" rel="next" href="{{ path('app_my_listings', {page: page + 1, scope: scope_key, status: status ? status.value : null}) }}">{{ 'property.my.next'|trans }}{{ include('property/_icon.html.twig', {name: 'arrow', class: 'icon-flip'}) }}</a></li>{% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{# Rend un champ d'assistant : groupe de choix (radio / cases) dans un fieldset avec legende, sinon une ligne de formulaire. #}
+{% macro field(child) %}
+    {% if child.vars.expanded|default(false) %}
+        {%- set invalid = child.vars.errors|length > 0 -%}
+        <fieldset class="field field--group{{ invalid ? ' field--invalid' }}"{% if child.vars.help is not empty or invalid %} aria-describedby="{{ child.vars.id }}_help{{ invalid ? ' ' ~ child.vars.id ~ '_error' }}"{% endif %}>
+            <legend class="field__label">{{ child.vars.label|trans({}, child.vars.translation_domain|default('messages')) }}</legend>
+            {{ form_widget(child) }}
+            {{ form_help(child) }}
+            {% if invalid %}
+                <span class="field__error" id="{{ child.vars.id }}_error">
+                    {{ include('_partials/_icon.html.twig', {name: 'error'}) }}
+                    <span>{% for error in child.vars.errors %}{{ error.messageTemplate matches '/^[a-z0-9_]+(\\.[a-z0-9_]+)+$/' ? error.messageTemplate|trans(error.messageParameters) : error.message }}{% if not loop.last %} {% endif %}{% endfor %}</span>
+                </span>
+            {% endif %}
+        </fieldset>
+    {% else %}
+        {{ form_row(child) }}
+    {% endif %}
+{% endmacro %}

@@ -37,6 +37,11 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Property/Domain'
                 prefix: 'App\Property\Domain'
+            PropertyMedia:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Property/Media/Domain'
+                prefix: 'App\Property\Media\Domain'
             Shared:
                 type: attribute
                 is_bundle: false
