@@ -149,7 +149,7 @@ final class OwnerJourneyTest extends PropertyWebTestCase
         $moderation = static::getContainer()->get(ListingModerationService::class);
         $moderation->intake($this->listing($id));
         self::assertSame('in_moderation', $this->statusOf($id));
-        $moderation->requestCorrection($this->listing($id), $moderator, 'Ajoutez une photo de la façade et précisez l’étage.');
+        $moderation->requestCorrection($listing = $this->listing($id), $moderator, 'Ajoutez une photo de la façade et précisez l’étage.', $listing->getVersion());
 
         // Le motif est visible dans "Mes annonces", avec les actions "corriger" et "resoumettre".
         $page = $this->get('/fr/my-listings');
@@ -180,7 +180,7 @@ final class OwnerJourneyTest extends PropertyWebTestCase
 
         // Publication par le moderateur.
         $moderation->intake($this->listing($id));
-        $moderation->publish($this->listing($id), $this->user(self::MODERATOR));
+        $moderation->publish($listing = $this->listing($id), $this->user(self::MODERATOR), $listing->getVersion());
         $page = $this->get('/fr/my-listings');
         $item = $page->filter('li[data-listing="'.$id.'"]');
         self::assertSame($this->trans('listing.status.published'), trim($item->filter('.badge')->first()->text()));
@@ -206,7 +206,7 @@ final class OwnerJourneyTest extends PropertyWebTestCase
 
         $moderation = static::getContainer()->get(ListingModerationService::class);
         $moderation->intake($this->listing($id));
-        $moderation->reject($this->listing($id), $this->user(self::MODERATOR), 'Photos non conformes : coordonnées visibles sur les images.');
+        $moderation->reject($listing = $this->listing($id), $this->user(self::MODERATOR), 'Photos non conformes : coordonnées visibles sur les images.', $listing->getVersion());
 
         $page = $this->get('/fr/my-listings');
         $item = $page->filter('li[data-listing="'.$id.'"]');

@@ -13,6 +13,7 @@ deptrac:
     - { name: Communication, collectors: [{ type: directory, value: src/Communication/.* }] }
     - { name: Billing,       collectors: [{ type: directory, value: src/Billing/.* }] }
     - { name: Cms,           collectors: [{ type: directory, value: src/Cms/.* }] }
+    - { name: Notification,  collectors: [{ type: directory, value: src/Notification/.* }] }
     - { name: Admin,         collectors: [{ type: directory, value: src/Admin/.* }] }
     - { name: Web,           collectors: [{ type: directory, value: src/Controller/.* }] }
   ruleset:
@@ -24,5 +25,6 @@ deptrac:
     Communication: [Shared, Identity]
     Billing: [Shared, Identity]
     Cms: [Shared]
-    Admin: [Shared, Identity, Property, CRM, Communication, Billing, Cms]
+    Notification: [Shared, Identity, Property]
+    Admin: [Shared, Identity, Property, CRM, Communication, Billing, Cms, Notification]
     Web: [Shared, Identity, Property, Search, CRM, Communication, Billing, Cms, Admin]

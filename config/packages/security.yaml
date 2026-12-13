@@ -51,6 +51,11 @@ security:
         - { path: ^/logout, roles: PUBLIC_ACCESS }
         - { path: "^/(fr|ar|en)/2fa", roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
+        # Lot 3 (L3-e) : back-office `/{locale}/admin`. Entree reservee aux roles plateforme (ADMIN et SUPER_ADMIN heritent
+        # de ces deux roles) ; l'anonyme est redirige vers la connexion, un utilisateur sans role plateforme recoit 403.
+        # La PERMISSION de chaque route est ensuite exigee par App\Admin\Shell\Infrastructure\AdminPermissionGuard
+        # (#[RequiresPermission], echec ferme) et le 2e facteur par AdminMfaGuard (tout role plateforme).
+        - { path: "^/(fr|ar|en)/admin(/|$)", roles: [ROLE_MODERATOR, ROLE_SUPPORT] }
         # Filet de securite (les controleurs portent aussi #[IsGranted]) ; le MFA obligatoire des admins
         # est applique par App\Identity\Ui\Security\MfaEnforcementSubscriber.
         - { path: "^/(fr|ar|en)/(account|organizations?)(/|$)", roles: IS_AUTHENTICATED_FULLY }

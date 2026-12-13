@@ -11,6 +11,7 @@
         {% for item in items %}
             <li><a class="account-nav__link" href="{{ path(item.route) }}"{% if current_route is not null and item.prefixes|filter(p => current_route starts with p)|length > 0 %} aria-current="page"{% endif %}>{{ item.label|trans }}</a></li>
         {% endfor %}
+        <li class="account-nav__notifications">{{ include('notification/_badge.html.twig') }}</li>
         <li class="account-nav__logout">
             <form method="post" action="{{ path('_logout_main') }}" data-turbo="false">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">

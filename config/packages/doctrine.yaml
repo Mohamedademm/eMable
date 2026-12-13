@@ -42,6 +42,23 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Property/Media/Domain'
                 prefix: 'App\Property\Media\Domain'
+            # Lot 3.A : drapeaux de fonctionnalite et parametres du back-office.
+            AdminFlags:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Admin/Flags/Domain'
+                prefix: 'App\Admin\Flags\Domain'
+            AdminSettings:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Admin/Settings/Domain'
+                prefix: 'App\Admin\Settings\Domain'
+            # Lot 3.B : notifications in-app (L3-d).
+            Notification:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Notification/Domain'
+                prefix: 'App\Notification\Domain'
             Shared:
                 type: attribute
                 is_bundle: false

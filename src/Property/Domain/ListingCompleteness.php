@@ -25,6 +25,13 @@ final class ListingCompleteness
         .'|\b[a-z0-9-]+\.(?:com|net|org|info|biz|io|me|tn|fr|co)\b'
         .'|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}/)~iu';
 
+    /**
+     * Domaine NU (sans chemin) d'un TLD generique ou geographique souvent utilise pour rediriger : "evil.shop", "evil.app".
+     * Verifie SEULEMENT a la demande (containsExternalLink($text, true)) : l'appliquer aux descriptions d'annonces
+     * donnerait des faux positifs sur "120 m2.Site calme" (point sans espace).
+     */
+    private const BARE_DOMAIN = '~\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:shop|app|store|online|site|website|xyz|top|click|link|live|club|vip|work|dev|page|tech|cloud|icu|buzz|monster|cc|ws|ly|ru|cn|ma|dz|ae|sa|eu|us|uk|de|es|it|pro|digital|space|fun|today|world|agency|company|email|network|zone|services|solutions|ninja|rocks|gq|ml|tk|cf|ga|info|biz|com|net|org|io|me|tn|fr|co)\b~iu';
+
     /** Caracteres de format (Cf : zero-width, soft hyphen, BOM, marques et controles bidi...) : invisibles, ils cachent un lien. */
     private const FORMAT_CHARS = '~\p{Cf}+~u';
 
@@ -54,7 +61,7 @@ final class ListingCompleteness
         }
         // Le nom de contact est affiche comme le titre : meme controle de lien externe.
         $visibleText = $listing->getTitle()."\n".$listing->getDescription()."\n".($listing->getContactName() ?? '');
-        if (1 === preg_match(self::EXTERNAL_LINK, self::normalize($visibleText))) {
+        if (self::containsExternalLink($visibleText)) {
             $missing[] = 'external_links';
         }
 
@@ -81,6 +88,21 @@ final class ListingCompleteness
         }
 
         return array_values(array_unique($missing));
+    }
+
+    /**
+     * Detection d'un lien externe, publique pour que TOUT texte libre affiche a un tiers (annonce, motif de moderation,
+     * e-mail) applique la meme regle robuste : texte normalise (NFKC, caracteres invisibles retires, points ideographiques),
+     * schema, "www.", raccourcisseur connu, domaine d'un TLD courant, "domaine.tld/chemin".
+     *
+     * @param bool $bareDomains vrai : refuse aussi un domaine nu d'un TLD generique (evil.shop). Heuristique : une liste
+     *                          de TLD, pas la liste publique ; "le prix.fr" est donc un lien (".fr" est un vrai domaine).
+     */
+    public static function containsExternalLink(string $text, bool $bareDomains = false): bool
+    {
+        $normalized = self::normalize($text);
+
+        return 1 === preg_match(self::EXTERNAL_LINK, $normalized) || ($bareDomains && 1 === preg_match(self::BARE_DOMAIN, $normalized));
     }
 
     /**

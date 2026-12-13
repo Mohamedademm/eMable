@@ -1,0 +1,31 @@
+{# Parametres (L3-i) : fonctionnel, sans style ni script en ligne. La valeur d'un parametre secret n'est jamais affichee. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.settings.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <h1 id="admin-settings-title">{{ 'admin.settings.title'|trans }}</h1>
+    <p>{{ 'admin.settings.intro'|trans }}</p>
+    <ul role="list" id="admin-settings-list">
+        {% for row in rows %}
+            {% set definition = row.definition %}
+            {% set field = 'value-' ~ definition.key|replace({'.': '-'}) %}
+            <li id="setting-{{ definition.key|replace({'.': '-'}) }}" data-setting="{{ definition.key }}" data-default="{{ row.isDefault ? '1' : '0' }}">
+                <form method="post" action="{{ path('admin_setting_set', {key: definition.key}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(row.csrfTokenId) }}">
+                    <label for="{{ field }}">{{ definition.labelKey|trans }} <code>{{ definition.key }}</code></label>
+                    {% if definition.secret %}
+                        <input id="{{ field }}" name="value" type="password" autocomplete="new-password" value="">
+                    {% elseif definition.type.value == 'enum' %}
+                        <select id="{{ field }}" name="value">
+                            {% for option in definition.options %}<option value="{{ option }}"{% if option == row.display %} selected{% endif %}>{{ option }}</option>{% endfor %}
+                        </select>
+                    {% else %}
+                        <input id="{{ field }}" name="value" type="{{ definition.type.value == 'int' ? 'number' : (definition.type.value == 'email' ? 'email' : 'text') }}" value="{{ row.display }}"{% if definition.min is not null %} min="{{ definition.min }}"{% endif %}{% if definition.max is not null %} max="{{ definition.max }}"{% endif %}>
+                    {% endif %}
+                    <button type="submit">{{ 'admin.settings.action.save'|trans }}</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

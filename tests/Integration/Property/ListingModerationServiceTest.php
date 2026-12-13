@@ -53,7 +53,7 @@ final class ListingModerationServiceTest extends PropertyDatabaseTestCase
 
         $this->expectException(AccessDeniedException::class);
         try {
-            $this->moderation()->publish($own, $this->moderator);
+            $this->moderation()->publish($own, $this->moderator, $own->getVersion());
         } finally {
             self::assertSame(ListingStatus::InModeration, $own->getStatus());
         }
@@ -66,7 +66,7 @@ final class ListingModerationServiceTest extends PropertyDatabaseTestCase
 
         $this->moderation()->intake($listing);
         self::assertSame(ListingStatus::InModeration, $listing->getStatus());
-        $this->moderation()->publish($listing, $this->moderator);
+        $this->moderation()->publish($listing, $this->moderator, $listing->getVersion());
 
         self::assertSame(ListingStatus::Published, $listing->getStatus());
         self::assertNotNull($listing->getPublishedAt());
@@ -79,7 +79,7 @@ final class ListingModerationServiceTest extends PropertyDatabaseTestCase
     {
         $listing = $this->bring($this->createDraft($this->alice, $this->createProperty($this->alice)), ListingStatus::InModeration, $this->alice);
 
-        $this->moderation()->requestCorrection($listing, $this->moderator, 'Precisez le prix et ajoutez des photos.');
+        $this->moderation()->requestCorrection($listing, $this->moderator, 'Precisez le prix et ajoutez des photos.', $listing->getVersion());
         self::assertSame(ListingStatus::NeedsCorrection, $listing->getStatus());
         self::assertSame('Precisez le prix et ajoutez des photos.', $listing->getModerationReason());
 
@@ -93,7 +93,7 @@ final class ListingModerationServiceTest extends PropertyDatabaseTestCase
         $inModeration = $this->bring($this->createDraft($this->alice, $this->createProperty($this->alice)), ListingStatus::InModeration, $this->alice);
         $published = $this->bring($this->createDraft($this->bob, $this->createProperty($this->bob)), ListingStatus::Published, $this->bob);
 
-        foreach ([[fn () => $this->moderation()->reject($inModeration, $this->moderator, '  '), $inModeration, ListingStatus::InModeration], [fn () => $this->moderation()->suspend($published, $this->moderator, ''), $published, ListingStatus::Published]] as [$call, $listing, $status]) {
+        foreach ([[fn () => $this->moderation()->reject($inModeration, $this->moderator, '  ', $inModeration->getVersion()), $inModeration, ListingStatus::InModeration], [fn () => $this->moderation()->suspend($published, $this->moderator, '', $published->getVersion()), $published, ListingStatus::Published]] as [$call, $listing, $status]) {
             try {
                 $call();
                 self::fail('A reason is required.');
@@ -103,12 +103,12 @@ final class ListingModerationServiceTest extends PropertyDatabaseTestCase
             }
         }
 
-        $this->moderation()->reject($inModeration, $this->moderator, 'Annonce frauduleuse.');
-        $this->moderation()->suspend($published, $this->moderator, 'Signalement en cours.');
+        $this->moderation()->reject($inModeration, $this->moderator, 'Annonce frauduleuse.', $inModeration->getVersion());
+        $this->moderation()->suspend($published, $this->moderator, 'Signalement en cours.', $published->getVersion());
         self::assertSame(ListingStatus::Rejected, $inModeration->getStatus());
         self::assertSame(ListingStatus::Suspended, $published->getStatus());
 
-        $this->moderation()->reactivate($published, $this->moderator);
+        $this->moderation()->reactivate($published, $this->moderator, $published->getVersion());
         self::assertSame(ListingStatus::Published, $published->getStatus());
         self::assertNull($published->getModerationReason());
     }
@@ -119,7 +119,7 @@ final class ListingModerationServiceTest extends PropertyDatabaseTestCase
 
         foreach ([$this->alice, $this->bob, $this->aOwner] as $user) {
             try {
-                $this->moderation()->reactivate($listing, $user);
+                $this->moderation()->reactivate($listing, $user, $listing->getVersion());
                 self::fail('Only moderation reactivates.');
             } catch (AccessDeniedException) {
                 self::assertSame(ListingStatus::Suspended, $listing->getStatus());

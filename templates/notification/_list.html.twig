@@ -1,0 +1,26 @@
+{# Liste de notifications. Variable : items (list<Notification>). #}
+{% if items is empty %}
+    <p class="empty-state__title" id="notifications-empty">{{ 'notification.empty'|trans }}</p>
+{% else %}
+    <ul role="list" id="notifications-list">
+        {% for notification in items %}
+            {%- set payload = notification.payload -%}
+            <li id="notification-{{ notification.id }}" data-read="{{ notification.read ? 'true' : 'false' }}" data-reference="{{ payload.reference|default('') }}">
+                <p>{{ ('notification.' ~ notification.type)|trans({reference: payload.reference|default('')}) }}</p>
+                {% if payload.reason|default(null) is not null and payload.reason != '' %}
+                    <p><strong>{{ 'notification.reason_label'|trans }}</strong></p>
+                    <blockquote class="notification-reason">{{ payload.reason|nl2br }}</blockquote>
+                {% endif %}
+                <p><time datetime="{{ notification.createdAt|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}">{{ notification.createdAt|date('Y-m-d H:i', 'UTC') }}</time>
+                    <span>{{ (notification.read ? 'notification.state_read' : 'notification.state_unread')|trans }}</span></p>
+                <p><a href="{{ path('app_my_listings') }}">{{ 'notification.view_listings'|trans }}</a></p>
+                {% if not notification.read %}
+                    <form method="post" action="{{ path('app_notification_read', {id: notification.id}) }}" data-turbo="false">
+                        <input type="hidden" name="_token" value="{{ csrf_token(notification_read_token_id(notification.id)) }}">
+                        <button class="btn btn--secondary" type="submit">{{ 'notification.mark_read'|trans }}</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

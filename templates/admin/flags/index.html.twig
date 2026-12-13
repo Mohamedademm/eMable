@@ -1,0 +1,39 @@
+{# Drapeaux de fonctionnalite (L3-j) : fonctionnel, sans style ni script en ligne. Un drapeau masque un module, il n'ouvre aucun acces. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.flags.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <h1 id="admin-flags-title">{{ 'admin.flags.title'|trans }}</h1>
+    <p>{{ 'admin.flags.intro'|trans }}</p>
+    <ul role="list" id="admin-flags-list">
+        {% for row in rows %}
+            <li id="flag-{{ row.key }}" data-flag="{{ row.key }}" data-enabled="{{ row.enabled ? '1' : '0' }}">
+                <h2>{{ ('admin.flags.key.' ~ row.key)|trans }} <code>{{ row.key }}</code></h2>
+                <p>{{ (row.enabled ? 'admin.flags.state.enabled' : 'admin.flags.state.disabled')|trans }}</p>
+                {% if row.rules is not empty %}
+                    <ul role="list">
+                        {% for rule in row.rules %}
+                            <li data-scope="{{ rule.scope }}">{{ ('admin.flags.scope.' ~ rule.scope)|trans }} {{ rule.value }} : {{ (rule.enabled ? 'admin.flags.state.enabled' : 'admin.flags.state.disabled')|trans }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <form method="post" action="{{ path('admin_flag_set', {key: row.key}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(row.csrfTokenId) }}">
+                    <label for="flag-{{ row.key }}-scope">{{ 'admin.flags.field.scope'|trans }}</label>
+                    <select id="flag-{{ row.key }}-scope" name="scope">
+                        {% for scope in scopes %}<option value="{{ scope.value }}">{{ ('admin.flags.scope.' ~ scope.value)|trans }}</option>{% endfor %}
+                    </select>
+                    <label for="flag-{{ row.key }}-value">{{ 'admin.flags.field.scope_value'|trans }}</label>
+                    <input id="flag-{{ row.key }}-value" name="scope_value" type="text" maxlength="100" autocomplete="off">
+                    <label for="flag-{{ row.key }}-enabled">{{ 'admin.flags.field.enabled'|trans }}</label>
+                    <select id="flag-{{ row.key }}-enabled" name="enabled">
+                        <option value="1">{{ 'admin.flags.state.enabled'|trans }}</option>
+                        <option value="0">{{ 'admin.flags.state.disabled'|trans }}</option>
+                    </select>
+                    <button type="submit">{{ 'admin.flags.action.save'|trans }}</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

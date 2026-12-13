@@ -1,0 +1,18 @@
+{# E-mail d'une decision de moderation (L3-d). Variables : locale, decision (published|correction_requested|rejected|suspended),
+   reference (reference publique EM-AAAA-NNNNNN), reason (texte BRUT du moderateur ou null), listings_url (URL absolue du routeur).
+   Le motif passe par l'echappement automatique de Twig PUIS nl2br (jamais |raw) : <script>...</script> s'affiche comme du texte. #}
+{% extends 'email/identity/_layout.html.twig' %}
+
+{% block heading %}{{ ('email.moderation.' ~ decision ~ '.subject')|trans }}{% endblock %}
+
+{% block content %}
+<p id="decision-intro">{{ ('email.moderation.' ~ decision ~ '.intro')|trans }}</p>
+<p class="note">{{ 'email.moderation.reference_label'|trans }} <strong id="decision-reference">{{ reference }}</strong></p>
+{% if reason is not null and reason != '' %}
+<p><strong>{{ 'email.moderation.reason_label'|trans }}</strong></p>
+<blockquote id="decision-reason">{{ reason|nl2br }}</blockquote>
+{% endif %}
+<p><a class="button" href="{{ listings_url }}" id="decision-link">{{ 'email.moderation.cta'|trans }}</a></p>
+<p class="fallback">{{ 'email.link_fallback'|trans }}<br>
+<a href="{{ listings_url }}">{{ listings_url|raw }}</a></p>
+{% endblock %}

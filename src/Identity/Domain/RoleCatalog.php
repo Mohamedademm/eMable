@@ -66,11 +66,37 @@ final class RoleCatalog
         'owner' => 'manager',
     ];
 
+    /**
+     * Lot 3 (L3-e) : `admin.access` et le tableau de bord pour tout role de support/moderation ; moderation = ecrans de
+     * moderation ; ADMIN = utilisateurs, organisations, referentiels, consultation d'audit (sans IP) ; SUPER_ADMIN seul =
+     * roles, parametres, drapeaux, adresses IP de l'audit (moindre privilege : a confirmer par le commanditaire).
+     */
     private const PLATFORM_OWN_PERMISSIONS = [
-        self::ROLE_MODERATOR => [Permission::ListingModerate],
-        self::ROLE_SUPPORT => [Permission::AdminUsersView, Permission::AdminOrganizationsView],
-        self::ROLE_ADMIN => [Permission::AdminUsersManage, Permission::AdminOrganizationsManage, Permission::AdminAuditView],
-        self::ROLE_SUPER_ADMIN => [Permission::AdminRolesManage],
+        self::ROLE_MODERATOR => [
+            Permission::ListingModerate,
+            Permission::AdminAccess,
+            Permission::AdminDashboardView,
+            Permission::AdminModerationView,
+            Permission::AdminModerationDecide,
+        ],
+        self::ROLE_SUPPORT => [
+            Permission::AdminAccess,
+            Permission::AdminDashboardView,
+            Permission::AdminUsersView,
+            Permission::AdminOrganizationsView,
+        ],
+        self::ROLE_ADMIN => [
+            Permission::AdminUsersManage,
+            Permission::AdminOrganizationsManage,
+            Permission::AdminAuditView,
+            Permission::AdminReferentialsManage,
+        ],
+        self::ROLE_SUPER_ADMIN => [
+            Permission::AdminRolesManage,
+            Permission::AdminSettingsManage,
+            Permission::AdminFlagsManage,
+            Permission::AdminAuditViewIp,
+        ],
     ];
 
     /**
@@ -150,6 +176,17 @@ final class RoleCatalog
         }
 
         return $permissions;
+    }
+
+    /**
+     * Vrai si l'un des roles (hierarchie appliquee) est un role plateforme : seuls ceux-la entrent dans le back-office
+     * et y exigent un 2e facteur (L3-e). Distinct de requiresMfa(), qui reste la regle globale du Lot 1.
+     *
+     * @param iterable<string> $roles
+     */
+    public static function hasPlatformRole(iterable $roles): bool
+    {
+        return [] !== array_intersect(self::reachablePlatformRoles($roles), self::PLATFORM_ROLES);
     }
 
     public static function isPlatformRole(string $role): bool

@@ -1,0 +1,27 @@
+{# Gabarit du back-office (Lot 3.A) : structure fonctionnelle, sans style ni script en ligne (CSP stricte).
+   Pages privees : jamais indexees ni mises en cache (en-tetes poses par AdminResponseSubscriber).
+   La navigation est filtree par permissions ; les textes sont des cles de traduction (3.D : presentation). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ block('admin_title')|trim }} · eMable{% endblock %}
+
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block body %}
+<div class="container admin">
+    <nav class="admin-nav" aria-label="{{ 'admin.nav.label'|trans }}">
+        <ul role="list" class="admin-nav__list">
+            {% set current_route = app.request.attributes.get('_route') %}
+            {% for item in admin_navigation() %}
+                <li><a class="admin-nav__link" href="{{ item.url }}"{% if current_route == item.route %} aria-current="page"{% endif %}>{{ item.labelKey|trans }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+    <div class="admin__main">
+        {{ include('identity/_flashes.html.twig') }}
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_title %}{{ 'admin.title'|trans }}{% endblock %}

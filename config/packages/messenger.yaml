@@ -23,6 +23,8 @@ framework:
             Symfony\Component\Notifier\Message\SmsMessage: async
             # L2-g : miniatures des medias en asynchrone (retry + failure transport), idempotentes.
             App\Property\Media\Application\GenerateThumbnails: async
+            # L3-d : e-mail d'une decision de moderation, envoye par un worker (relances puis file d'echecs ; jamais la decision defaite).
+            App\Notification\Application\SendDecisionEmail: async
 
 when@test:
     framework:

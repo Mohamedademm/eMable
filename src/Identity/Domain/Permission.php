@@ -38,6 +38,17 @@ enum Permission: string
     case AdminAuditView = 'admin.audit.view';
     case AdminRolesManage = 'admin.roles.manage';
 
+    // Plateforme, Lot 3 (back-office). `admin.access` = entree dans le back-office (tout role plateforme) ;
+    // les autres ouvrent une section. Un drapeau de fonctionnalite n'est JAMAIS un controle d'acces (L3-j).
+    case AdminAccess = 'admin.access';
+    case AdminDashboardView = 'admin.dashboard.view';
+    case AdminModerationView = 'admin.moderation.view';
+    case AdminModerationDecide = 'admin.moderation.decide';
+    case AdminReferentialsManage = 'admin.referentials.manage';
+    case AdminSettingsManage = 'admin.settings.manage';
+    case AdminFlagsManage = 'admin.flags.manage';
+    case AdminAuditViewIp = 'admin.audit.view_ip';
+
     public function isOrganizationScoped(): bool
     {
         return !$this->isPlatformScoped();
