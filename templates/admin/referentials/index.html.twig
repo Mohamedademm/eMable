@@ -1,0 +1,45 @@
+{# Import des delegations (L3-h) : depot du fichier puis apercu. Fonctionnel, sans style ni script en ligne. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.referentials.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <h1 id="admin-import-title">{{ 'admin.referentials.title'|trans }}</h1>
+    <p>{{ 'admin.referentials.intro'|trans({max_rows: maxRows, max_bytes: maxBytes}) }}</p>
+    <p>{{ 'admin.referentials.format'|trans }} <code id="admin-import-header">{{ header|join(',') }}</code></p>
+
+    <form method="post" action="{{ path('admin_import_upload') }}" enctype="multipart/form-data" id="form-import-upload">
+        <input type="hidden" name="_token" value="{{ csrf_token(uploadTokenId) }}">
+        <label for="import-file">{{ 'admin.referentials.field.file'|trans }}</label>
+        <input id="import-file" name="file" type="file" accept=".csv,text/csv" required>
+        <button type="submit">{{ 'admin.referentials.action.preview'|trans }}</button>
+    </form>
+
+    <h2 id="admin-import-list-title">{{ 'admin.referentials.batches'|trans }}</h2>
+    {% if batches is empty %}
+        <p id="admin-import-empty">{{ 'admin.referentials.batches_empty'|trans }}</p>
+    {% else %}
+        <table id="admin-import-batches">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'admin.referentials.col.file'|trans }}</th>
+                    <th scope="col">{{ 'admin.referentials.col.status'|trans }}</th>
+                    <th scope="col">{{ 'admin.referentials.col.rows'|trans }}</th>
+                    <th scope="col">{{ 'admin.referentials.col.errors'|trans }}</th>
+                    <th scope="col">{{ 'admin.referentials.col.date'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in batches %}
+                    <tr id="batch-{{ batch.id }}" data-status="{{ batch.status.value }}">
+                        <td><a href="{{ path('admin_import_batch', {id: batch.id}) }}">{{ batch.fileName }}</a></td>
+                        <td>{{ ('admin.referentials.status.' ~ batch.status.value)|trans }}</td>
+                        <td>{{ batch.totalRows }}</td>
+                        <td>{{ batch.errorCount }}</td>
+                        <td>{{ batch.createdAt|date('Y-m-d H:i') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

@@ -53,6 +53,12 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Admin/Settings/Domain'
                 prefix: 'App\Admin\Settings\Domain'
+            # Lot 3.C2 : lots d'import des referentiels (L3-h).
+            AdminReferentials:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Admin/Referentials/Domain'
+                prefix: 'App\Admin\Referentials\Domain'
             # Lot 3.B : notifications in-app (L3-d).
             Notification:
                 type: attribute

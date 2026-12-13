@@ -262,6 +262,23 @@ final class ModerationServiceTest extends ModerationDatabaseTestCase
         self::assertContains($a, $queue(['older_than_days' => 'not-a-number']), 'an invalid age filter is ignored');
     }
 
+    public function testNewestFirstBreaksTiesByIdDescendingAndOldestFirstByIdAscending(): void
+    {
+        // Quatre annonces soumises a la MEME seconde : seul l'identifiant (UUID v7, chronologique) les departage.
+        $ids = [];
+        foreach (range(1, 4) as $unused) {
+            $listing = $this->submittedListing($this->bob);
+            $this->setSubmittedAt($listing, '-2 days');
+            $ids[] = $listing->getId()->toRfc4122();
+        }
+        sort($ids);
+
+        $queue = fn (string $sort): array => array_values(array_intersect($this->ids($this->moderation()->queuePage($this->moderator, ['sort' => $sort], 1, 100)['items']), $ids));
+
+        self::assertSame($ids, $queue('oldest'));
+        self::assertSame(array_reverse($ids), $queue('newest'), 'Plus recentes d\'abord : l\'egalite de date est departagee par id DESC.');
+    }
+
     public function testQueueIsPaginatedInSqlAndNeverContainsTheModeratorsOwnListings(): void
     {
         $own = $this->listingIn(ListingStatus::Submitted, $this->moderator);

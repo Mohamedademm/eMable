@@ -1,0 +1,96 @@
+{# File de moderation (L3-b) : fonctionnel, sans style ni script en ligne. Valeurs echappees par Twig (jamais raw).
+   Annonces soumises / en moderation, plus anciennes d'abord (tri modifiable), filtres, pagination, recherche par reference. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.moderation.queue.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    {% set locale = app.request.locale %}
+    {% set active_filters = filters|filter(v => v != '') %}
+    <h1 id="moderation-queue-title">{{ 'admin.moderation.queue.title'|trans }}</h1>
+
+    <form method="get" action="{{ path('admin_moderation_find') }}" id="moderation-find">
+        <label for="moderation-find-reference">{{ 'admin.moderation.find.label'|trans }}</label>
+        <input id="moderation-find-reference" name="reference" type="text" maxlength="20" autocomplete="off" placeholder="EM-2026-000001" required>
+        <button type="submit">{{ 'admin.moderation.find.submit'|trans }}</button>
+    </form>
+
+    <form method="get" action="{{ path('admin_moderation_queue') }}" id="moderation-filter">
+        <label for="moderation-status">{{ 'admin.moderation.filter.status'|trans }}</label>
+        <select id="moderation-status" name="status">
+            <option value="">{{ 'admin.moderation.filter.any'|trans }}</option>
+            {% for status in statuses %}
+                <option value="{{ status.value }}"{% if filters.status == status.value %} selected{% endif %}>{{ ('listing.status.' ~ status.value)|trans }}</option>
+            {% endfor %}
+        </select>
+        <label for="moderation-type">{{ 'admin.moderation.filter.type'|trans }}</label>
+        <select id="moderation-type" name="type">
+            <option value="">{{ 'admin.moderation.filter.any'|trans }}</option>
+            {% for type in types %}
+                <option value="{{ type.code }}"{% if filters.type == type.code %} selected{% endif %}>{{ type.name.for(locale) }}</option>
+            {% endfor %}
+        </select>
+        <label for="moderation-city">{{ 'admin.moderation.filter.city'|trans }}</label>
+        <select id="moderation-city" name="city">
+            <option value="">{{ 'admin.moderation.filter.any'|trans }}</option>
+            {% for city in cities %}
+                <option value="{{ city.code }}"{% if filters.city == city.code %} selected{% endif %}>{{ city.name.for(locale) }}</option>
+            {% endfor %}
+        </select>
+        <label for="moderation-older">{{ 'admin.moderation.filter.older_than_days'|trans }}</label>
+        <input id="moderation-older" name="older_than_days" type="number" min="0" max="3650" inputmode="numeric" value="{{ filters.older_than_days }}">
+        <label for="moderation-sort">{{ 'admin.moderation.filter.sort'|trans }}</label>
+        <select id="moderation-sort" name="sort">
+            <option value="oldest"{% if filters.sort != 'newest' %} selected{% endif %}>{{ 'admin.moderation.sort.oldest'|trans }}</option>
+            <option value="newest"{% if filters.sort == 'newest' %} selected{% endif %}>{{ 'admin.moderation.sort.newest'|trans }}</option>
+        </select>
+        <button type="submit">{{ 'admin.moderation.filter.submit'|trans }}</button>
+        {% if active_filters is not empty %}<a id="moderation-filter-reset" href="{{ path('admin_moderation_queue') }}">{{ 'admin.moderation.filter.reset'|trans }}</a>{% endif %}
+    </form>
+
+    {% if queue.items is empty %}
+        <p id="moderation-empty">{{ (active_filters is empty ? 'admin.moderation.queue.empty' : 'admin.moderation.queue.empty_filtered')|trans }}</p>
+    {% else %}
+        <p id="moderation-count" data-total="{{ queue.total }}">{{ 'admin.moderation.queue.count'|trans({count: queue.total}) }}</p>
+        <table id="moderation-table">
+            <caption>{{ 'admin.moderation.queue.caption'|trans }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'admin.moderation.column.reference'|trans }}</th>
+                    <th scope="col">{{ 'admin.moderation.column.title'|trans }}</th>
+                    <th scope="col">{{ 'admin.moderation.column.type'|trans }}</th>
+                    <th scope="col">{{ 'admin.moderation.column.city'|trans }}</th>
+                    <th scope="col">{{ 'admin.moderation.column.status'|trans }}</th>
+                    <th scope="col">{{ 'admin.moderation.column.submitted'|trans }}</th>
+                    <th scope="col">{{ 'admin.moderation.column.age'|trans }}</th>
+                    <th scope="col">{{ 'admin.moderation.column.actions'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for listing in queue.items %}
+                    {% set property = listing.property %}
+                    <tr data-listing="{{ listing.id }}" data-reference="{{ listing.reference }}" data-status="{{ listing.status.value }}">
+                        <th scope="row">{{ listing.reference }}</th>
+                        <td>{{ listing.title }}</td>
+                        <td>{{ property.type.name.for(locale) }}</td>
+                        <td>{{ property.city.name.for(locale) }}</td>
+                        <td>{{ ('listing.status.' ~ listing.status.value)|trans }}</td>
+                        <td>{% if listing.submittedAt %}<time datetime="{{ listing.submittedAt|date('c') }}">{{ listing.submittedAt|date('Y-m-d H:i') }}</time>{% endif %}</td>
+                        <td>{% if listing.submittedAt %}{{ 'admin.moderation.age_days'|trans({days: now.diff(listing.submittedAt).days}) }}{% endif %}</td>
+                        <td><a href="{{ path('admin_moderation_review', {id: listing.id}) }}">{{ 'admin.moderation.action.open'|trans }}<span class="visually-hidden"> {{ listing.reference }}</span></a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if queue.pages > 1 %}
+            <nav id="moderation-pagination" aria-label="{{ 'admin.moderation.pagination.label'|trans }}">
+                <p>{{ 'admin.moderation.pagination.page'|trans({page: queue.page, pages: queue.pages}) }}</p>
+                <ul role="list">
+                    {% if queue.page > 1 %}<li><a rel="prev" id="moderation-prev" href="{{ path('admin_moderation_queue', active_filters|merge({page: queue.page - 1})) }}">{{ 'admin.moderation.pagination.prev'|trans }}</a></li>{% endif %}
+                    {% if queue.page < queue.pages %}<li><a rel="next" id="moderation-next" href="{{ path('admin_moderation_queue', active_filters|merge({page: queue.page + 1})) }}">{{ 'admin.moderation.pagination.next'|trans }}</a></li>{% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

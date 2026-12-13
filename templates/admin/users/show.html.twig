@@ -1,0 +1,73 @@
+{# Fiche d'un compte (L3-g) : fonctionnel, sans style ni script en ligne. Chaque action est un POST avec un jeton propre
+   a l'action et au compte. Aucun secret, mot de passe ni adresse IP. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.users.show.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <p><a href="{{ path('admin_users') }}">{{ 'admin.users.back'|trans }}</a></p>
+    <h1 id="admin-user-title">{{ user.email }}</h1>
+
+    <dl id="admin-user-details" data-status="{{ user.status }}">
+        <dt>{{ 'admin.users.col.name'|trans }}</dt><dd id="user-name">{{ user.displayName }}</dd>
+        <dt>{{ 'admin.users.col.roles'|trans }}</dt><dd id="user-roles">{{ user.roles|join(', ') }}</dd>
+        <dt>{{ 'admin.users.col.status'|trans }}</dt><dd id="user-status">{{ ('admin.users.status.' ~ user.status)|trans }}</dd>
+        <dt>{{ 'admin.users.col.mfa'|trans }}</dt><dd id="user-mfa">{{ (user.mfaEnabled ? 'admin.users.mfa.enabled' : 'admin.users.mfa.disabled')|trans }}</dd>
+        <dt>{{ 'admin.users.col.locale'|trans }}</dt><dd>{{ user.locale }}</dd>
+        <dt>{{ 'admin.users.col.created'|trans }}</dt><dd>{{ user.createdAt }}</dd>
+    </dl>
+
+    {% if isSelf %}<p id="admin-user-self">{{ 'admin.users.self_notice'|trans }}</p>{% endif %}
+
+    {% if canManage %}
+        <section id="admin-user-actions" aria-labelledby="admin-user-actions-title">
+            <h2 id="admin-user-actions-title">{{ 'admin.users.actions'|trans }}</h2>
+
+            {% if user.status == 'suspended' %}
+                <form method="post" action="{{ path('admin_user_reinstate', {id: user.id}) }}" id="form-reinstate">
+                    <input type="hidden" name="_token" value="{{ csrf_token(tokens.reinstate) }}">
+                    <button type="submit">{{ 'admin.users.action.reinstate'|trans }}</button>
+                </form>
+            {% else %}
+                <form method="post" action="{{ path('admin_user_suspend', {id: user.id}) }}" id="form-suspend">
+                    <input type="hidden" name="_token" value="{{ csrf_token(tokens.suspend) }}">
+                    <label for="suspend-reason">{{ 'admin.users.field.reason'|trans }}</label>
+                    <input id="suspend-reason" name="reason" type="text" maxlength="500">
+                    <button type="submit">{{ 'admin.users.action.suspend'|trans }}</button>
+                </form>
+            {% endif %}
+
+            <form method="post" action="{{ path('admin_user_password_reset', {id: user.id}) }}" id="form-password-reset">
+                <input type="hidden" name="_token" value="{{ csrf_token(tokens.password_reset) }}">
+                <button type="submit">{{ 'admin.users.action.password_reset'|trans }}</button>
+            </form>
+        </section>
+    {% endif %}
+
+    {% if canManageRoles %}
+        <section id="admin-user-roles-actions" aria-labelledby="admin-user-roles-title">
+            <h2 id="admin-user-roles-title">{{ 'admin.users.roles_actions'|trans }}</h2>
+            <form method="post" action="{{ path('admin_user_role', {id: user.id}) }}" id="form-role">
+                <input type="hidden" name="_token" value="{{ csrf_token(tokens.role) }}">
+                <label for="role-select">{{ 'admin.users.field.role'|trans }}</label>
+                <select id="role-select" name="role">
+                    <option value=""{% if user.roles is empty %} selected{% endif %}>{{ 'admin.users.role.none'|trans }}</option>
+                    {% for role in platformRoles %}<option value="{{ role }}"{% if role in user.roles %} selected{% endif %}>{{ role }}</option>{% endfor %}
+                </select>
+                <button type="submit">{{ 'admin.users.action.change_role'|trans }}</button>
+            </form>
+            <p><a id="link-mfa-reset" href="{{ path('admin_user_mfa_reset_confirm', {id: user.id}) }}">{{ 'admin.users.action.mfa_reset'|trans }}</a></p>
+        </section>
+    {% endif %}
+
+    <section id="admin-user-history" aria-labelledby="admin-user-history-title">
+        <h2 id="admin-user-history-title">{{ 'admin.users.history'|trans }}</h2>
+        {% if history is empty %}
+            <p>{{ 'admin.users.history_empty'|trans }}</p>
+        {% else %}
+            <ul role="list">
+                {% for entry in history %}<li data-action="{{ entry.action }}">{{ entry.action }} · {{ entry.occurredAt }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

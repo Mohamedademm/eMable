@@ -1,0 +1,84 @@
+{# Apercu / resultat d'un lot d'import (L3-h) : comptes, erreurs par ligne, extrait, confirmation. Fonctionnel, sans style
+   ni script en ligne ; toute valeur du fichier est echappee par Twig (jamais "raw"). #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.referentials.batch.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <p><a href="{{ path('admin_import') }}">{{ 'admin.referentials.back'|trans }}</a></p>
+    <h1 id="admin-batch-title">{{ batch.fileName }}</h1>
+
+    <dl id="admin-batch-summary" data-status="{{ batch.status.value }}">
+        <dt>{{ 'admin.referentials.col.status'|trans }}</dt><dd id="batch-status">{{ ('admin.referentials.status.' ~ batch.status.value)|trans }}</dd>
+        <dt>{{ 'admin.referentials.col.rows'|trans }}</dt><dd id="batch-total">{{ batch.totalRows }}</dd>
+        <dt>{{ 'admin.referentials.count.new'|trans }}</dt><dd id="batch-new">{{ batch.newRows }}</dd>
+        <dt>{{ 'admin.referentials.count.updated'|trans }}</dt><dd id="batch-updated">{{ batch.updatedRows }}</dd>
+        <dt>{{ 'admin.referentials.count.unchanged'|trans }}</dt><dd id="batch-unchanged">{{ batch.unchangedRows }}</dd>
+        <dt>{{ 'admin.referentials.col.errors'|trans }}</dt><dd id="batch-errors">{{ batch.errorCount }}</dd>
+    </dl>
+
+    {% if batch.status.value == 'previewed' %}
+        <p id="batch-ready">{{ 'admin.referentials.ready'|trans }}</p>
+        <form method="post" action="{{ path('admin_import_confirm', {id: batch.id}) }}" id="form-import-confirm">
+            <input type="hidden" name="_token" value="{{ csrf_token(confirmTokenId) }}">
+            <button type="submit">{{ 'admin.referentials.action.confirm'|trans }}</button>
+        </form>
+        <form method="post" action="{{ path('admin_import_cancel', {id: batch.id}) }}" id="form-import-cancel">
+            <input type="hidden" name="_token" value="{{ csrf_token(cancelTokenId) }}">
+            <button type="submit">{{ 'admin.referentials.action.cancel'|trans }}</button>
+        </form>
+    {% elseif batch.status.value == 'invalid' %}
+        <p id="batch-refused">{{ 'admin.referentials.refused'|trans }}</p>
+    {% endif %}
+
+    {% if sample is not empty %}
+        <h2>{{ 'admin.referentials.sample'|trans }}</h2>
+        <table id="admin-batch-sample">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'admin.referentials.col.line'|trans }}</th>
+                    <th scope="col">region_code</th>
+                    <th scope="col">city_code</th>
+                    <th scope="col">name_fr</th>
+                    <th scope="col">name_ar</th>
+                    <th scope="col">name_en</th>
+                    <th scope="col">{{ 'admin.referentials.col.effect'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sample %}
+                    <tr data-effect="{{ row.effect }}">
+                        <td>{{ row.line }}</td><td>{{ row.region }}</td><td>{{ row.code }}</td><td>{{ row.fr }}</td><td>{{ row.ar }}</td><td>{{ row.en }}</td>
+                        <td>{{ ('admin.referentials.effect.' ~ row.effect)|trans }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if errors is not empty %}
+        <h2 id="admin-batch-errors-title">{{ 'admin.referentials.errors'|trans }}</h2>
+        <p><a id="link-report" href="{{ path('admin_import_report', {id: batch.id}) }}">{{ 'admin.referentials.action.report'|trans }}</a></p>
+        <table id="admin-batch-errors">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'admin.referentials.col.line'|trans }}</th>
+                    <th scope="col">{{ 'admin.referentials.col.field'|trans }}</th>
+                    <th scope="col">{{ 'admin.referentials.col.error'|trans }}</th>
+                    <th scope="col">{{ 'admin.referentials.col.value'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for error in errors %}
+                    <tr data-line="{{ error.lineNumber }}" data-error="{{ error.errorCode }}">
+                        <td>{{ error.lineNumber }}</td>
+                        <td>{{ error.field }}</td>
+                        <td>{{ ('admin.referentials.error.' ~ error.errorCode)|trans }}</td>
+                        <td>{{ error.value }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if batch.errorCount > errors|length %}<p>{{ 'admin.referentials.errors_truncated'|trans({shown: errors|length, total: batch.errorCount}) }}</p>{% endif %}
+    {% endif %}
+{% endblock %}

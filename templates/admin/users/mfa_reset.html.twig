@@ -1,0 +1,16 @@
+{# Reinitialisation du second facteur : page de confirmation (L3-g). Le POST exige l'adresse retapee. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.users.mfa_reset.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <p><a href="{{ path('admin_user_show', {id: userId}) }}">{{ 'admin.users.back_to_user'|trans }}</a></p>
+    <h1 id="admin-mfa-reset-title">{{ 'admin.users.mfa_reset.title'|trans }}</h1>
+    <p id="admin-mfa-reset-warning">{{ 'admin.users.mfa_reset.warning'|trans({email: email}) }}</p>
+    <form method="post" action="{{ path('admin_user_mfa_reset', {id: userId}) }}" id="form-mfa-reset">
+        <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+        <label for="confirm-email">{{ 'admin.users.mfa_reset.type_email'|trans }}</label>
+        <input id="confirm-email" name="confirm_email" type="email" autocomplete="off" required>
+        <button type="submit">{{ 'admin.users.mfa_reset.submit'|trans }}</button>
+    </form>
+{% endblock %}

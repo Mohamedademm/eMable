@@ -1,0 +1,11 @@
+{# Alerte envoyee a un utilisateur dont le second facteur a ete reinitialise par la plateforme (L3-g).
+   Aucun secret, aucun lien : le message previent seulement. Mise en forme : voir la mise en page commune des e-mails. #}
+{% extends 'email/identity/_layout.html.twig' %}
+
+{% block heading %}{{ 'email.admin_mfa_reset.subject'|trans }}{% endblock %}
+
+{% block content %}
+<p>{{ 'email.admin_mfa_reset.intro'|trans }}</p>
+<p>{{ 'email.admin_mfa_reset.next_step'|trans }}</p>
+<p><strong>{{ 'email.admin_mfa_reset.not_you'|trans }}</strong></p>
+{% endblock %}

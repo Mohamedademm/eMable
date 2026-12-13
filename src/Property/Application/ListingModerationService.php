@@ -110,11 +110,15 @@ final class ListingModerationService
         $pages = max(1, (int) ceil($total / $perPage));
         $page = max(1, min($pages, $page));
 
+        $direction = self::QUEUE_SORT_NEWEST === ($filters['sort'] ?? null) ? 'DESC' : 'ASC';
+
         /** @var list<Listing> $rows */
         $rows = $this->queueQuery($moderator, $filters)
             ->select('l', 'p', 't', 'c')
-            ->orderBy('l.submittedAt', self::QUEUE_SORT_NEWEST === ($filters['sort'] ?? null) ? 'DESC' : 'ASC')
-            ->addOrderBy('l.id', 'ASC')
+            // Egalite de date de soumission : l'identifiant (UUID v7, chronologique) departage DANS LE MEME SENS, sinon
+            // « plus recentes d'abord » melangerait les annonces soumises a la meme seconde.
+            ->orderBy('l.submittedAt', $direction)
+            ->addOrderBy('l.id', $direction)
             ->setFirstResult(($page - 1) * $perPage)
             ->setMaxResults($perPage)
             ->getQuery()

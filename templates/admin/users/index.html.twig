@@ -1,0 +1,65 @@
+{# Liste des comptes (L3-g) : fonctionnel, sans style ni script en ligne. Toute valeur affichee est echappee par Twig. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.users.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <h1 id="admin-users-title">{{ 'admin.users.title'|trans }}</h1>
+
+    <form method="get" action="{{ path('admin_users') }}" id="admin-users-filter">
+        <label for="users-q">{{ 'admin.users.filter.query'|trans }}</label>
+        <input id="users-q" name="q" type="search" maxlength="100" value="{{ filter.query }}">
+        <label for="users-role">{{ 'admin.users.filter.role'|trans }}</label>
+        <select id="users-role" name="role">
+            <option value="">{{ 'admin.users.filter.any'|trans }}</option>
+            <option value="none"{% if filter.role == 'none' %} selected{% endif %}>{{ 'admin.users.role.none'|trans }}</option>
+            {% for role in roles %}<option value="{{ role }}"{% if filter.role == role %} selected{% endif %}>{{ role }}</option>{% endfor %}
+        </select>
+        <label for="users-status">{{ 'admin.users.filter.status'|trans }}</label>
+        <select id="users-status" name="status">
+            <option value="">{{ 'admin.users.filter.any'|trans }}</option>
+            {% for status in statuses %}<option value="{{ status }}"{% if filter.status == status %} selected{% endif %}>{{ ('admin.users.status.' ~ status)|trans }}</option>{% endfor %}
+        </select>
+        <button type="submit">{{ 'admin.users.filter.apply'|trans }}</button>
+    </form>
+
+    <p id="admin-users-count" data-total="{{ result.total }}">{{ 'admin.users.count'|trans({count: result.total}) }}</p>
+
+    {% if result.rows is empty %}
+        <p id="admin-users-empty">{{ 'admin.users.empty'|trans }}</p>
+    {% else %}
+        <table id="admin-users-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'admin.users.col.email'|trans }}</th>
+                    <th scope="col">{{ 'admin.users.col.name'|trans }}</th>
+                    <th scope="col">{{ 'admin.users.col.roles'|trans }}</th>
+                    <th scope="col">{{ 'admin.users.col.status'|trans }}</th>
+                    <th scope="col">{{ 'admin.users.col.mfa'|trans }}</th>
+                    <th scope="col">{{ 'admin.users.col.created'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in result.rows %}
+                    <tr id="user-{{ user.id }}" data-status="{{ user.status }}">
+                        <td><a href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.email }}</a></td>
+                        <td>{{ user.displayName }}</td>
+                        <td>{{ user.roles|join(', ') }}</td>
+                        <td>{{ ('admin.users.status.' ~ user.status)|trans }}</td>
+                        <td>{{ (user.mfaEnabled ? 'admin.users.mfa.enabled' : 'admin.users.mfa.disabled')|trans }}</td>
+                        <td>{{ user.createdAt }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if result.pages > 1 %}
+        <nav aria-label="{{ 'admin.users.pagination'|trans }}" id="admin-users-pagination">
+            {% set query = {q: filter.query, role: filter.role, status: filter.status} %}
+            {% if result.page > 1 %}<a rel="prev" href="{{ path('admin_users', query|merge({page: result.page - 1})) }}">{{ 'admin.users.prev'|trans }}</a>{% endif %}
+            <span>{{ result.page }} / {{ result.pages }}</span>
+            {% if result.page < result.pages %}<a rel="next" href="{{ path('admin_users', query|merge({page: result.page + 1})) }}">{{ 'admin.users.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

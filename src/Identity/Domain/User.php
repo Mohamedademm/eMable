@@ -13,6 +13,7 @@ use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
 use Scheb\TwoFactorBundle\Model\Totp\TwoFactorInterface;
 use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Uid\Uuid;
@@ -24,7 +25,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'app_user')]
 #[ORM\UniqueConstraint(name: 'uniq_app_user_email', columns: ['email'])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface, BackupCodeInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface, BackupCodeInterface, EquatableInterface
 {
     public const SUPPORTED_LOCALES = ['fr', 'ar', 'en'];
     public const BACKUP_CODE_COUNT = 10;
@@ -75,6 +76,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $closedAt = null;
+
+    /** Suspension par la plateforme (L3-g) : null = compte actif. Le motif vit dans l'audit, jamais ici. */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $suspendedAt = null;
+
+    /**
+     * Revocation des sessions (L3-g) : compteur incremente par la plateforme ; une session ouverte avec une autre valeur
+     * est refusee a la requete suivante (voir isEqualTo()). Un compteur plutot qu'un horodatage : deux revocations dans
+     * la meme seconde restent distinctes.
+     */
+    #[ORM\Column(options: ['default' => 0])]
+    private int $sessionVersion = 0;
 
     public function __construct(string $email, \DateTimeImmutable $createdAt)
     {
@@ -369,6 +382,74 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         $this->emailNotifications = false;
         $this->disableTotp();
         $this->closedAt = $at;
+    }
+
+    // --- Suspension et revocation des sessions (L3-g) -----------------------------------
+
+    public function isSuspended(): bool
+    {
+        return null !== $this->suspendedAt;
+    }
+
+    public function getSuspendedAt(): ?\DateTimeImmutable
+    {
+        return $this->suspendedAt;
+    }
+
+    /**
+     * Suspend le compte : connexion refusee (UserChecker) et sessions existantes revoquees.
+     */
+    public function suspend(\DateTimeImmutable $at): void
+    {
+        $this->assertOpen();
+        $this->suspendedAt ??= $at;
+        $this->revokeSessions();
+    }
+
+    /**
+     * Reactive le compte. Les sessions ouvertes AVANT la suspension restent revoquees (le compteur ne revient pas en arriere).
+     */
+    public function reinstate(): void
+    {
+        $this->suspendedAt = null;
+    }
+
+    public function revokeSessions(): void
+    {
+        ++$this->sessionVersion;
+    }
+
+    public function getSessionVersion(): int
+    {
+        return $this->sessionVersion;
+    }
+
+    /**
+     * Compare l'utilisateur de la SESSION ($this, tel que serialise) a celui recharge depuis la base. Remplace la
+     * comparaison par defaut de Symfony (mot de passe, roles, identifiant) en y AJOUTANT : compte suspendu ou ferme,
+     * compteur de revocation different. Evalue a chaque requete authentifiee par la session (L3-g).
+     */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        if (!$user instanceof self || $user->isSuspended() || $user->isClosed()) {
+            return false;
+        }
+        if ($this->sessionVersion !== $user->sessionVersion || $this->getUserIdentifier() !== $user->getUserIdentifier()) {
+            return false;
+        }
+
+        // Meme regle que Symfony : la session ne porte que l'empreinte CRC32C du hache (voir __serialize()).
+        $stored = $this->password;
+        if (null !== $stored && $stored !== $user->password && (8 !== \strlen($stored) || hash('crc32c', (string) $user->password) !== $stored)) {
+            return false;
+        }
+
+        $mine = $this->getRoles();
+        $theirs = $user->getRoles();
+        sort($mine);
+        sort($theirs);
+
+        return $mine === $theirs;
     }
 
     /**

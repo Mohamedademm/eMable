@@ -1,0 +1,92 @@
+{# Tableau de bord KPI (L3-c) : fonctionnel, sans style ni script en ligne. Un indicateur sans donnee ou qui depend des
+   Lots 5+ s'affiche « non disponible » (attribut data-available="0"), jamais 0. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.dashboard.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <h1 id="admin-dashboard-title">{{ 'admin.dashboard.title'|trans }}</h1>
+    <p>{{ 'admin.dashboard.window'|trans({days: kpi.windowDays}) }}</p>
+
+    <section aria-labelledby="kpi-listings-title">
+        <h2 id="kpi-listings-title">{{ 'admin.dashboard.listings'|trans }}</h2>
+        <dl>
+            <dt>{{ 'admin.dashboard.kpi.active_listings'|trans }}</dt>
+            <dd id="kpi-active-listings" data-available="1" data-value="{{ kpi.activeListings }}">{{ kpi.activeListings }}</dd>
+            <dt>{{ 'admin.dashboard.kpi.essentials'|trans }}</dt>
+            {% if kpi.essentialsPercent is null %}
+                <dd id="kpi-essentials" data-available="0">{{ 'admin.dashboard.no_data'|trans }}</dd>
+            {% else %}
+                <dd id="kpi-essentials" data-available="1" data-value="{{ kpi.essentialsPercent }}">{{ kpi.essentialsPercent }} %</dd>
+            {% endif %}
+        </dl>
+        <table id="kpi-by-status">
+            <thead>
+                <tr><th scope="col">{{ 'admin.dashboard.col.status'|trans }}</th><th scope="col">{{ 'admin.dashboard.col.count'|trans }}</th></tr>
+            </thead>
+            <tbody>
+                {% for status, count in kpi.listingsByStatus %}
+                    <tr id="kpi-status-{{ status }}" data-value="{{ count }}"><td>{{ ('admin.dashboard.status.' ~ status)|trans }}</td><td>{{ count }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section aria-labelledby="kpi-moderation-title">
+        <h2 id="kpi-moderation-title">{{ 'admin.dashboard.moderation'|trans }}</h2>
+        <dl>
+            <dt>{{ 'admin.dashboard.kpi.publication_decisions'|trans }}</dt>
+            <dd id="kpi-publication-decisions" data-available="1" data-value="{{ kpi.publicationDecisions }}">{{ kpi.publicationDecisions }}</dd>
+            <dt>{{ 'admin.dashboard.kpi.publication_median'|trans }}</dt>
+            {% if kpi.publicationMedianSeconds is null %}
+                <dd id="kpi-publication-median" data-available="0">{{ 'admin.dashboard.no_data'|trans }}</dd>
+            {% else %}
+                <dd id="kpi-publication-median" data-available="1" data-value="{{ kpi.publicationMedianSeconds }}">{{ (kpi.publicationMedianSeconds / 60)|round(1) }} {{ 'admin.dashboard.unit.minutes'|trans }}</dd>
+            {% endif %}
+            <dt>{{ 'admin.dashboard.kpi.publication_p90'|trans }}</dt>
+            {% if kpi.publicationP90Seconds is null %}
+                <dd id="kpi-publication-p90" data-available="0">{{ 'admin.dashboard.no_data'|trans }}</dd>
+            {% else %}
+                <dd id="kpi-publication-p90" data-available="1" data-value="{{ kpi.publicationP90Seconds }}">{{ (kpi.publicationP90Seconds / 60)|round(1) }} {{ 'admin.dashboard.unit.minutes'|trans }}</dd>
+            {% endif %}
+            <dt>{{ 'admin.dashboard.kpi.moderation_decisions'|trans }}</dt>
+            <dd id="kpi-moderation-decisions" data-available="1" data-value="{{ kpi.moderationDecisions }}">{{ kpi.moderationDecisions }}</dd>
+            <dt>{{ 'admin.dashboard.kpi.moderation_median'|trans }}</dt>
+            {% if kpi.moderationMedianSeconds is null %}
+                <dd id="kpi-moderation-median" data-available="0">{{ 'admin.dashboard.no_data'|trans }}</dd>
+            {% else %}
+                <dd id="kpi-moderation-median" data-available="1" data-value="{{ kpi.moderationMedianSeconds }}">{{ (kpi.moderationMedianSeconds / 60)|round(1) }} {{ 'admin.dashboard.unit.minutes'|trans }}</dd>
+            {% endif %}
+            <dt>{{ 'admin.dashboard.kpi.moderation_p90'|trans }}</dt>
+            {% if kpi.moderationP90Seconds is null %}
+                <dd id="kpi-moderation-p90" data-available="0">{{ 'admin.dashboard.no_data'|trans }}</dd>
+            {% else %}
+                <dd id="kpi-moderation-p90" data-available="1" data-value="{{ kpi.moderationP90Seconds }}">{{ (kpi.moderationP90Seconds / 60)|round(1) }} {{ 'admin.dashboard.unit.minutes'|trans }}</dd>
+            {% endif %}
+        </dl>
+    </section>
+
+    <section aria-labelledby="kpi-users-title">
+        <h2 id="kpi-users-title">{{ 'admin.dashboard.users'|trans }}</h2>
+        <dl>
+            <dt>{{ 'admin.dashboard.kpi.active_accounts'|trans }}</dt>
+            <dd id="kpi-active-accounts" data-available="1" data-value="{{ kpi.activeAccounts }}">{{ kpi.activeAccounts }}</dd>
+            <dt>{{ 'admin.dashboard.kpi.active_users_30d'|trans }}</dt>
+            <dd id="kpi-active-users" data-available="1" data-value="{{ kpi.activeUsers30d }}">{{ kpi.activeUsers30d }}</dd>
+            <dt>{{ 'admin.dashboard.kpi.pending_accounts'|trans }}</dt>
+            <dd id="kpi-pending-accounts" data-available="1" data-value="{{ kpi.pendingAccounts }}">{{ kpi.pendingAccounts }}</dd>
+            <dt>{{ 'admin.dashboard.kpi.suspended_accounts'|trans }}</dt>
+            <dd id="kpi-suspended-accounts" data-available="1" data-value="{{ kpi.suspendedAccounts }}">{{ kpi.suspendedAccounts }}</dd>
+        </dl>
+    </section>
+
+    <section aria-labelledby="kpi-later-title">
+        <h2 id="kpi-later-title">{{ 'admin.dashboard.later'|trans }}</h2>
+        <dl>
+            {% for key in kpi.unavailable %}
+                <dt>{{ ('admin.dashboard.kpi.' ~ key)|trans }}</dt>
+                <dd id="kpi-{{ key|replace({'_': '-'}) }}" data-available="0">{{ 'admin.dashboard.unavailable'|trans }}</dd>
+            {% endfor %}
+        </dl>
+    </section>
+{% endblock %}

@@ -38,6 +38,20 @@ final class UserCheckerTest extends VoterTestCase
         (new UserChecker())->checkPostAuth($user);
     }
 
+    public function testSuspendedAccountIsRefusedAfterPassword(): void
+    {
+        $user = $this->user('bob');
+        $user->markVerified($this->now);
+        $user->suspend($this->now);
+
+        try {
+            (new UserChecker())->checkPostAuth($user);
+            self::fail('exception expected');
+        } catch (CustomUserMessageAccountStatusException $e) {
+            self::assertSame(UserChecker::ACCOUNT_SUSPENDED, $e->getMessageKey());
+        }
+    }
+
     public function testVerifiedOpenAccountPasses(): void
     {
         $user = $this->user('bob');

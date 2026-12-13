@@ -247,7 +247,13 @@ final class AccountController extends IdentityController
             // Une seule transaction. Les adhesions partent D'ABORD (c'est la que le garde-fou PostgreSQL "dernier
             // owner" peut refuser en cas de course) ; l'utilisateur n'est anonymise qu'ensuite : un refus laisse donc
             // le compte, la session et l'etat en memoire intacts.
-            $this->entityManager->wrapInTransaction(function () use ($user, $userId, $userMemberships, $resetRequests): void {
+            $closed = $this->entityManager->wrapInTransaction(function () use ($user, $userId, $userMemberships, $resetRequests): bool {
+                // Le dernier SUPER_ADMIN actif ne se supprime pas lui-meme (meme regle que sa suspension / retrogradation,
+                // verifiee SOUS verrou des lignes super-admin : une fermeture et une suspension simultanees se serialisent).
+                if (\in_array('ROLE_SUPER_ADMIN', $user->getPlatformRoles(), true) && !$this->anotherActiveSuperAdminRemains($userId->toRfc4122())) {
+                    return false;
+                }
+
                 foreach ($userMemberships as $membership) {
                     $this->audit->record('identity.member.left', $userId, $membership->getOrganizationId(), 'membership', $membership->getId()->toRfc4122(), [
                         'reason' => 'account_closed',
@@ -260,6 +266,8 @@ final class AccountController extends IdentityController
                 $user->closeAndAnonymize($this->clock->now());
                 $this->audit->record('identity.user.closed', $userId, subjectType: 'user', subjectId: $userId->toRfc4122());
                 $this->entityManager->flush();
+
+                return true;
             });
         } catch (DriverException $e) {
             // Course avec le retrait d'un autre owner : le garde-fou PostgreSQL refuse, le compte reste ouvert.
@@ -271,6 +279,12 @@ final class AccountController extends IdentityController
             return $this->redirectToRoute('app_account');
         }
 
+        if (!$closed) {
+            $this->addFlash('error', 'account.close.last_super_admin');
+
+            return $this->redirectToRoute('app_account');
+        }
+
         // Invalidation de la session (LogoutEvent : session detruite, jeton retire).
         $activeOrganization->clear();
         $security->logout(false);
@@ -278,6 +292,24 @@ final class AccountController extends IdentityController
         $this->addFlash('success', 'account.close.done');
 
         return $this->redirectToRoute('app_login');
+    }
+
+    /**
+     * Verrouille TOUTES les lignes super-administrateur (meme ordre que UserAdminService : pas d'interblocage) puis dit
+     * s'il en reste un autre, actif (ni ferme ni suspendu). Doit etre appelee DANS la transaction de la fermeture.
+     */
+    private function anotherActiveSuperAdminRemains(string $leavingId): bool
+    {
+        $rows = $this->entityManager->getConnection()->fetchAllAssociative(
+            "SELECT id, closed_at, suspended_at FROM app_user WHERE roles::jsonb @> '[\"ROLE_SUPER_ADMIN\"]'::jsonb ORDER BY id FOR UPDATE",
+        );
+        foreach ($rows as $row) {
+            if (strtolower((string) $row['id']) !== $leavingId && null === $row['closed_at'] && null === $row['suspended_at']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

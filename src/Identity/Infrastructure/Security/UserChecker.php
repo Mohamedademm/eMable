@@ -21,6 +21,7 @@ final class UserChecker implements UserCheckerInterface
 {
     public const ACCOUNT_CLOSED = 'auth.account_closed';
     public const EMAIL_NOT_VERIFIED = 'auth.email_not_verified';
+    public const ACCOUNT_SUSPENDED = 'auth.account_suspended';
 
     public function checkPreAuth(UserInterface $user): void
     {
@@ -34,6 +35,11 @@ final class UserChecker implements UserCheckerInterface
 
         if ($user->isClosed()) {
             throw new CustomUserMessageAccountStatusException(self::ACCOUNT_CLOSED);
+        }
+
+        // Compte suspendu par la plateforme (L3-g) : apres le mot de passe, comme "ferme" (pas d'enumeration).
+        if ($user->isSuspended()) {
+            throw new CustomUserMessageAccountStatusException(self::ACCOUNT_SUSPENDED);
         }
 
         if (!$user->isVerified()) {
