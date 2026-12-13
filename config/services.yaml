@@ -29,6 +29,8 @@ when@test:
         # Un dossier de medias PAR processus de test (TEST_POOL_ID) : jamais le stockage de developpement.
         app.media_dir: '%kernel.project_dir%/var/media_test_%env(TEST_POOL_ID)%'
     services:
+        # Les tests chiffrent/dechiffrent les secrets TOTP avec le meme chiffreur que l'application (cle fictive de .env.test).
+        App\Identity\Infrastructure\Security\TotpSecretCipher: { autowire: true, public: true }
         App\Property\Media\Application\MediaService: { autowire: true, public: true }
         App\Property\Media\Application\ThumbnailGenerator: { autowire: true, public: true }
         App\Property\Media\Application\MediaStorage: { alias: App\Property\Media\Infrastructure\Storage\LocalMediaStorage, public: true }

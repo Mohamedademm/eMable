@@ -14,6 +14,8 @@ use App\Property\Ui\Support\ReferenceChoices;
 use App\Property\Ui\Support\WorkspaceScope;
 use App\Property\Ui\Support\WorkspaceScopes;
 use App\Shared\Domain\DomainError;
+use App\Shared\Infrastructure\Http\WriteQuota;
+use App\Shared\Infrastructure\Http\WriteThrottle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -36,6 +38,7 @@ final class NewListingController extends PropertyUiController
         private readonly WorkspaceScopes $scopes,
         private readonly ReferenceChoices $choices,
         private readonly DraftFactory $drafts,
+        private readonly WriteThrottle $throttle,
     ) {
     }
 
@@ -97,6 +100,8 @@ final class NewListingController extends PropertyUiController
             $data = $form->getData();
             $city = $data['city'] ?? null;
             if ($city instanceof City) {
+                // Quota d'ecriture (L3-n) : apres le formulaire valide, avant toute ecriture.
+                $this->throttle->consume(WriteQuota::Draft, $this->currentUser()->getId());
                 try {
                     $district = $data['district'] ?? null;
                     $listing = $this->drafts->create($this->currentUser(), $scope->organization, $operation, $type, $city, [

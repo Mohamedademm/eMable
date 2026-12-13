@@ -6,6 +6,7 @@ namespace App\Property\Ui\Controller;
 
 use App\Identity\Domain\Permission;
 use App\Property\Application\ListingTransitionService;
+use App\Property\Application\OwnerListingActions;
 use App\Property\Domain\Listing;
 use App\Property\Domain\ListingStatus;
 use App\Property\Infrastructure\Doctrine\Repository\ListingRepository;
@@ -20,6 +21,8 @@ use App\Property\Ui\Support\SubmissionReport;
 use App\Property\Ui\Support\WizardStep;
 use App\Property\Ui\Support\WorkspaceScopes;
 use App\Shared\Domain\DomainError;
+use App\Shared\Infrastructure\Http\WriteQuota;
+use App\Shared\Infrastructure\Http\WriteThrottle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -47,6 +50,8 @@ final class MyListingsController extends PropertyUiController
         private readonly ListingTransitionService $transitions,
         private readonly SubmissionCheck $submission,
         private readonly DraftFactory $drafts,
+        private readonly OwnerListingActions $ownerActions,
+        private readonly WriteThrottle $throttle,
     ) {
     }
 
@@ -105,11 +110,15 @@ final class MyListingsController extends PropertyUiController
 
         try {
             if (ListingAction::Duplicate === $action) {
+                $this->throttle->consume(WriteQuota::Draft, $user->getId());
                 $copy = $this->drafts->duplicate($user, $listing);
                 $this->addFlash('success', 'property.my.duplicated');
 
                 return $this->redirectToRoute('app_listing_step', ['id' => $copy->getId()->toRfc4122(), 'step' => WizardStep::Description->value]);
             }
+
+            // Quota du cycle de vie (L3-n) : apres CSRF et droits, avant toute lecture/ecriture metier.
+            $this->throttle->consume(WriteQuota::Lifecycle, $user->getId());
 
             $transition = $action->transition($listing->getStatus());
             \assert(null !== $transition);
@@ -121,7 +130,11 @@ final class MyListingsController extends PropertyUiController
                 }
             }
 
-            $this->transitions->apply($listing, $transition, $user);
+            if ($action->isOwnerLifecycle()) {
+                $this->ownerActions->apply($listing, $transition, $user);
+            } else {
+                $this->transitions->apply($listing, $transition, $user);
+            }
         } catch (DomainError $e) {
             if (ListingAction::Submit === $action) {
                 return $this->privatePage('property/wizard/review.html.twig', $this->reviewContext($listing, $this->submission->inspect($listing)) + ['error' => $e->getErrorCode()], Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -159,7 +172,7 @@ final class MyListingsController extends PropertyUiController
     {
         $status = $listing->getStatus();
         $actions = [];
-        foreach ([ListingAction::Archive, ListingAction::Delete, ListingAction::Restore] as $action) {
+        foreach ([...ListingAction::ownerLifecycle(), ListingAction::Archive, ListingAction::Delete, ListingAction::Restore] as $action) {
             $transition = $action->transition($status);
             if (null !== $transition && $listing->canApply($transition) && $this->can($action->permission(), $listing, $decisions)) {
                 $actions[] = $action->value;

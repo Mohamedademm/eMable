@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Identity;
 
 use App\Identity\Domain\RoleCatalog;
+use App\Identity\Infrastructure\Security\TotpSecretCipher;
 
 /**
  * Lot 2.0 : audit des connexions (succes, echec, blocage), du 2e facteur et des refus MFA des admins.
@@ -110,7 +111,7 @@ final class LoginAuditTest extends IdentityWebTestCase
     {
         $user = $this->createUser('audit.2fa@example.test', true, [RoleCatalog::ROLE_ADMIN]);
         $secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-        $user->startTotpEnrollment($secret);
+        $user->startTotpEnrollment(static::getContainer()->get(TotpSecretCipher::class)->encrypt($secret));
         $user->confirmTotp(new \DateTimeImmutable());
         $this->em->flush();
         $userId = $user->getId()->toRfc4122();

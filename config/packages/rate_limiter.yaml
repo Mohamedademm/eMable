@@ -28,3 +28,48 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '15 minutes'
+
+        # Lot 3.0 (L3-n) : limiteurs d'ECRITURE du parcours proprietaire. Cle = utilisateur ('user-<uuid>').
+        # Creation et duplication de brouillon : une demande = un jeton.
+        draft_write:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+        # Envoi de photos : un jeton PAR photo (le traitement d'image est la partie couteuse).
+        photo_upload:
+            policy: sliding_window
+            limit: 60
+            interval: '10 minutes'
+        photo_delete:
+            policy: sliding_window
+            limit: 60
+            interval: '10 minutes'
+        # Une seule ligne d'audit par fenetre et par (utilisateur, quota) : audit en agregat, jamais une ligne par requete bloquee.
+        write_throttle_audit:
+            policy: sliding_window
+            limit: 1
+            interval: '10 minutes'
+        # Quota du cycle de vie (soumettre, archiver, reserver, vendre, renouveler...) : un jeton par action.
+        owner_lifecycle:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+
+        # Quotas par ADRESSE IP (en plus du quota par utilisateur) : plus larges (plusieurs personnes derriere une meme
+        # adresse), ils bornent le cumul de plusieurs comptes depuis une meme source. Cle = 'ip-<empreinte>'.
+        draft_write_ip:
+            policy: sliding_window
+            limit: 60
+            interval: '1 hour'
+        photo_upload_ip:
+            policy: sliding_window
+            limit: 180
+            interval: '10 minutes'
+        photo_delete_ip:
+            policy: sliding_window
+            limit: 180
+            interval: '10 minutes'
+        owner_lifecycle_ip:
+            policy: sliding_window
+            limit: 90
+            interval: '1 hour'

@@ -56,6 +56,12 @@
                 <li data-listing="{{ listing.id }}" data-status="{{ listing.status.value }}">
                     {% embed 'property/_listing_card.html.twig' with {listing: listing, photo: row.primaryPhoto, href: path('app_listing_preview', {id: listing.id}), row: row} %}
                         {% block notice %}
+                            {% if listing.publishedAt or listing.expiresAt %}
+                                <p class="listing-card__dates" data-dates>
+                                    {% if listing.publishedAt %}<span data-published-at>{{ 'property.my.published_at'|trans }} <time datetime="{{ listing.publishedAt|date('Y-m-d') }}">{{ listing.publishedAt|date('Y-m-d') }}</time></span>{% endif %}
+                                    {% if listing.expiresAt %}<span data-expires-at>{{ 'property.my.expires_at'|trans }} <time datetime="{{ listing.expiresAt|date('Y-m-d') }}">{{ listing.expiresAt|date('Y-m-d') }}</time></span>{% endif %}
+                                </p>
+                            {% endif %}
                             {% if listing.moderationReason and listing.status.value in ['needs_correction', 'rejected', 'suspended'] %}
                                 <div class="alert alert--{{ listing.status.value == 'needs_correction' ? 'warning' : 'error' }}" role="status" data-reason>
                                     {{ include('property/_icon.html.twig', {name: listing.status.value == 'needs_correction' ? 'warning' : 'error'}) }}
@@ -74,14 +80,15 @@
                             {% if row.canEdit %}
                                 <a class="btn btn--secondary" href="{{ path('app_listing_step', {id: listing.id, step: listing.status.value == 'needs_correction' ? 'description' : 'details'}) }}">{{ include('property/_icon.html.twig', {name: 'edit'}) }}{{ (listing.status.value == 'needs_correction' ? 'property.my.action.correct' : 'property.my.action.edit')|trans }}</a>
                             {% endif %}
-                            {% for action in ['duplicate', 'restore', 'archive', 'delete'] %}
+                            {# Actions du proprietaire sur annonce publiee (reserver, liberer, vendue, louee, annuler la reservation, renouveler) d'abord. #}
+                            {% for action in ['reserve', 'release_reservation', 'mark_sold', 'mark_rented', 'cancel_reservation', 'renew', 'duplicate', 'restore', 'archive', 'delete'] %}
                                 {% if row.can(action) %}
                                     {# Archiver et annuler un brouillon demandent confirmation (controleur Stimulus "confirm", message traduit). #}
-                                    {% set destructive = action in ['archive', 'delete'] %}
+                                    {% set destructive = action in ['archive', 'delete', 'mark_sold', 'mark_rented', 'cancel_reservation'] %}
                                     <form method="post" action="{{ path('app_listing_action', {id: listing.id, action: action}) }}" data-turbo="false" data-controller="{{ destructive ? 'confirm submit-guard' : 'submit-guard' }}"{% if destructive %} data-confirm-message-value="{{ ('property.my.confirm.' ~ action)|trans({reference: listing.reference}) }}"{% endif %}>
                                         <input type="hidden" name="_token" value="{{ csrf_token('listing_' ~ action ~ '_' ~ listing.id) }}">
-                                        <button class="btn btn--ghost{{ action in ['archive', 'delete'] ? ' btn--ghost-danger' }}" type="submit" data-action="{{ action }}">
-                                            {{ include('property/_icon.html.twig', {name: {duplicate: 'copy', restore: 'restore', archive: 'archived', delete: 'trash'}[action]}) }}{{ ('property.my.action.' ~ action)|trans }}<span class="visually-hidden"> {{ listing.reference }}</span>
+                                        <button class="btn btn--ghost{{ action in ['archive', 'delete', 'cancel_reservation'] ? ' btn--ghost-danger' }}" type="submit" data-action="{{ action }}">
+                                            {% set icon = {duplicate: 'copy', restore: 'restore', archive: 'archived', delete: 'trash'}[action]|default(null) %}{% if icon %}{{ include('property/_icon.html.twig', {name: icon}) }}{% endif %}{{ ('property.my.action.' ~ action)|trans }}<span class="visually-hidden"> {{ listing.reference }}</span>
                                         </button>
                                     </form>
                                 {% endif %}

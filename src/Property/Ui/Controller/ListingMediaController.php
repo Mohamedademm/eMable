@@ -12,6 +12,8 @@ use App\Property\Media\Domain\MediaPolicy;
 use App\Property\Media\Infrastructure\Doctrine\ListingMediaRepository;
 use App\Property\Ui\Support\ManagedListings;
 use App\Property\Ui\Support\WizardStep;
+use App\Shared\Infrastructure\Http\WriteQuota;
+use App\Shared\Infrastructure\Http\WriteThrottle;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +36,7 @@ final class ListingMediaController extends PropertyUiController
         private readonly ManagedListings $managed,
         private readonly MediaService $service,
         private readonly ListingMediaRepository $media,
+        private readonly WriteThrottle $throttle,
     ) {
     }
 
@@ -56,6 +59,9 @@ final class ListingMediaController extends PropertyUiController
 
             return $this->back($id);
         }
+
+        // Quota d'ecriture (L3-n) : un jeton par photo traitee, avant tout traitement d'image.
+        $this->throttle->consume(WriteQuota::PhotoUpload, $user->getId(), min(\count($files), MediaPolicy::MAX_PER_LISTING));
 
         $added = 0;
         $errors = [];
@@ -91,6 +97,9 @@ final class ListingMediaController extends PropertyUiController
         $this->assertCsrf($request, self::csrfTokenId($id));
         $listing = $this->managed->get($id, Permission::ListingUpdate);
         $user = $this->currentUser();
+        if ('delete' === $action) {
+            $this->throttle->consume(WriteQuota::PhotoDelete, $user->getId());
+        }
 
         try {
             match ($action) {

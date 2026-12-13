@@ -59,7 +59,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column(options: ['default' => true])]
     private bool $emailNotifications = true;
 
-    #[ORM\Column(nullable: true)]
+    /** Secret TOTP CHIFFRE (L3-l, format "v1:<cle>:<base64>") : jamais en clair, ni dans l'entite ni en base. */
+    #[ORM\Column(length: 512, nullable: true)]
     private ?string $totpSecret = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
@@ -243,11 +244,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
 
     /**
      * Debut d'enrolement : le secret est stocke mais le MFA n'est actif qu'apres confirmTotp().
+     * $encryptedSecret est le secret DEJA chiffre (TotpSecretCipher::encrypt, L3-l) : l'entite ne voit jamais le clair.
      */
-    public function startTotpEnrollment(string $secret): void
+    public function startTotpEnrollment(string $encryptedSecret): void
     {
         $this->assertOpen();
-        $this->totpSecret = $secret;
+        $this->totpSecret = $encryptedSecret;
         $this->totpEnabledAt = null;
     }
 
@@ -281,6 +283,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         return $this->email;
     }
 
+    /** Le secret de cette configuration est CHIFFRE : seul EncryptedTotpAuthenticator (et le controleur MFA) le dechiffre. */
     public function getTotpAuthenticationConfiguration(): ?TotpConfigurationInterface
     {
         if (null === $this->totpSecret) {

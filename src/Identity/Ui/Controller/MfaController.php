@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Ui\Controller;
 
 use App\Identity\Domain\User;
+use App\Identity\Infrastructure\Security\TotpSecretCipher;
 use App\Identity\Ui\Form\TotpCodeFormType;
 use App\Shared\Infrastructure\Audit\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
@@ -41,6 +42,7 @@ final class MfaController extends IdentityController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly TotpAuthenticatorInterface $totpAuthenticator,
+        private readonly TotpSecretCipher $secretCipher,
         private readonly AuditLogger $audit,
         private readonly ClockInterface $clock,
         private readonly FormFactoryInterface $formFactory,
@@ -66,7 +68,8 @@ final class MfaController extends IdentityController
             return $this->redirectToRoute('app_mfa');
         }
 
-        $user->startTotpEnrollment($this->totpAuthenticator->generateSecret());
+        // Le secret n'est jamais stocke en clair (L3-l) ; sans cle valide, exception : l'activation est refusee (echec ferme).
+        $user->startTotpEnrollment($this->secretCipher->encrypt($this->totpAuthenticator->generateSecret()));
         $this->audit->record('identity.mfa.enrollment_started', $user->getId(), subjectType: 'user', subjectId: $user->getId()->toRfc4122());
         $this->entityManager->flush();
 
@@ -187,7 +190,8 @@ final class MfaController extends IdentityController
     private function renderSecurity(User $user, array $overrides = [], int $status = Response::HTTP_OK): Response
     {
         $pending = $user->hasPendingTotpEnrollment();
-        $secret = $pending ? $user->getTotpAuthenticationConfiguration()?->getSecret() : null;
+        $stored = $pending ? $user->getTotpAuthenticationConfiguration()?->getSecret() : null;
+        $secret = null !== $stored ? $this->secretCipher->decrypt($stored) : null;
 
         return $this->noStore($this->render('identity/mfa/index.html.twig', [
             'pending' => $pending,

@@ -1,0 +1,19 @@
+{# Page 429 autonome (aucun style ni script en ligne : compatible CSP). Le delai est dans l'en-tete Retry-After. #}
+{%- set locale = app.request.locale|default('fr') -%}
+<!DOCTYPE html>
+<html lang="{{ locale }}" dir="{{ locale == 'ar' ? 'rtl' : 'ltr' }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        <meta name="robots" content="noindex">
+        <title>{{ 'property.errors.too_many_requests_title'|trans }}</title>
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    </head>
+    <body>
+        <main id="contenu" tabindex="-1">
+            <h1>{{ 'property.errors.too_many_requests_title'|trans }}</h1>
+            <p role="alert">{{ 'property.errors.too_many_requests'|trans }}</p>
+        </main>
+    </body>
+</html>

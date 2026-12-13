@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Identity;
 
 use App\Identity\Domain\RoleCatalog;
+use App\Identity\Infrastructure\Security\TotpSecretCipher;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -106,6 +107,12 @@ final class MfaTest extends IdentityWebTestCase
         $crawler = $this->followAll();
         self::assertSame('/fr/2fa', $this->currentPath());
 
+        // L3-l : le secret n'est JAMAIS en clair en base ; la cle saisie dans l'application reste dechiffrable.
+        $stored = (string) $this->connection->fetchOne('SELECT totp_secret FROM app_user WHERE id = :id', ['id' => $adminId]);
+        self::assertStringStartsWith('v1:test1:', $stored);
+        self::assertStringNotContainsString($secret, $stored);
+        self::assertSame($secret, $this->cipher()->decrypt($stored));
+
         // Mauvais code : reste sur le 2e facteur.
         $this->submitForm($crawler, 'form[action="/fr/2fa_check"]', ['_auth_code' => self::wrongCode($secret)]);
         $crawler = $this->followAll();
@@ -130,6 +137,31 @@ final class MfaTest extends IdentityWebTestCase
         $this->submitForm($crawler, 'form[action="/fr/2fa_check"]', ['_auth_code' => $codes[0]]);
         $this->followAll();
         self::assertSame('/fr/2fa', $this->currentPath());
+    }
+
+    /**
+     * L3-l, echec ferme : un secret encore EN CLAIR en base (migration des secrets pas lancee) n'est jamais accepte
+     * comme secret TOTP, meme avec le bon code ; l'acces admin reste ferme et le secret ne fuit pas dans la reponse.
+     */
+    public function testLegacyPlaintextSecretIsNeverAcceptedAndNothingLeaks(): void
+    {
+        $user = $this->createUser('mfa.legacy@example.test', true, [RoleCatalog::ROLE_ADMIN]);
+        $secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+        $user->startTotpEnrollment($secret); // en clair : etat d'avant la migration
+        $user->confirmTotp(new \DateTimeImmutable());
+        $this->em->flush();
+
+        $crawler = $this->login('mfa.legacy@example.test');
+        self::assertSame('/fr/2fa', $this->currentPath());
+        $this->client->catchExceptions(true);
+        $this->submitForm($crawler, 'form[action="/fr/2fa_check"]', ['_auth_code' => self::totpCode($secret)]);
+        self::assertStringNotContainsString($secret, (string) $this->client->getResponse()->getContent());
+        $this->followAll();
+
+        self::assertNotSame('/admin/_probe', $this->currentPath());
+        $this->client->request('GET', '/admin/_probe');
+        self::assertNotSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertStringNotContainsString('admin-probe-ok', (string) $this->client->getResponse()->getContent());
     }
 
     public function testMfaFormsRequireCsrfToken(): void
@@ -221,7 +253,7 @@ final class MfaTest extends IdentityWebTestCase
     {
         $user = $this->createUser('mfa.lang.'.$locale.'@example.test', true, [RoleCatalog::ROLE_ADMIN]);
         $secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-        $user->startTotpEnrollment($secret);
+        $user->startTotpEnrollment($this->cipher()->encrypt($secret));
         $user->confirmTotp(new \DateTimeImmutable());
         $this->em->flush();
 
@@ -257,7 +289,7 @@ final class MfaTest extends IdentityWebTestCase
     {
         $user = $this->createUser('mfa.brute@example.test', true, [RoleCatalog::ROLE_ADMIN]);
         $secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-        $user->startTotpEnrollment($secret);
+        $user->startTotpEnrollment($this->cipher()->encrypt($secret));
         $user->confirmTotp(new \DateTimeImmutable());
         $this->em->flush();
 
@@ -280,6 +312,14 @@ final class MfaTest extends IdentityWebTestCase
         $this->client->request('GET', '/admin/_probe');
         self::assertResponseRedirects();
         self::assertSelectorNotExists('#admin-probe');
+    }
+
+    private function cipher(): TotpSecretCipher
+    {
+        $cipher = static::getContainer()->get(TotpSecretCipher::class);
+        self::assertInstanceOf(TotpSecretCipher::class, $cipher);
+
+        return $cipher;
     }
 
     private static function wrongCode(string $secret): string
