@@ -1,143 +1,184 @@
-{# Fiche de revue d'une annonce (L3-a, L3-b) : fonctionnel, sans style ni script en ligne. TOUT texte venu d'un utilisateur
-   (titre, description, motif, contact, noms) est echappe par Twig (nl2br apres echappement, jamais raw).
-   Les decisions sont des POST avec jeton CSRF propre a l'action et a l'annonce, jeton de version et confirmation. #}
+{# Fiche de revue d'une annonce (L3-a, L3-b, mise en forme 3.D) : sans style ni script en ligne. TOUT texte venu d'un
+   utilisateur (titre, description, motif, contact, noms) est echappe par Twig (nl2br apres echappement, jamais raw).
+   Les decisions sont des POST avec jeton CSRF propre a l'action et a l'annonce, jeton de version et confirmation.
+   Mise en page : colonne principale (contenu a relire) + colonne de decision (controles, actions) des 1024 px ;
+   ordre du DOM = ordre de lecture = ordre de tabulation (aucun reordonnancement CSS). Ordre utile sur mobile : en-tete,
+   motif, liens d ancrage (Controles / Decision), contenu, controles, decision, puis l historique (pleine largeur, en dernier). #}
 {% extends 'admin/_layout/base.html.twig' %}
 
 {% set listing = sheet.listing %}
 {% set property = listing.property %}
 {% set locale = app.request.locale %}
 {% set listing_id = listing.id.toRfc4122 %}
+{% set action_looks = {
+    take_over: {button: 'btn--secondary', icon: 'review'},
+    publish: {button: 'btn--primary', icon: 'published'},
+    request_correction: {button: 'btn--secondary', icon: 'warning'},
+    reject: {button: 'btn--danger', icon: 'rejected'},
+    suspend: {button: 'btn--danger', icon: 'suspended'},
+    reactivate: {button: 'btn--primary', icon: 'published'},
+} %}
 
 {% block admin_title %}{{ listing.reference }}{% endblock %}
 
 {% block admin_content %}
-    <p><a id="moderation-back" href="{{ path('admin_moderation_queue') }}">{{ 'admin.moderation.review.back'|trans }}</a></p>
+    <a class="admin-back" id="moderation-back" href="{{ path('admin_moderation_queue') }}">{{ include('property/_icon.html.twig', {name: 'arrow'}) }}{{ 'admin.moderation.review.back'|trans }}</a>
 
-    <article id="moderation-review" data-listing="{{ listing_id }}" data-reference="{{ listing.reference }}" data-status="{{ listing.status.value }}" data-version="{{ listing.version }}">
-        <header>
-            <h1 id="moderation-review-title">{{ listing.title }}</h1>
-            <p>
-                <span id="review-reference">{{ listing.reference }}</span>
-                &middot; <span id="review-status" data-status="{{ listing.status.value }}">{{ ('listing.status.' ~ listing.status.value)|trans }}</span>
+    <article id="moderation-review" class="review" data-listing="{{ listing_id }}" data-reference="{{ listing.reference }}" data-status="{{ listing.status.value }}" data-version="{{ listing.version }}">
+        <header class="admin-head">
+            <h1 id="moderation-review-title" dir="auto">{{ listing.title }}</h1>
+            <p class="admin-head__meta">
+                <span id="review-reference" class="code-chip" dir="ltr">{{ listing.reference }}</span>
+                <span id="review-status" data-status="{{ listing.status.value }}">{{ include('property/_status_badge.html.twig', {status: listing.status.value}) }}</span>
             </p>
         </header>
 
+        <nav class="review__jump" aria-labelledby="review-jump-label">
+            <span id="review-jump-label" class="review__jump-label">{{ 'admin.moderation.review.jump'|trans }}</span>
+            <a class="btn btn--secondary" href="#review-checks">{{ include('property/_icon.html.twig', {name: 'review'}) }}{{ 'admin.moderation.review.jump_checks'|trans }}</a>
+            <a class="btn btn--secondary" href="#review-actions">{{ include('property/_icon.html.twig', {name: 'published'}) }}{{ 'admin.moderation.review.jump_actions'|trans }}</a>
+        </nav>
+
         {% if listing.moderationReason %}
-            <section id="review-reason" aria-labelledby="review-reason-title">
+            <section id="review-reason" class="panel review__reason" aria-labelledby="review-reason-title">
                 <h2 id="review-reason-title">{{ 'admin.moderation.review.reason'|trans }}</h2>
-                <blockquote data-moderation-reason>{{ listing.moderationReason|nl2br }}</blockquote>
+                <blockquote class="quote" data-moderation-reason dir="auto">{{ listing.moderationReason|nl2br }}</blockquote>
             </section>
         {% endif %}
 
-        <section id="review-details" aria-labelledby="review-details-title">
-            <h2 id="review-details-title">{{ 'admin.moderation.review.details'|trans }}</h2>
-            <dl>
-                <dt>{{ 'admin.moderation.review.operation'|trans }}</dt><dd>{{ ('wizard.operation.' ~ listing.operation.value)|trans }}</dd>
-                <dt>{{ 'admin.moderation.review.price'|trans }}</dt><dd>{{ listing.price|listing_price }}</dd>
-                <dt>{{ 'admin.moderation.column.type'|trans }}</dt><dd>{{ property.type.name.for(locale) }}</dd>
-                <dt>{{ 'admin.moderation.column.city'|trans }}</dt><dd>{{ property.city.name.for(locale) }}{% if property.district %} &middot; {{ property.district.name.for(locale) }}{% endif %}</dd>
-                {% if property.addressLine %}<dt>{{ 'admin.moderation.review.address'|trans }}</dt><dd>{{ property.addressLine }}</dd>{% endif %}
-                {% if property.livingArea %}<dt>{{ 'admin.moderation.review.living_area'|trans }}</dt><dd>{{ property.livingArea }}</dd>{% endif %}
-                {% if property.landArea %}<dt>{{ 'admin.moderation.review.land_area'|trans }}</dt><dd>{{ property.landArea }}</dd>{% endif %}
-                {% if property.rooms is not null %}<dt>{{ 'admin.moderation.review.rooms'|trans }}</dt><dd>{{ property.rooms }}</dd>{% endif %}
-                {% if property.bedrooms is not null %}<dt>{{ 'admin.moderation.review.bedrooms'|trans }}</dt><dd>{{ property.bedrooms }}</dd>{% endif %}
-                {% if property.bathrooms is not null %}<dt>{{ 'admin.moderation.review.bathrooms'|trans }}</dt><dd>{{ property.bathrooms }}</dd>{% endif %}
-                <dt>{{ 'admin.moderation.review.owner'|trans }}</dt><dd>{{ property.owner.displayName|default('-') }}{% if property.organization %} &middot; {{ property.organization.name }}{% endif %}</dd>
-                <dt>{{ 'admin.moderation.review.contact'|trans }}</dt><dd>{{ listing.contactName|default('-') }}{% if listing.contactPhone %} &middot; {{ listing.contactPhone }}{% endif %}{% if listing.contactEmail %} &middot; {{ listing.contactEmail }}{% endif %}</dd>
-                {% if listing.submittedAt %}<dt>{{ 'admin.moderation.column.submitted'|trans }}</dt><dd><time datetime="{{ listing.submittedAt|date('c') }}">{{ listing.submittedAt|date('Y-m-d H:i') }}</time></dd>{% endif %}
-            </dl>
-            {% if property.amenities is not empty %}
-                <ul role="list" id="review-amenities">
-                    {% for amenity in property.amenities %}<li>{{ amenity.name.for(locale) }}</li>{% endfor %}
+        <div class="review__main">
+            <section id="review-details" class="panel" aria-labelledby="review-details-title">
+                <h2 id="review-details-title">{{ 'admin.moderation.review.details'|trans }}</h2>
+                <dl class="facts">
+                    <dt>{{ 'admin.moderation.review.operation'|trans }}</dt><dd>{{ ('wizard.operation.' ~ listing.operation.value)|trans }}</dd>
+                    <dt>{{ 'admin.moderation.review.price'|trans }}</dt><dd>{{ listing.price|listing_price }}</dd>
+                    <dt>{{ 'admin.moderation.column.type'|trans }}</dt><dd>{{ property.type.name.for(locale) }}</dd>
+                    <dt>{{ 'admin.moderation.column.city'|trans }}</dt><dd>{{ property.city.name.for(locale) }}{% if property.district %} &middot; {{ property.district.name.for(locale) }}{% endif %}</dd>
+                    {% if property.addressLine %}<dt>{{ 'admin.moderation.review.address'|trans }}</dt><dd dir="auto">{{ property.addressLine }}</dd>{% endif %}
+                    {% if property.livingArea %}<dt>{{ 'admin.moderation.review.living_area'|trans }}</dt><dd>{{ property.livingArea|admin_area }}</dd>{% endif %}
+                    {% if property.landArea %}<dt>{{ 'admin.moderation.review.land_area'|trans }}</dt><dd>{{ property.landArea|admin_area }}</dd>{% endif %}
+                    {% if property.rooms is not null %}<dt>{{ 'admin.moderation.review.rooms'|trans }}</dt><dd>{{ property.rooms }}</dd>{% endif %}
+                    {% if property.bedrooms is not null %}<dt>{{ 'admin.moderation.review.bedrooms'|trans }}</dt><dd>{{ property.bedrooms }}</dd>{% endif %}
+                    {% if property.bathrooms is not null %}<dt>{{ 'admin.moderation.review.bathrooms'|trans }}</dt><dd>{{ property.bathrooms }}</dd>{% endif %}
+                    <dt>{{ 'admin.moderation.review.owner'|trans }}</dt><dd dir="auto">{{ property.owner.displayName|default('-') }}{% if property.organization %} &middot; {{ property.organization.name }}{% endif %}</dd>
+                    <dt>{{ 'admin.moderation.review.contact'|trans }}</dt><dd dir="auto">{{ listing.contactName|default('-') }}{% if listing.contactPhone %} &middot; <span dir="ltr">{{ listing.contactPhone }}</span>{% endif %}{% if listing.contactEmail %} &middot; <span dir="ltr">{{ listing.contactEmail }}</span>{% endif %}</dd>
+                    {% if listing.submittedAt %}<dt>{{ 'admin.moderation.column.submitted'|trans }}</dt><dd><time datetime="{{ listing.submittedAt|date('c') }}">{{ listing.submittedAt|admin_datetime }}</time></dd>{% endif %}
+                </dl>
+                {% if property.amenities is not empty %}
+                    <ul role="list" id="review-amenities" class="chip-list">
+                        {% for amenity in property.amenities %}<li>{{ amenity.name.for(locale) }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+
+            <section id="review-description" class="panel" aria-labelledby="review-description-title">
+                <h2 id="review-description-title">{{ 'admin.moderation.review.description'|trans }}</h2>
+                <p class="prose" dir="auto">{{ listing.description|nl2br }}</p>
+            </section>
+
+            <section id="review-photos" class="panel" aria-labelledby="review-photos-title">
+                <h2 id="review-photos-title">{{ 'admin.moderation.review.photos'|trans }} ({{ sheet.media|length }})</h2>
+                {% if sheet.media is empty %}
+                    <p class="empty-state">{{ 'admin.moderation.review.no_photo'|trans }}</p>
+                {% else %}
+                    <ul role="list" class="photo-grid">
+                        {% for photo in sheet.media %}
+                            <li data-media="{{ photo.id }}"{% if photo.primary %} data-primary="1"{% endif %}>
+                                <img src="{{ path('property_media', {id: photo.id.toRfc4122, variant: 'medium'}) }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" alt="{{ photo.caption|default('admin.moderation.review.photo_alt'|trans({position: loop.index})) }}">
+                                {% if photo.primary %}<span class="badge badge--info">{{ include('property/_icon.html.twig', {name: 'image'}) }}{{ 'admin.moderation.review.primary_photo'|trans }}</span>{% endif %}
+                                {% if photo.caption %}<p dir="auto">{{ photo.caption }}</p>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+
+        <div class="review__aside">
+            <section id="review-checks" class="panel" aria-labelledby="review-checks-title">
+                <h2 id="review-checks-title">{{ 'admin.moderation.review.checks'|trans }}</h2>
+                <ul role="list" class="check-list">
+                    <li id="check-complete" class="check-list__item" data-ok="{{ sheet.missingFields is empty ? '1' : '0' }}">
+                        {{ include('property/_icon.html.twig', {name: sheet.missingFields is empty ? 'success' : 'warning'}) }}
+                        <span class="check-list__text">{% if sheet.missingFields is empty %}{{ 'admin.moderation.check.complete_ok'|trans }}{% else %}{{ 'admin.moderation.check.complete_ko'|trans }}{% endif %}</span>
+                        {% if sheet.missingFields is not empty %}
+                            <ul role="list" class="check-list__detail">{% for field in sheet.missingFields %}<li data-missing="{{ field }}">{{ ('admin.moderation.check.field.' ~ field)|trans }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </li>
+                    <li id="check-links" class="check-list__item" data-ok="{{ sheet.externalLinks ? '0' : '1' }}">
+                        {{ include('property/_icon.html.twig', {name: sheet.externalLinks ? 'warning' : 'success'}) }}
+                        <span class="check-list__text">{{ (sheet.externalLinks ? 'admin.moderation.check.links_ko' : 'admin.moderation.check.links_ok')|trans }}</span>
+                    </li>
+                    <li id="check-duplicates" class="check-list__item" data-ok="{{ sheet.duplicates is empty ? '1' : '0' }}">
+                        {{ include('property/_icon.html.twig', {name: sheet.duplicates is empty ? 'success' : 'warning'}) }}
+                        <span class="check-list__text">{% if sheet.duplicates is empty %}{{ 'admin.moderation.check.duplicates_ok'|trans }}{% else %}{{ 'admin.moderation.check.duplicates_ko'|trans }}{% endif %}</span>
+                        {% if sheet.duplicates is not empty %}
+                            <ul role="list" class="check-list__detail">
+                                {% for other in sheet.duplicates %}
+                                    <li data-duplicate="{{ other.reference }}"><a href="{{ path('admin_moderation_review', {id: other.id.toRfc4122}) }}" dir="ltr">{{ other.reference }}</a> &middot; {{ ('listing.status.' ~ other.status.value)|trans }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </li>
                 </ul>
-            {% endif %}
-        </section>
+            </section>
 
-        <section id="review-description" aria-labelledby="review-description-title">
-            <h2 id="review-description-title">{{ 'admin.moderation.review.description'|trans }}</h2>
-            <p>{{ listing.description|nl2br }}</p>
-        </section>
+            <section id="review-actions" class="panel" aria-labelledby="review-actions-title" data-controller="focus-error">
+                <h2 id="review-actions-title">{{ 'admin.moderation.review.actions'|trans }}</h2>
+                {% if sheet.actions is empty %}
+                    <p class="empty-state" id="review-no-action">{{ 'admin.moderation.review.no_action'|trans }}</p>
+                {% endif %}
+                {% for action in sheet.actions %}
+                    {% set is_error = form_error is not null and form_action == action %}
+                    {% set look = action_looks[action.value]|default({button: 'btn--secondary', icon: 'info'}) %}
+                    {# Publier est impossible tant que la fiche est incomplete (le service refuse aussi : property.listing.incomplete). #}
+                    {% set blocked = action.value == 'publish' and not sheet.isComplete %}
+                    <form class="action-card" method="post" action="{{ path('admin_moderation_decide', {id: listing_id, action: action.value}) }}" id="form-{{ action.value }}" data-action="{{ action.value }}" data-turbo="false" data-controller="confirm submit-guard" data-confirm-message-value="{{ ('admin.moderation.confirm.' ~ action.value)|trans({reference: listing.reference}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(action.csrfTokenId(listing_id)) }}">
+                        <input type="hidden" name="version" value="{{ listing.version }}">
+                        {% if action.needsReason %}
+                            <div class="field{% if is_error %} field--invalid{% endif %}">
+                                <label class="field__label" for="reason-{{ action.value }}">{{ ('admin.moderation.reason.label.' ~ action.value)|trans }}</label>
+                                <textarea class="textarea" dir="auto" id="reason-{{ action.value }}" name="reason" rows="4" minlength="10" maxlength="2000" required{% if is_error %} aria-invalid="true" aria-describedby="reason-error-{{ action.value }}"{% endif %}>{% if is_error %}{{ form_reason }}{% endif %}</textarea>
+                                {% if is_error %}<p class="field__error" id="reason-error-{{ action.value }}" role="alert" data-field-error="reason" data-error-code="{{ form_error.errorCode }}">{{ include('property/_icon.html.twig', {name: 'error'}) }}<span>{{ form_error.errorCode|trans(form_error.parameters) }}</span></p>{% endif %}
+                            </div>
+                        {% endif %}
+                        {% if blocked %}
+                            <p class="field__hint" id="publish-blocked" data-blocked-reason="publish">{{ include('property/_icon.html.twig', {name: 'warning'}) }}<span>{{ 'admin.moderation.review.publish_blocked'|trans }}</span></p>
+                            <button class="btn {{ look.button }}" type="submit" disabled aria-describedby="publish-blocked">{{ include('property/_icon.html.twig', {name: look.icon}) }}{{ ('admin.moderation.action.' ~ action.value)|trans }}</button>
+                        {% else %}
+                            <button class="btn {{ look.button }}" type="submit">{{ include('property/_icon.html.twig', {name: look.icon}) }}{{ ('admin.moderation.action.' ~ action.value)|trans }}</button>
+                        {% endif %}
+                    </form>
+                {% endfor %}
+            </section>
+        </div>
 
-        <section id="review-photos" aria-labelledby="review-photos-title">
-            <h2 id="review-photos-title">{{ 'admin.moderation.review.photos'|trans }} ({{ sheet.media|length }})</h2>
-            {% if sheet.media is empty %}
-                <p>{{ 'admin.moderation.review.no_photo'|trans }}</p>
-            {% else %}
-                <ul role="list">
-                    {% for photo in sheet.media %}
-                        <li data-media="{{ photo.id }}"{% if photo.primary %} data-primary="1"{% endif %}>
-                            <img src="{{ path('property_media', {id: photo.id.toRfc4122, variant: 'medium'}) }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" alt="{{ photo.caption|default('admin.moderation.review.photo_alt'|trans({position: loop.index})) }}">
-                            {% if photo.caption %}<p>{{ photo.caption }}</p>{% endif %}
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </section>
-
-        <section id="review-checks" aria-labelledby="review-checks-title">
-            <h2 id="review-checks-title">{{ 'admin.moderation.review.checks'|trans }}</h2>
-            <ul role="list">
-                <li id="check-complete" data-ok="{{ sheet.missingFields is empty ? '1' : '0' }}">
-                    {% if sheet.missingFields is empty %}{{ 'admin.moderation.check.complete_ok'|trans }}{% else %}{{ 'admin.moderation.check.complete_ko'|trans }}
-                        <ul role="list">{% for field in sheet.missingFields %}<li data-missing="{{ field }}">{{ ('admin.moderation.check.field.' ~ field)|trans }}</li>{% endfor %}</ul>
-                    {% endif %}
-                </li>
-                <li id="check-links" data-ok="{{ sheet.externalLinks ? '0' : '1' }}">{{ (sheet.externalLinks ? 'admin.moderation.check.links_ko' : 'admin.moderation.check.links_ok')|trans }}</li>
-                <li id="check-duplicates" data-ok="{{ sheet.duplicates is empty ? '1' : '0' }}">
-                    {% if sheet.duplicates is empty %}{{ 'admin.moderation.check.duplicates_ok'|trans }}{% else %}{{ 'admin.moderation.check.duplicates_ko'|trans }}
-                        <ul role="list">
-                            {% for other in sheet.duplicates %}
-                                <li data-duplicate="{{ other.reference }}"><a href="{{ path('admin_moderation_review', {id: other.id.toRfc4122}) }}">{{ other.reference }}</a> &middot; {{ ('listing.status.' ~ other.status.value)|trans }}</li>
-                            {% endfor %}
-                        </ul>
-                    {% endif %}
-                </li>
-            </ul>
-        </section>
-
-        <section id="review-history" aria-labelledby="review-history-title">
-            <h2 id="review-history-title">{{ 'admin.moderation.review.history'|trans }}</h2>
-            <table id="history-table">
-                <caption>{{ 'admin.moderation.review.history_caption'|trans }}</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">{{ 'admin.moderation.history.time'|trans }}</th>
-                        <th scope="col">{{ 'admin.moderation.history.transition'|trans }}</th>
-                        <th scope="col">{{ 'admin.moderation.history.actor'|trans }}</th>
-                        <th scope="col">{{ 'admin.moderation.history.reason'|trans }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for entry in sheet.history %}
-                        <tr data-transition="{{ entry.transition ? entry.transition.value : '' }}" data-to="{{ entry.toStatus.value }}">
-                            <td><time datetime="{{ entry.occurredAt|date('c') }}">{{ entry.occurredAt|date('Y-m-d H:i:s') }}</time></td>
-                            <td>{% if entry.fromStatus %}{{ ('listing.status.' ~ entry.fromStatus.value)|trans }} &rarr; {% endif %}{{ ('listing.status.' ~ entry.toStatus.value)|trans }}</td>
-                            <td>{% if entry.actor %}{{ entry.actor.displayName|default('admin.moderation.history.user'|trans) }}{% else %}{{ 'admin.moderation.history.system'|trans }}{% endif %}</td>
-                            <td>{% if entry.reason %}{{ entry.reason|nl2br }}{% endif %}</td>
+        <section id="review-history" class="panel panel--flush" aria-labelledby="review-history-title">
+            <h2 id="review-history-title" class="panel__head">{{ 'admin.moderation.review.history'|trans }}</h2>
+            <div class="table-wrap table-wrap--bare" role="region" aria-labelledby="review-history-title" tabindex="0">
+                <table class="data-table" id="history-table">
+                    <caption class="visually-hidden">{{ 'admin.moderation.review.history_caption'|trans }}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'admin.moderation.history.time'|trans }}</th>
+                            <th scope="col">{{ 'admin.moderation.history.transition'|trans }}</th>
+                            <th scope="col">{{ 'admin.moderation.history.actor'|trans }}</th>
+                            <th scope="col">{{ 'admin.moderation.history.reason'|trans }}</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </section>
-
-        <section id="review-actions" aria-labelledby="review-actions-title">
-            <h2 id="review-actions-title">{{ 'admin.moderation.review.actions'|trans }}</h2>
-            {% if sheet.actions is empty %}
-                <p id="review-no-action">{{ 'admin.moderation.review.no_action'|trans }}</p>
-            {% endif %}
-            {% for action in sheet.actions %}
-                {% set is_error = form_error is not null and form_action == action %}
-                <form method="post" action="{{ path('admin_moderation_decide', {id: listing_id, action: action.value}) }}" id="form-{{ action.value }}" data-action="{{ action.value }}" data-turbo="false" data-controller="confirm submit-guard" data-confirm-message-value="{{ ('admin.moderation.confirm.' ~ action.value)|trans({reference: listing.reference}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token(action.csrfTokenId(listing_id)) }}">
-                    <input type="hidden" name="version" value="{{ listing.version }}">
-                    {% if action.needsReason %}
-                        <label for="reason-{{ action.value }}">{{ ('admin.moderation.reason.label.' ~ action.value)|trans }}</label>
-                        <textarea id="reason-{{ action.value }}" name="reason" rows="4" minlength="10" maxlength="2000" required{% if is_error %} aria-invalid="true" aria-describedby="reason-error-{{ action.value }}"{% endif %}>{% if is_error %}{{ form_reason }}{% endif %}</textarea>
-                        {% if is_error %}<p id="reason-error-{{ action.value }}" role="alert" data-field-error="reason" data-error-code="{{ form_error.errorCode }}">{{ form_error.errorCode|trans(form_error.parameters) }}</p>{% endif %}
-                    {% endif %}
-                    <button type="submit">{{ ('admin.moderation.action.' ~ action.value)|trans }}</button>
-                </form>
-            {% endfor %}
+                    </thead>
+                    <tbody>
+                        {% for entry in sheet.history %}
+                            <tr data-transition="{{ entry.transition ? entry.transition.value : '' }}" data-to="{{ entry.toStatus.value }}">
+                                <td class="nowrap"><time datetime="{{ entry.occurredAt|date('c') }}">{{ entry.occurredAt|admin_datetime(true) }}</time></td>
+                                <td>{% if entry.fromStatus %}{{ ('listing.status.' ~ entry.fromStatus.value)|trans }} <span aria-hidden="true" class="icon-flip">&rarr;</span> {% endif %}{{ ('listing.status.' ~ entry.toStatus.value)|trans }}</td>
+                                <td>{% if entry.actor %}{{ entry.actor.displayName|default('admin.moderation.history.user'|trans) }}{% else %}{{ 'admin.moderation.history.system'|trans }}{% endif %}</td>
+                                <td dir="auto">{% if entry.reason %}{{ entry.reason|nl2br }}{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </section>
     </article>
 {% endblock %}

@@ -53,19 +53,28 @@ class UserDirectory
     }
 
     /**
-     * Dernieres actions d'administration sur ce compte (journal d'audit) : action et date SEULEMENT (ni IP, ni acteur).
+     * Dernieres actions d'administration sur ce compte (journal d'audit) : action, date, AUTEUR (nom affiche, a defaut
+     * l'adresse, jamais un identifiant) et MOTIF quand ils existent. Jamais d'adresse IP. Le motif est un texte saisi par
+     * un administrateur : il est borne ici et echappe a l'affichage.
      *
-     * @return list<array{action: string, occurredAt: string}>
+     * @return list<array{action: string, occurredAt: string, actor: ?string, reason: ?string}>
      */
     public function recentAdminActions(string $id, int $limit = 10): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            "SELECT action, occurred_at FROM audit_log WHERE subject_type = 'user' AND subject_id = :id AND action LIKE 'admin.user.%' "
-            .'ORDER BY occurred_at DESC, id DESC LIMIT '.max(1, min(50, $limit)),
+            'SELECT a.action, a.occurred_at, COALESCE(NULLIF(actor.display_name, \'\'), actor.email) AS actor_name, a.context::jsonb ->> \'reason\' AS reason '
+            .'FROM audit_log a LEFT JOIN app_user actor ON actor.id = a.actor_id '
+            ."WHERE a.subject_type = 'user' AND a.subject_id = :id AND a.action LIKE 'admin.user.%' "
+            .'ORDER BY a.occurred_at DESC, a.id DESC LIMIT '.max(1, min(50, $limit)),
             ['id' => $id],
         );
 
-        return array_map(static fn (array $row): array => ['action' => (string) $row['action'], 'occurredAt' => (string) $row['occurred_at']], $rows);
+        return array_map(static fn (array $row): array => [
+            'action' => (string) $row['action'],
+            'occurredAt' => (string) $row['occurred_at'],
+            'actor' => null === $row['actor_name'] ? null : (string) $row['actor_name'],
+            'reason' => null === $row['reason'] || '' === trim((string) $row['reason']) ? null : mb_substr((string) $row['reason'], 0, 500),
+        ], $rows);
     }
 
     /**

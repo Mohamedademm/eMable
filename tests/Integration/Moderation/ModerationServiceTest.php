@@ -114,6 +114,33 @@ final class ModerationServiceTest extends ModerationDatabaseTestCase
         self::assertSame("Photos non conformes.\nMerci de les remplacer.", $listing->getModerationReason());
     }
 
+    public function testPublishIsRefusedWhenTheListingIsIncompleteAndNothingIsWritten(): void
+    {
+        $listing = $this->inModerationListing();
+        // La photo disparait apres la soumission (fichier retire, ligne supprimee) : la fiche de revue la signale « incomplete ».
+        $this->connection->executeStatement('DELETE FROM listing_media WHERE listing_id = ?', [$listing->getId()->toRfc4122()]);
+
+        try {
+            $this->moderation()->publish($listing, $this->moderator, $listing->getVersion());
+            self::fail('An incomplete listing (no photo) must not be published.');
+        } catch (PropertyError $e) {
+            self::assertSame('property.listing.incomplete', $e->getErrorCode());
+            self::assertStringContainsString('media', (string) ($e->getParameters()['fields'] ?? ''));
+        }
+
+        self::assertSame('in_moderation', $this->dbStatus($listing));
+        self::assertSame(0, $this->countAudit('property.listing.publish', $listing));
+        self::assertSame(0, $this->countHistory($listing, 'publish'));
+        self::assertSame([], $this->notificationsOf($this->alice));
+        self::assertSame([], $this->queuedDecisionEmails());
+        // Refus metier : l'EntityManager reste utilisable (le worker enchaine).
+        self::assertTrue($this->em->isOpen());
+
+        // Une decision de correction reste possible sur une annonce incomplete (c'est le but de la fiche).
+        $this->moderation()->requestCorrection($listing, $this->moderator, 'Ajoutez au moins une photo.', $listing->getVersion());
+        self::assertSame('needs_correction', $this->dbStatus($listing));
+    }
+
     public function testStaleVersionDecisionIsRefused(): void
     {
         $listing = $this->submittedListing();

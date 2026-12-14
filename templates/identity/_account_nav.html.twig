@@ -6,6 +6,11 @@
     {route: 'app_mfa', prefixes: ['app_mfa'], label: 'account.nav.security'},
     {route: 'app_organizations', prefixes: ['app_organization', 'app_invitation', 'app_membership'], label: 'account.nav.organizations'},
 ] -%}
+{#- Entree du back-office : roles plateforme seulement (permission admin.access, jamais un ROLE_ en dur). La permission est
+    re-verifiee par le back-office lui-meme ; ce lien n'est qu'un raccourci. -#}
+{%- if is_granted('admin.access') -%}
+    {%- set items = items|merge([{route: 'admin_home', prefixes: ['admin_'], label: 'account.nav.admin'}]) -%}
+{%- endif -%}
 <nav class="account-nav" aria-label="{{ 'account.nav.label'|trans }}">
     <ul role="list" class="account-nav__list">
         {% for item in items %}

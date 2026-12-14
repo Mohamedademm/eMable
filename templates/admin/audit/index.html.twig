@@ -1,72 +1,99 @@
-{# Journal d'audit (L3-k) : LECTURE SEULE, fonctionnel, sans style ni script en ligne. Toutes les valeurs sont echappees
-   par Twig (jamais de filtre raw). L'adresse IP n'est rendue que si l'utilisateur y a droit (show_ip). #}
+{# Journal d'audit (L3-k, mise en forme 3.D) : LECTURE SEULE, sans style ni script en ligne. Toutes les valeurs sont echappees
+   par Twig (jamais de filtre raw). L'adresse IP n'est rendue que si l'utilisateur y a droit (show_ip).
+   Tableau large : zone defilante focalisable (role=region + tabindex) plutot qu'un empilement (beaucoup de colonnes techniques). #}
 {% extends 'admin/_layout/base.html.twig' %}
 
 {% block admin_title %}{{ 'admin.audit.title'|trans }}{% endblock %}
 
 {% block admin_content %}
-    <h1 id="admin-audit-title">{{ 'admin.audit.title'|trans }}</h1>
+    <header class="admin-head">
+        <h1 id="admin-audit-title">{{ 'admin.audit.title'|trans }}</h1>
+    </header>
 
     {% if errors is not empty %}
-        <div id="audit-errors" role="alert">
-            <ul role="list">
+        <div id="audit-errors" class="alert alert--error" role="alert">
+            {{ include('_partials/_icon.html.twig', {name: 'error'}) }}
+            <ul role="list" class="rule-list">
                 {% for field in errors %}<li data-field="{{ field }}">{{ ('admin.audit.error.' ~ field)|trans }}</li>{% endfor %}
             </ul>
         </div>
     {% endif %}
 
-    <form method="get" action="{{ path('admin_audit') }}" id="audit-filter">
-        <label for="audit-actor">{{ 'admin.audit.filter.actor'|trans }}</label>
-        <input id="audit-actor" name="actor" type="text" maxlength="36" value="{{ filters.actor }}">
-        <label for="audit-action">{{ 'admin.audit.filter.action'|trans }}</label>
-        <input id="audit-action" name="action" type="text" maxlength="100" value="{{ filters.action }}">
-        <label for="audit-subject-type">{{ 'admin.audit.filter.subject_type'|trans }}</label>
-        <input id="audit-subject-type" name="subject_type" type="text" maxlength="100" value="{{ filters.subject_type }}">
-        <label for="audit-subject-id">{{ 'admin.audit.filter.subject_id'|trans }}</label>
-        <input id="audit-subject-id" name="subject_id" type="text" maxlength="64" value="{{ filters.subject_id }}">
-        <label for="audit-from">{{ 'admin.audit.filter.from'|trans }}</label>
-        <input id="audit-from" name="from" type="date" value="{{ filters.from }}">
-        <label for="audit-until">{{ 'admin.audit.filter.until'|trans }}</label>
-        <input id="audit-until" name="until" type="date" value="{{ filters.until }}">
-        <label for="audit-outcome">{{ 'admin.audit.filter.outcome'|trans }}</label>
-        <select id="audit-outcome" name="outcome">
-            <option value="">{{ 'admin.audit.outcome.any'|trans }}</option>
-            <option value="success"{% if filters.outcome == 'success' %} selected{% endif %}>{{ 'admin.audit.outcome.success'|trans }}</option>
-            <option value="failure"{% if filters.outcome == 'failure' %} selected{% endif %}>{{ 'admin.audit.outcome.failure'|trans }}</option>
-        </select>
-        <button type="submit">{{ 'admin.audit.action.filter'|trans }}</button>
-    </form>
+    <section class="panel" aria-labelledby="audit-filter-title">
+        <h2 id="audit-filter-title" class="visually-hidden">{{ 'admin.audit.action.filter'|trans }}</h2>
+        <form method="get" action="{{ path('admin_audit') }}" id="audit-filter" class="filter-bar">
+            <div class="field">
+                <label class="field__label" for="audit-actor">{{ 'admin.audit.filter.actor'|trans }}</label>
+                <input class="input" id="audit-actor" name="actor" type="text" maxlength="36" value="{{ filters.actor }}" dir="ltr"{% if 'actor' in errors %} aria-invalid="true"{% endif %}>
+            </div>
+            <div class="field">
+                <label class="field__label" for="audit-action">{{ 'admin.audit.filter.action'|trans }}</label>
+                <input class="input" id="audit-action" name="action" type="text" maxlength="100" value="{{ filters.action }}" dir="ltr">
+            </div>
+            <div class="field">
+                <label class="field__label" for="audit-subject-type">{{ 'admin.audit.filter.subject_type'|trans }}</label>
+                <input class="input" id="audit-subject-type" name="subject_type" type="text" maxlength="100" value="{{ filters.subject_type }}" dir="ltr">
+            </div>
+            <div class="field">
+                <label class="field__label" for="audit-subject-id">{{ 'admin.audit.filter.subject_id'|trans }}</label>
+                <input class="input" id="audit-subject-id" name="subject_id" type="text" maxlength="64" value="{{ filters.subject_id }}" dir="ltr">
+            </div>
+            <div class="field">
+                <label class="field__label" for="audit-from">{{ 'admin.audit.filter.from'|trans }}</label>
+                <input class="input" id="audit-from" name="from" type="date" value="{{ filters.from }}"{% if 'from' in errors %} aria-invalid="true"{% endif %}>
+            </div>
+            <div class="field">
+                <label class="field__label" for="audit-until">{{ 'admin.audit.filter.until'|trans }}</label>
+                <input class="input" id="audit-until" name="until" type="date" value="{{ filters.until }}"{% if 'until' in errors %} aria-invalid="true"{% endif %}>
+            </div>
+            <div class="field">
+                <label class="field__label" for="audit-outcome">{{ 'admin.audit.filter.outcome'|trans }}</label>
+                <select class="select" id="audit-outcome" name="outcome"{% if 'outcome' in errors %} aria-invalid="true"{% endif %}>
+                    <option value="">{{ 'admin.audit.outcome.any'|trans }}</option>
+                    <option value="success"{% if filters.outcome == 'success' %} selected{% endif %}>{{ 'admin.audit.outcome.success'|trans }}</option>
+                    <option value="failure"{% if filters.outcome == 'failure' %} selected{% endif %}>{{ 'admin.audit.outcome.failure'|trans }}</option>
+                </select>
+            </div>
+            <div class="filter-bar__actions">
+                <button class="btn btn--primary" type="submit">{{ 'admin.audit.action.filter'|trans }}</button>
+            </div>
+        </form>
+    </section>
 
     {% if page.entries is empty %}
-        <p id="audit-empty">{{ 'admin.audit.empty'|trans }}</p>
+        <p class="empty-state" id="audit-empty">{{ 'admin.audit.empty'|trans }}</p>
     {% else %}
-        <table id="audit-table">
-            <caption>{{ 'admin.audit.caption'|trans }}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">{{ 'admin.audit.column.time'|trans }}</th>
-                    <th scope="col">{{ 'admin.audit.column.action'|trans }}</th>
-                    <th scope="col">{{ 'admin.audit.column.actor'|trans }}</th>
-                    <th scope="col">{{ 'admin.audit.column.subject'|trans }}</th>
-                    <th scope="col">{{ 'admin.audit.column.context'|trans }}</th>
-                    {% if show_ip %}<th scope="col">{{ 'admin.audit.column.ip'|trans }}</th>{% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for entry in page.entries %}
-                    <tr data-audit-id="{{ entry.id }}">
-                        <td><time datetime="{{ entry.occurredAt|date('c') }}">{{ entry.occurredAt|date('Y-m-d H:i:s') }}</time></td>
-                        <td>{{ entry.action }}</td>
-                        <td>{{ entry.actorId }}</td>
-                        <td>{{ entry.subjectType }} {{ entry.subjectId }}</td>
-                        <td><pre>{{ entry.context }}</pre></td>
-                        {% if show_ip %}<td>{{ entry.ipAddress }}</td>{% endif %}
+        <div class="table-wrap" role="region" aria-labelledby="audit-caption" tabindex="0">
+            <table class="data-table" id="audit-table">
+                <caption id="audit-caption" class="visually-hidden">{{ 'admin.audit.caption'|trans }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'admin.audit.column.time'|trans }}</th>
+                        <th scope="col">{{ 'admin.audit.column.action'|trans }}</th>
+                        <th scope="col">{{ 'admin.audit.column.actor'|trans }}</th>
+                        <th scope="col">{{ 'admin.audit.column.subject'|trans }}</th>
+                        <th scope="col">{{ 'admin.audit.column.context'|trans }}</th>
+                        {% if show_ip %}<th scope="col">{{ 'admin.audit.column.ip'|trans }}</th>{% endif %}
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for entry in page.entries %}
+                        <tr data-audit-id="{{ entry.id }}">
+                            <td class="nowrap"><time datetime="{{ entry.occurredAt|date('c') }}">{{ entry.occurredAt|admin_datetime(true) }}</time></td>
+                            <td data-audit-action="{{ entry.action }}">{% set event_label = entry.action|admin_event %}{% if event_label != entry.action %}<span>{{ event_label }}</span> {% endif %}<code class="code-chip" dir="ltr">{{ entry.action }}</code></td>
+                            <td class="data-table__mono" dir="ltr">{{ entry.actorId }}</td>
+                            <td class="data-table__mono" dir="ltr">{{ entry.subjectType }} {{ entry.subjectId }}</td>
+                            <td><pre dir="ltr">{{ entry.context }}</pre></td>
+                            {% if show_ip %}<td class="data-table__mono" dir="ltr">{{ entry.ipAddress }}</td>{% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% if page.nextCursor is not null %}
-            <p><a id="audit-next" rel="next" href="{{ path('admin_audit', filters|merge({cursor: page.nextCursor})|filter(v => v != '')) }}">{{ 'admin.audit.next'|trans }}</a></p>
+            <nav class="pager" aria-label="{{ 'admin.audit.title'|trans }}">
+                <a class="btn btn--secondary" id="audit-next" rel="next" href="{{ path('admin_audit', filters|merge({cursor: page.nextCursor})|filter(v => v != '')) }}">{{ 'admin.audit.next'|trans }}</a>
+            </nav>
         {% endif %}
     {% endif %}
 {% endblock %}

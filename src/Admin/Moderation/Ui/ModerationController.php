@@ -37,6 +37,7 @@ final class ModerationController extends AdminController
 {
     private const FILTER_MAX_LENGTH = 100;
     private const ACTION_SEGMENT = '[a-z_]+';
+    private const PUBLISH_BLOCKED = 'property.listing.incomplete';
 
     /** Erreurs de saisie du motif : la fiche est reaffichee (422) avec le texte saisi, rien n'est ecrit. */
     private const REASON_ERRORS = ['property.listing.reason_required', 'property.moderation.reason_length', 'property.moderation.reason_links'];
@@ -139,7 +140,9 @@ final class ModerationController extends AdminController
 
             // Version perimee, etat different, annonce prise par un autre moderateur... : rien n'a ete ecrit ; on recharge la fiche.
             // (Redirection plutot que re-affichage : apres une course perdue le gestionnaire d'entites peut etre ferme.)
-            $this->addFlash('error', $e->getErrorCode());
+            // Publication d'une annonce devenue incomplete (photo retiree...) : message propre au moderateur, pas celui du
+            // proprietaire (« avant de la soumettre »). La fiche affiche deja les controles en echec.
+            $this->addFlash('error', self::PUBLISH_BLOCKED === $e->getErrorCode() ? 'admin.moderation.review.publish_blocked' : $e->getErrorCode());
 
             return $this->redirectToRoute('admin_moderation_review', ['id' => $id], Response::HTTP_SEE_OTHER);
         }

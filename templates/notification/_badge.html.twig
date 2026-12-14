@@ -1,4 +1,5 @@
-{# Pastille du nombre de notifications non lues (incluse par la navigation du compte). Pas de compteur s'il n'y en a pas. #}
+{# Pastille du nombre de notifications non lues (incluse par la navigation du compte). Pas de compteur s'il n'y en a pas.
+   Le nombre est aussi annonce en toutes lettres aux lecteurs d'ecran (texte masque visuellement). #}
 {%- set unread = notification_unread_count() -%}
 {%- set current_route = app.request.attributes.get('_route') -%}
-<a class="notification-badge account-nav__link" href="{{ path('app_notifications') }}" id="notification-badge"{% if current_route is not null and current_route starts with 'app_notification' %} aria-current="page"{% endif %}>{{ 'notification.badge'|trans }}{% if unread > 0 %} <span class="notification-badge__count" data-unread="{{ unread }}">{{ unread }}</span>{% endif %}</a>
+<a class="notification-badge account-nav__link" href="{{ path('app_notifications') }}" id="notification-badge"{% if current_route is not null and current_route starts with 'app_notification' %} aria-current="page"{% endif %}>{{ 'notification.badge'|trans }}{% if unread > 0 %} <span class="notification-badge__count" data-unread="{{ unread }}" aria-hidden="true">{{ unread }}</span><span class="visually-hidden">{{ 'notification.unread_label'|trans({count: unread}) }}</span>{% endif %}</a>

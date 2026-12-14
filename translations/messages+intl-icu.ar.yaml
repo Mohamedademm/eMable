@@ -137,6 +137,10 @@ property:
         duplicate: 'يوجد إعلان مطابق لدى المالك نفسه. غيّر العقار أو السعر، أو أرشف الإعلان الآخر.'
         active_exists: 'لهذا العقار إعلان نشط بالفعل لهذه المعاملة.'
         concurrent_modification: 'تم تعديل الإعلان في هذه الأثناء. أعد تحميل الصفحة وحاول من جديد.'
+    moderation:
+        own_listing: 'لا يمكنك مراجعة إعلانك الخاص.'
+        reason_length: 'يجب أن يتراوح طول السبب بين {min} و{max} حرفًا.'
+        reason_links: 'لا يجوز أن يحتوي السبب على رابط أو على حرف للتحكم في اتجاه الكتابة.'
     price:
         invalid: 'السعر غير متناسق: السعر الثابت يتطلب مبلغًا موجبًا، والكراء يتطلب مدة.'
     location:
@@ -326,7 +330,7 @@ wizard:
             summary: 'اكتمل الرفع: {done} من {total} صور.'
             dismiss: 'إغلاق'
     errors:
-        summary_title: '{count, plural, one {حقل واحد يجب تصحيحه قبل المتابعة:} two {حقلان يجب تصحيحهما قبل المتابعة:} few {# حقول يجب تصحيحها قبل المتابعة:} many {# حقلًا يجب تصحيحها قبل المتابعة:} other {# حقل يجب تصحيحه قبل المتابعة:}}'
+        summary_title: '{count, plural, zero {لا يوجد حقل يجب تصحيحه} one {حقل واحد يجب تصحيحه قبل المتابعة:} two {حقلان يجب تصحيحهما قبل المتابعة:} few {# حقول يجب تصحيحها قبل المتابعة:} many {# حقلًا يجب تصحيحها قبل المتابعة:} other {# حقل يجب تصحيحه قبل المتابعة:}}'
     review:
         check_title: 'التحقق قبل الإرسال'
         complete: 'إعلانك مكتمل. يمكنك إرساله.'
@@ -550,6 +554,7 @@ account:
         organizations: 'الوكالات'
         listings: 'إعلاناتي'
         logout: 'تسجيل الخروج'
+        admin: 'الإدارة'
     field:
         display_name: 'الاسم المعروض'
         locale: 'لغة الواجهة والرسائل'
@@ -586,6 +591,7 @@ account:
         submit: 'إغلاق حسابي نهائيًا'
         done: 'تم إغلاق حسابك ومحو بياناتك الشخصية.'
         last_owner: 'أنت آخر مالك لإحدى الوكالات. عيّن مالكًا آخر قبل إغلاق حسابك.'
+        last_super_admin: 'أنت آخر مشرف عام نشط. عيّن مشرفًا عامًا آخر قبل إغلاق حسابك.'
 
 # ---------- الوكالات ----------
 org:
@@ -683,6 +689,581 @@ email:
         cta: 'عرض الدعوة'
         expires: 'تنتهي صلاحية هذه الدعوة في ⁦{date}⁩ (بتوقيت UTC).'
         ignore: 'إذا كنت لا تعرف هذه الوكالة، فتجاهل هذه الرسالة.'
+    moderation:
+        cta: 'عرض إعلاناتي'
+        reason_label: 'السبب الذي ذكره المراجع'
+        reference_label: 'مرجع الإعلان:'
+        published:
+            subject: 'تم نشر إعلانك'
+            intro: 'خبر سار: راجع فريقنا إعلانك وأصبح الآن ظاهرًا للجمهور.'
+        correction_requested:
+            subject: 'إعلانك يحتاج إلى تصحيح'
+            intro: 'راجع فريقنا إعلانك ويطلب بعض التصحيحات قبل نشره. عدّله ثم أرسله من جديد.'
+        rejected:
+            subject: 'تم رفض إعلانك'
+            intro: 'بعد المراجعة، لا يمكن لفريقنا نشر إعلانك. السبب مذكور أدناه.'
+        suspended:
+            subject: 'تم تعليق إعلانك'
+            intro: 'لم يعد إعلانك ظاهرًا للجمهور. السبب مذكور أدناه.'
+    admin_mfa_reset:
+        subject: 'تمت إعادة تعيين التحقق بخطوتين لحسابك'
+        intro: 'قام أحد مسؤولي eMable بحذف التحقق بخطوتين من حسابك.'
+        next_step: 'عند تسجيل الدخول التالي، سيتعيّن عليك إعداده من جديد لمواصلة استخدام حسابك.'
+        not_you: 'إذا لم تكن تتوقع هذا التغيير، فغيّر كلمة المرور فورًا.'
 
 form:
     csrf_invalid: 'انتهت صلاحية النموذج. أعد تحميل الصفحة وحاول مجددًا.'
+
+# ---------- لوحة الإدارة (الدفعة 3) ----------
+# Les références et adresses LTR insérées dans une phrase arabe sont isolées (U+2068 ... U+2069) pour garder leur ordre.
+admin:
+    title: 'الإدارة'
+    nav:
+        label: 'التنقل في الإدارة'
+        home: 'الرئيسية'
+        dashboard: 'لوحة المؤشرات'
+        moderation: 'المراجعة'
+        users: 'المستخدمون'
+        referentials: 'المعتمديات (استيراد)'
+        flags: 'الميزات'
+        settings: 'الإعدادات'
+        audit: 'سجل التدقيق'
+    home:
+        title: 'إدارة eMable'
+        intro: 'اختر قسمًا من القائمة: مراجعة الإعلانات، أو الحسابات، أو المراجع، أو الإعدادات، أو سجل التدقيق.'
+    dashboard:
+        title: 'لوحة المؤشرات'
+        window: 'مؤشرات محسوبة على {days, plural, zero {آخر # يوم} one {آخر يوم واحد} two {آخر يومين} few {آخر # أيام} many {آخر # يومًا} other {آخر # يوم}}.'
+        listings: 'الإعلانات'
+        moderation: 'المراجعة'
+        users: 'الحسابات'
+        later: 'مؤشرات قادمة'
+        no_data: 'لا توجد بيانات بعد'
+        unavailable: 'غير متاح'
+        col:
+            status: 'الحالة'
+            count: 'العدد'
+        kpi:
+            active_listings: 'الإعلانات النشطة'
+            essentials: 'الإعلانات المكتملة (البيانات الأساسية مدخلة)'
+            publication_decisions: 'الإعلانات المنشورة'
+            publication_median: 'مدة النشر (الوسيط)'
+            publication_p90: 'مدة النشر (المئين 90)'
+            moderation_decisions: 'قرارات المراجعة'
+            moderation_median: 'مدة اتخاذ القرار (الوسيط)'
+            moderation_p90: 'مدة اتخاذ القرار (المئين 90)'
+            active_accounts: 'الحسابات النشطة'
+            active_users_30d: 'المستخدمون المتصلون (30 يومًا)'
+            pending_accounts: 'الحسابات بانتظار التأكيد'
+            suspended_accounts: 'الحسابات المعلّقة'
+            qualified_leads: 'جهات الاتصال المؤهلة'
+            visit_conversion: 'التحويل إلى زيارات'
+            transaction_conversion: 'التحويل إلى صفقات'
+    moderation:
+        queue:
+            title: 'قائمة المراجعة'
+            caption: 'الإعلانات بانتظار المراجعة، من الأقدم إلى الأحدث'
+            count: '{count, plural, zero {لا يوجد إعلان للمراجعة} one {إعلان واحد للمراجعة} two {إعلانان للمراجعة} few {# إعلانات للمراجعة} many {# إعلانًا للمراجعة} other {# إعلان للمراجعة}}'
+            empty: 'لا يوجد أي إعلان بانتظار المراجعة.'
+            empty_filtered: 'لا يوجد أي إعلان يطابق هذه التصفية.'
+        find:
+            label: 'الانتقال إلى إعلان حسب مرجعه'
+            submit: 'فتح'
+            not_found: 'لا يوجد أي إعلان بهذا المرجع.'
+        filter:
+            status: 'الحالة'
+            type: 'نوع العقار'
+            city: 'المدينة'
+            older_than_days: 'في الانتظار منذ (أيام)'
+            sort: 'الترتيب'
+            any: 'الكل'
+            submit: 'تصفية'
+            reset: 'إعادة ضبط التصفية'
+        sort:
+            oldest: 'الأقدم أولًا'
+            newest: 'الأحدث أولًا'
+        column:
+            reference: 'المرجع'
+            title: 'العنوان'
+            type: 'النوع'
+            city: 'المدينة'
+            status: 'الحالة'
+            submitted: 'تاريخ الإرسال'
+            age: 'مدة الانتظار'
+            actions: 'الإجراء'
+        age_days: '{days, plural, zero {اليوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}'
+        pagination:
+            label: 'التنقل بين صفحات القائمة'
+            page: 'الصفحة {page} من {pages}'
+            prev: 'الصفحة السابقة'
+            next: 'الصفحة التالية'
+        action:
+            open: 'مراجعة'
+            take_over: 'تولّي المراجعة'
+            publish: 'نشر'
+            request_correction: 'طلب تصحيح'
+            reject: 'رفض'
+            suspend: 'تعليق'
+            reactivate: 'إعادة التفعيل'
+        confirm:
+            take_over: "تولّي مراجعة الإعلان ⁨{reference}⁩؟"
+            publish: "نشر الإعلان ⁨{reference}⁩؟ سيصبح ظاهرًا للجمهور."
+            request_correction: "إعادة الإعلان ⁨{reference}⁩ إلى صاحبه للتصحيح؟"
+            reject: "رفض الإعلان ⁨{reference}⁩؟ سيتم إعلام صاحبه مع ذكر السبب الذي كتبته."
+            suspend: "تعليق الإعلان ⁨{reference}⁩؟ لن يكون ظاهرًا للجمهور بعد ذلك."
+            reactivate: "إعادة تفعيل الإعلان ⁨{reference}⁩؟"
+        reason:
+            label:
+                request_correction: 'التصحيحات المطلوبة (إلزامي، 10 أحرف على الأقل)'
+                reject: 'سبب الرفض (إلزامي، 10 أحرف على الأقل)'
+                suspend: 'سبب التعليق (إلزامي، 10 أحرف على الأقل)'
+        flash:
+            take_over: 'تم تولّي مراجعة الإعلان.'
+            publish: 'تم نشر الإعلان.'
+            request_correction: 'تم طلب التصحيح: جرى إعلام صاحب الإعلان.'
+            reject: 'تم رفض الإعلان: جرى إعلام صاحبه.'
+            suspend: 'تم تعليق الإعلان.'
+            reactivate: 'تمت إعادة تفعيل الإعلان.'
+        review:
+            back: 'العودة إلى القائمة'
+            reason: 'آخر سبب'
+            details: 'تفاصيل الإعلان'
+            operation: 'العملية'
+            price: 'السعر'
+            address: 'العنوان'
+            living_area: 'المساحة المغطاة'
+            land_area: 'مساحة الأرض'
+            rooms: 'الغرف'
+            bedrooms: 'غرف النوم'
+            bathrooms: 'الحمامات'
+            owner: 'المالك'
+            contact: 'جهة الاتصال'
+            description: 'الوصف'
+            photos: 'الصور'
+            no_photo: 'لا توجد صور.'
+            photo_alt: 'الصورة {position}'
+            primary_photo: 'الصورة الرئيسية'
+            checks: 'عمليات التحقق قبل القرار'
+            history: 'السجل'
+            history_caption: 'سجل تغيّرات حالة الإعلان'
+            actions: 'القرار'
+            no_action: 'لا يمكن اتخاذ أي قرار في الحالة الحالية للإعلان.'
+            jump: 'انتقال سريع إلى'
+            jump_checks: 'الفحوصات'
+            jump_actions: 'القرار'
+            publish_blocked: 'لا يمكن النشر لأن بيانات الإعلان ناقصة. اطلب من صاحبه تصحيحها.'
+        check:
+            complete_ok: 'الإعلان مكتمل: جميع الحقول الإلزامية مدخلة.'
+            complete_ko: 'الإعلان غير مكتمل. الحقول الواجب تصحيحها:'
+            field:
+                title: 'العنوان'
+                description: 'الوصف'
+                external_links: 'رابط خارجي في النص'
+                area: 'المساحة'
+                rooms: 'عدد الغرف'
+                type: 'نوع العقار'
+                owner: 'المالك'
+                contact: 'جهة الاتصال'
+                media: 'الصورة'
+            links_ok: 'لم يتم رصد أي رابط خارجي في النصوص.'
+            links_ko: 'تم رصد رابط خارجي في النصوص.'
+            duplicates_ok: 'لا توجد إعلانات مكررة محتملة.'
+            duplicates_ko: 'إعلانات مكررة محتملة:'
+        history:
+            time: 'التاريخ'
+            transition: 'تغيّر الحالة'
+            actor: 'المنفّذ'
+            reason: 'السبب'
+            user: 'مستخدم'
+            system: 'النظام'
+    users:
+        title: 'المستخدمون'
+        count: '{count, plural, zero {لا يوجد أي حساب} one {حساب واحد} two {حسابان} few {# حسابات} many {# حسابًا} other {# حساب}}'
+        empty: 'لا يوجد أي حساب يطابق هذه المعايير.'
+        filter:
+            query: 'بحث (الاسم أو البريد الإلكتروني)'
+            role: 'الدور'
+            status: 'الحالة'
+            any: 'الكل'
+            apply: 'تصفية'
+        col:
+            name: 'الاسم'
+            email: 'البريد الإلكتروني'
+            roles: 'الأدوار'
+            status: 'الحالة'
+            mfa: 'التحقق بخطوتين'
+            created: 'تاريخ الإنشاء'
+            locale: 'اللغة'
+        status:
+            active: 'نشط'
+            pending: 'بانتظار التأكيد'
+            suspended: 'معلّق'
+            closed: 'مغلق'
+        mfa:
+            enabled: 'مفعّل'
+            disabled: 'غير مفعّل'
+        role:
+            none: 'بدون دور إداري'
+        pagination: 'التنقل بين صفحات الحسابات'
+        prev: 'الصفحة السابقة'
+        next: 'الصفحة التالية'
+        show:
+            title: 'تفاصيل الحساب'
+        back: 'العودة إلى المستخدمين'
+        self_notice: 'هذا حسابك الخاص: لا يمكنك تعليقه ولا تغيير دورك.'
+        actions: 'إجراءات الحساب'
+        action:
+            suspend: 'تعليق الحساب'
+            reinstate: 'إعادة تفعيل الحساب'
+            password_reset: 'إرسال رابط إعادة تعيين كلمة المرور'
+            change_role: 'تغيير الدور'
+            mfa_reset: 'إعادة تعيين التحقق بخطوتين'
+        field:
+            reason: 'السبب (اختياري، 500 حرف على الأكثر)'
+            role: 'الدور الإداري'
+        roles_actions: 'الدور الإداري'
+        history: 'سجل الإجراءات'
+        history_empty: 'لم يتم تسجيل أي إجراء إداري على هذا الحساب.'
+        back_to_user: 'العودة إلى الحساب'
+        mfa_reset:
+            title: 'إعادة تعيين التحقق بخطوتين'
+            warning: "سيُحذف التحقق بخطوتين للحساب ⁨{email}⁩ وسيتم إعلام المستخدم بالبريد الإلكتروني. عند تسجيل الدخول التالي سيتعيّن عليه إعداده من جديد."
+            type_email: 'اكتب البريد الإلكتروني للحساب للتأكيد'
+            submit: 'إعادة تعيين التحقق بخطوتين'
+        error:
+            forbidden: 'ليس لديك صلاحية تنفيذ هذا الإجراء.'
+            self_action: 'لا يمكنك تطبيق هذا الإجراء على حسابك الخاص.'
+            super_admin_protected: 'لا يمكن إلا للمشرف العام التصرف في حساب مشرف عام.'
+            last_super_admin: 'لا يمكن تعليق آخر مشرف عام نشط ولا خفض دوره.'
+            account_closed: 'هذا الحساب مغلق: لا يمكن اتخاذ أي إجراء.'
+            not_verified: 'يتطلب الدور الإداري حسابًا تم تأكيد بريده الإلكتروني.'
+            unknown_role: 'هذا الدور الإداري غير موجود.'
+            confirmation_mismatch: 'العنوان الذي كتبته لا يطابق عنوان الحساب.'
+            no_second_factor: 'ليس لهذا الحساب تحقق بخطوتين لإعادة تعيينه.'
+            reset_throttled: 'عدد كبير جدًا من عمليات إعادة التعيين لهذا الحساب. أعد المحاولة لاحقًا.'
+            reason_invalid: 'السبب طويل جدًا (500 حرف على الأكثر).'
+        flash:
+            suspended: 'تم تعليق الحساب: أُغلقت جلساته.'
+            reinstated: 'تمت إعادة تفعيل الحساب.'
+            password_reset_sent: 'تم إرسال رابط إعادة التعيين.'
+            role_changed: 'تم تغيير الدور.'
+            mfa_reset: 'تمت إعادة تعيين التحقق بخطوتين: جرى إعلام المستخدم بالبريد الإلكتروني.'
+        confirm:
+            suspend: 'تعليق الحساب ⁨{email}⁩؟ لن يتمكن صاحبه من تسجيل الدخول وستُغلق جلساته.'
+        history_by: 'بواسطة ⁨{actor}⁩'
+    referentials:
+        title: 'استيراد المعتمديات'
+        intro: 'استورد ملف CSV (بترميز UTF-8، بحد أقصى {max_rows, number} سطر و{max_bytes, number} بايت). ستظهر لك معاينة قبل حفظ أي شيء.'
+        upload: 'إرسال ملف'
+        format: 'الأعمدة المطلوبة، بهذا الترتيب:'
+        field:
+            file: 'ملف CSV'
+        action:
+            preview: 'عرض المعاينة'
+            confirm: 'تأكيد الاستيراد'
+            cancel: 'إلغاء الاستيراد'
+            report: 'تنزيل تقرير الأخطاء (CSV)'
+        batches: 'عمليات الاستيراد الأخيرة'
+        batches_empty: 'لا توجد عمليات استيراد حتى الآن.'
+        batch:
+            title: 'تفاصيل عملية الاستيراد'
+        back: 'العودة إلى عمليات الاستيراد'
+        status:
+            previewed: 'المعاينة جاهزة'
+            invalid: 'مرفوض'
+            applied: 'تم التطبيق'
+            cancelled: 'ملغى'
+        col:
+            file: 'الملف'
+            status: 'الحالة'
+            rows: 'الأسطر'
+            errors: 'الأخطاء'
+            date: 'التاريخ'
+            line: 'السطر'
+            field: 'الحقل'
+            error: 'الخطأ'
+            value: 'القيمة'
+            effect: 'الأثر'
+        count:
+            new: 'جديدة'
+            updated: 'معدّلة'
+            unchanged: 'بدون تغيير'
+        ready: 'الملف صالح. لم يتم حفظ أي شيء بعد: أكّد لتطبيق هذه التغييرات، أو ألغِ العملية.'
+        refused: 'تم رفض الملف: صحّح الأخطاء أدناه ثم أرسله من جديد. لم يتم حفظ أي شيء.'
+        sample: 'معاينة الأسطر الأولى'
+        effect:
+            new: 'جديد'
+            updated: 'معدّل'
+            unchanged: 'بدون تغيير'
+        errors: 'الأخطاء المرصودة'
+        errors_truncated: 'يتم عرض أول {shown, number} خطأ فقط من أصل {total, number}. نزّل التقرير لرؤيتها كلها.'
+        error:
+            no_file: 'اختر ملف CSV لإرساله.'
+            not_confirmable: 'لم يعد بالإمكان تأكيد عملية الاستيراد هذه أو إلغاؤها.'
+            stale: 'تغيّرت المراجع منذ المعاينة. أرسل الملف من جديد للحصول على معاينة محدّثة.'
+            quota: 'عدد كبير جدًا من عمليات الاستيراد الأخيرة. أعد المحاولة بعد بضع دقائق.'
+            file:
+                binary: 'هذا الملف ليس ملفًا نصيًا.'
+                header_mismatch: 'السطر الأول لا يطابق الأعمدة المطلوبة.'
+                too_many_rows: 'يحتوي الملف على عدد كبير جدًا من الأسطر.'
+                no_rows: 'لا يحتوي الملف على أي سطر بيانات.'
+                too_large: 'حجم الملف كبير جدًا.'
+                empty: 'الملف فارغ.'
+                upload_failed: 'تعذّر استلام الملف. أعد المحاولة.'
+                bad_extension: 'لا تُقبل إلا ملفات بامتداد csv.'
+            row:
+                blank_line: 'سطر فارغ.'
+                column_count: 'عدد الأعمدة غير صحيح.'
+                invalid_characters: 'أحرف غير مسموح بها.'
+                invalid_code: 'رمز غير صالح.'
+                unknown_region: 'ولاية غير معروفة.'
+                duplicate_code: 'رمز مكرر في الملف.'
+                missing_name: 'الاسم مفقود.'
+                formula_prefix: 'لا يجوز أن يبدأ الاسم بـ = أو + أو - أو @ أو حرف جدولة (Tab).'
+                name_too_long: 'الاسم طويل جدًا.'
+                region_mismatch: 'هذه المعتمدية لا تتبع هذه الولاية.'
+                id_collision: 'هذا الرمز مستخدم بالفعل في عنصر آخر.'
+                line_too_long: 'السطر طويل جدًا.'
+                invalid_encoding: 'ترميز غير صالح: يجب أن يكون الملف بترميز UTF-8.'
+            report:
+                truncated: 'التقرير مبتور: لم تُدرج جميع الأخطاء.'
+        flash:
+            applied: 'تم تطبيق الاستيراد.'
+            cancelled: 'تم إلغاء الاستيراد: لم يُحفظ أي شيء.'
+    flags:
+        title: 'الميزات'
+        intro: 'يقوم المؤشر بتفعيل وحدة من المنصة أو إخفائها. وهو لا يمنح أي صلاحية وصول: تبقى الصلاحيات مراقبة بشكل منفصل.'
+        key:
+            monetization: 'تحقيق الإيرادات'
+            cms: 'إدارة المحتوى'
+            crm: 'إدارة علاقات العملاء'
+            communication: 'التواصل'
+        scope:
+            global: 'في كل مكان'
+            role: 'الدور'
+            organization: 'الوكالة'
+            country: 'البلد'
+        state:
+            enabled: 'مفعّلة'
+            disabled: 'معطّلة'
+        field:
+            scope: 'النطاق'
+            scope_value: 'قيمة النطاق (اتركها فارغة لخيار «في كل مكان»)'
+            enabled: 'الحالة'
+        action:
+            save: 'حفظ'
+            save_named: 'حفظ الميزة «⁨{name}⁩»'
+        saved: 'تم تحديث الميزة.'
+        error:
+            invalid_scope: 'نطاق «⁨{name}⁩» غير صالح. تحقق من قيمته: دور (ROLE_X) أو وكالة (UUID) أو بلد (حرفان)، أو اتركه فارغًا لخيار «في كل مكان».'
+            unknown_key: 'هذه الميزة غير موجودة.'
+        scope_value_hint: 'الصيغ: الدور ROLE_X (مثل ROLE_ADMIN)، الوكالة UUID، البلد رمز من حرفين (مثل TN)، في كل مكان: اتركه فارغًا.'
+    settings:
+        title: 'الإعدادات'
+        intro: 'تنطبق هذه القيم على المنصة كلها. يُسجَّل كل تعديل في سجل التدقيق.'
+        default_value: 'القيمة الافتراضية'
+        action:
+            save: 'حفظ'
+            save_named: 'حفظ الإعداد «⁨{name}⁩»'
+        saved: 'تم حفظ الإعداد.'
+        key:
+            app:
+                default_locale: 'اللغة الافتراضية'
+            listing:
+                expiry_days: 'مدة نشر الإعلان (بالأيام)'
+            media:
+                max_photos: 'الحد الأقصى لعدد الصور في الإعلان'
+                max_photo_bytes: 'الحد الأقصى لحجم الصورة (بالبايت)'
+            mail:
+                sender_address: 'عنوان إرسال رسائل البريد الإلكتروني'
+            quota:
+                draft_write_per_hour: 'عمليات حفظ المسودات في الساعة لكل مستخدم'
+                photo_upload_per_10_minutes: 'عمليات رفع الصور كل 10 دقائق لكل مستخدم'
+                owner_lifecycle_per_hour: 'إجراءات الإعلانات في الساعة لكل مستخدم'
+            audit:
+                retention_days: 'مدة الاحتفاظ بسجل التدقيق (بالأيام)'
+        error:
+            invalid_value: 'قيمة «⁨{name}⁩» غير صالحة.'
+            out_of_range: 'يجب أن تكون قيمة «⁨{name}⁩» بين {min} و{max}.'
+            unknown_key: 'هذا الإعداد غير موجود.'
+        range: 'قيمة بين {min} و{max}.'
+    audit:
+        title: 'سجل التدقيق'
+        caption: 'الأحداث المسجّلة، من الأحدث إلى الأقدم'
+        empty: 'لا يوجد أي حدث يطابق هذه التصفية.'
+        next: 'أحداث أقدم'
+        action:
+            filter: 'تصفية'
+        filter:
+            actor: 'المنفّذ (المعرّف)'
+            action: 'الإجراء'
+            from: 'من'
+            until: 'إلى'
+            outcome: 'النتيجة'
+            subject_type: 'نوع الكائن'
+            subject_id: 'معرّف الكائن'
+        outcome:
+            any: 'الكل'
+            success: 'نجح'
+            failure: 'فشل'
+        column:
+            time: 'التاريخ (UTC)'
+            actor: 'المنفّذ'
+            action: 'الإجراء'
+            subject: 'الكائن'
+            context: 'التفاصيل'
+            ip: 'عنوان IP'
+        error:
+            actor: 'معرّف المنفّذ غير صالح.'
+            from: 'تاريخ البداية غير صالح.'
+            until: 'تاريخ النهاية غير صالح.'
+            outcome: 'النتيجة المختارة غير صالحة.'
+            cursor: 'الصفحة المطلوبة غير صالحة.'
+    duration:
+        under_minute: 'أقل من دقيقة'
+        minutes: '{minutes} د'
+        hours: '{hours} س'
+        hours_minutes: '{hours} س و{minutes} د'
+    unit:
+        area: '{area, number} م²'
+    role:
+        moderator: 'مشرف'
+        support: 'الدعم'
+        admin: 'مدير'
+        super_admin: 'مدير عام'
+
+# ---------- الإشعارات (الدفعة 3) ----------
+notification:
+    title: 'الإشعارات'
+    badge: 'الإشعارات'
+    unread_label: '{count, plural, zero {لا توجد إشعارات غير مقروءة} one {إشعار واحد غير مقروء} two {إشعاران غير مقروءين} few {# إشعارات غير مقروءة} many {# إشعارًا غير مقروء} other {# إشعار غير مقروء}}'
+    empty: 'ليس لديك أي إشعار.'
+    mark_read: 'تعليم كمقروء'
+    mark_all_read: 'تعليم الكل كمقروء'
+    previous: 'السابق'
+    next: 'التالي'
+    pagination: 'التنقل بين صفحات الإشعارات'
+    reason_label: 'السبب الذي ذكره المراجع'
+    state_read: 'مقروء'
+    state_unread: 'غير مقروء'
+    view_listings: 'عرض إعلاناتي'
+    listing:
+        published: "تم نشر إعلانك ⁨{reference}⁩."
+        correction_requested: "إعلانك ⁨{reference}⁩ يحتاج إلى تصحيح قبل نشره."
+        rejected: "تم رفض إعلانك ⁨{reference}⁩."
+        suspended: "تم تعليق إعلانك ⁨{reference}⁩."
+    flash:
+        read: 'تم تعليم الإشعار كمقروء.'
+        read_all: 'تم تعليم كل الإشعارات كمقروءة.'
+    mark_read_named: 'تعليم كمقروء: الإشعار ⁨{reference}⁩'
+
+# ---------- 3.D ----------
+http_error:
+    code: 'خطأ {code}'
+    home: 'العودة إلى الصفحة الرئيسية'
+    forbidden:
+        title: 'الوصول مرفوض'
+        text: 'ليس لديك إذن بفتح هذه الصفحة. إذا كنت ترى أن هذا خطأ، تواصل مع أحد المسؤولين.'
+    not_found:
+        title: 'الصفحة غير موجودة'
+        text: 'الصفحة المطلوبة غير موجودة أو تم نقلها. تحقق من العنوان أو عد إلى الصفحة الرئيسية.'
+    server:
+        title: 'حدثت مشكلة'
+        text: 'حدث خطأ من جانبنا. أعد المحاولة بعد قليل، وإذا استمرت المشكلة فعد لاحقًا.'
+    other:
+        title: 'الصفحة غير متاحة'
+        text: 'تعذر عرض هذه الصفحة. عد إلى الصفحة الرئيسية ثم أعد المحاولة.'
+
+# ---------- 3.D ----------
+audit:
+    event:
+        admin:
+            user:
+                suspended: 'تم تعليق الحساب'
+                reinstated: 'تمت إعادة تفعيل الحساب'
+                role_changed: 'تم تغيير دور الحساب'
+                password_reset_sent: 'تم إرسال رابط إعادة تعيين كلمة المرور'
+                mfa_reset: 'تمت إعادة ضبط التحقق بخطوتين'
+            setting:
+                changed: 'تم تغيير إعداد'
+            flag:
+                changed: 'تم تغيير ميزة'
+            mfa:
+                access_refused: 'رُفض الدخول إلى الإدارة (التحقق بخطوتين مطلوب)'
+            import:
+                previewed: 'تمت معاينة الاستيراد'
+                applied: 'تم تطبيق الاستيراد'
+                cancelled: 'تم إلغاء الاستيراد'
+                expired: 'انتهت صلاحية الاستيراد'
+            audit:
+                consulted: 'تم الاطلاع على سجل التدقيق'
+        identity:
+            login:
+                succeeded: 'تسجيل دخول ناجح'
+                failed: 'فشل تسجيل الدخول'
+                blocked: 'تم حظر تسجيل الدخول (محاولات كثيرة)'
+                second_factor_succeeded: 'نجحت الخطوة الثانية'
+                second_factor_failed: 'فشلت الخطوة الثانية'
+            mfa:
+                enrollment_started: 'بدأ إعداد التحقق بخطوتين'
+                enabled: 'تم تفعيل التحقق بخطوتين'
+                disabled: 'تم إيقاف التحقق بخطوتين'
+                backup_codes_regenerated: 'تم إنشاء رموز احتياطية جديدة'
+                access_refused: 'رُفض الدخول (التحقق بخطوتين مطلوب)'
+            user:
+                registered: 'تسجيل حساب'
+                email_verified: 'تم التحقق من البريد الإلكتروني'
+                password_set: 'تم تعيين كلمة المرور'
+                password_changed: 'تم تغيير كلمة المرور'
+                password_reset_requested: 'طُلبت إعادة تعيين كلمة المرور'
+                password_reset: 'تمت إعادة تعيين كلمة المرور'
+                email_change_requested: 'طُلب تغيير البريد الإلكتروني'
+                email_changed: 'تم تغيير البريد الإلكتروني'
+                profile_updated: 'تم تحديث الملف الشخصي'
+                closed: 'تم إغلاق الحساب'
+            organization:
+                created: 'تم إنشاء الوكالة'
+            invitation:
+                sent: 'تم إرسال الدعوة'
+                accepted: 'تم قبول الدعوة'
+                revoked: 'تم إلغاء الدعوة'
+            member:
+                role_changed: 'تم تغيير دور عضو'
+                removed: 'تمت إزالة عضو من الوكالة'
+                left: 'غادر عضو الوكالة'
+        property:
+            listing:
+                created: 'تم إنشاء الإعلان'
+                updated: 'تم تعديل الإعلان'
+                price_changed: 'تم تغيير السعر'
+                duplicated: 'تم نسخ الإعلان'
+                submit: 'تم إرسال الإعلان للمراجعة'
+                start_moderation: 'بدأت المراجعة'
+                publish: 'تم نشر الإعلان'
+                request_correction: 'طُلب تصحيح الإعلان'
+                reject: 'تم رفض الإعلان'
+                resubmit: 'أُعيد إرسال الإعلان'
+                suspend: 'تم تعليق الإعلان'
+                reactivate: 'تمت إعادة تفعيل الإعلان'
+                reserve: 'تم حجز الإعلان'
+                release_reservation: 'تم رفع الحجز'
+                cancel_reservation: 'تم إلغاء الحجز'
+                mark_sold: 'تم تعليم الإعلان كمباع'
+                mark_rented: 'تم تعليم الإعلان كمؤجر'
+                expire: 'انتهت مدة الإعلان'
+                renew: 'تم تجديد الإعلان'
+                archive: 'تمت أرشفة الإعلان'
+                restore: 'تمت استعادة الإعلان'
+                delete: 'تم حذف الإعلان'
+            property:
+                created: 'تم إنشاء العقار'
+                updated: 'تم تعديل العقار'
+            media:
+                added: 'تمت إضافة صورة'
+                deleted: 'تم حذف صورة'
+                reordered: 'تمت إعادة ترتيب الصور'
+                primary_changed: 'تم تغيير الصورة الرئيسية'
+                caption_changed: 'تم تعديل تعليق الصورة'
+        shared:
+            write:
+                throttled: 'تم تقييد الكتابة (بلوغ الحد المسموح)'

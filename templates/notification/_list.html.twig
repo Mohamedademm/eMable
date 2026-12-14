@@ -1,25 +1,28 @@
-{# Liste de notifications. Variable : items (list<Notification>). #}
+{# Liste de notifications (mise en forme 3.D). Variable : items (list<Notification>).
+   Etat lu / non lu : bordure + fond (data-read) ET texte ("Non lue" / "Lue") ET icone : jamais la couleur seule. #}
 {% if items is empty %}
-    <p class="empty-state__title" id="notifications-empty">{{ 'notification.empty'|trans }}</p>
+    <p class="empty-state" id="notifications-empty">{{ 'notification.empty'|trans }}</p>
 {% else %}
-    <ul role="list" id="notifications-list">
+    <ul role="list" id="notifications-list" class="notification-list">
         {% for notification in items %}
             {%- set payload = notification.payload -%}
-            <li id="notification-{{ notification.id }}" data-read="{{ notification.read ? 'true' : 'false' }}" data-reference="{{ payload.reference|default('') }}">
-                <p>{{ ('notification.' ~ notification.type)|trans({reference: payload.reference|default('')}) }}</p>
+            <li class="notification" id="notification-{{ notification.id }}" data-read="{{ notification.read ? 'true' : 'false' }}" data-reference="{{ payload.reference|default('') }}">
+                <p class="notification__text">{{ ('notification.' ~ notification.type)|trans({reference: payload.reference|default('')}) }}</p>
                 {% if payload.reason|default(null) is not null and payload.reason != '' %}
                     <p><strong>{{ 'notification.reason_label'|trans }}</strong></p>
-                    <blockquote class="notification-reason">{{ payload.reason|nl2br }}</blockquote>
+                    <blockquote class="notification-reason" dir="auto">{{ payload.reason|nl2br }}</blockquote>
                 {% endif %}
-                <p><time datetime="{{ notification.createdAt|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}">{{ notification.createdAt|date('Y-m-d H:i', 'UTC') }}</time>
-                    <span>{{ (notification.read ? 'notification.state_read' : 'notification.state_unread')|trans }}</span></p>
-                <p><a href="{{ path('app_my_listings') }}">{{ 'notification.view_listings'|trans }}</a></p>
-                {% if not notification.read %}
-                    <form method="post" action="{{ path('app_notification_read', {id: notification.id}) }}" data-turbo="false">
-                        <input type="hidden" name="_token" value="{{ csrf_token(notification_read_token_id(notification.id)) }}">
-                        <button class="btn btn--secondary" type="submit">{{ 'notification.mark_read'|trans }}</button>
-                    </form>
-                {% endif %}
+                <p class="notification__meta"><time datetime="{{ notification.createdAt|date('Y-m-d\TH:i:s\Z', 'UTC') }}">{{ notification.createdAt|date('Y-m-d H:i', 'UTC') }}</time>
+                    <span class="badge {{ notification.read ? 'badge--neutral' : 'badge--info' }}">{{ include('_partials/_icon.html.twig', {name: notification.read ? 'success' : 'info'}) }}{{ (notification.read ? 'notification.state_read' : 'notification.state_unread')|trans }}</span></p>
+                <div class="notification__actions">
+                    <a href="{{ path('app_my_listings') }}">{{ 'notification.view_listings'|trans }}</a>
+                    {% if not notification.read %}
+                        <form method="post" action="{{ path('app_notification_read', {id: notification.id}) }}" data-turbo="false">
+                            <input type="hidden" name="_token" value="{{ csrf_token(notification_read_token_id(notification.id)) }}">
+                            <button class="btn btn--secondary" type="submit" aria-label="{{ 'notification.mark_read_named'|trans({reference: payload.reference|default('')}) }}">{{ 'notification.mark_read'|trans }}</button>
+                        </form>
+                    {% endif %}
+                </div>
             </li>
         {% endfor %}
     </ul>

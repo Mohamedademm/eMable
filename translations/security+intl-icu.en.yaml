@@ -2,3 +2,4 @@
 auth:
     email_not_verified: 'Confirm your e-mail address first: open the link you received after registering.'
     account_closed: 'This account has been closed.'
+    account_suspended: 'This account has been suspended.'

@@ -1,72 +1,110 @@
-{# Fiche d'un compte (L3-g) : fonctionnel, sans style ni script en ligne. Chaque action est un POST avec un jeton propre
+{# Fiche d'un compte (L3-g, mise en forme 3.D) : sans style ni script en ligne. Chaque action est un POST avec un jeton propre
    a l'action et au compte. Aucun secret, mot de passe ni adresse IP. #}
 {% extends 'admin/_layout/base.html.twig' %}
 
 {% block admin_title %}{{ 'admin.users.show.title'|trans }}{% endblock %}
 
 {% block admin_content %}
-    <p><a href="{{ path('admin_users') }}">{{ 'admin.users.back'|trans }}</a></p>
-    <h1 id="admin-user-title">{{ user.email }}</h1>
+    {% set status_looks = {active: {tone: 'published', icon: 'published'}, pending: {tone: 'pending', icon: 'pending'}, suspended: {tone: 'warning', icon: 'warning'}, closed: {tone: 'archived', icon: 'archived'}} %}
+    {% set look = status_looks[user.status]|default({tone: 'draft', icon: 'info'}) %}
+    <a class="admin-back" href="{{ path('admin_users') }}">{{ include('_partials/_icon.html.twig', {name: 'arrow'}) }}{{ 'admin.users.back'|trans }}</a>
 
-    <dl id="admin-user-details" data-status="{{ user.status }}">
-        <dt>{{ 'admin.users.col.name'|trans }}</dt><dd id="user-name">{{ user.displayName }}</dd>
-        <dt>{{ 'admin.users.col.roles'|trans }}</dt><dd id="user-roles">{{ user.roles|join(', ') }}</dd>
-        <dt>{{ 'admin.users.col.status'|trans }}</dt><dd id="user-status">{{ ('admin.users.status.' ~ user.status)|trans }}</dd>
-        <dt>{{ 'admin.users.col.mfa'|trans }}</dt><dd id="user-mfa">{{ (user.mfaEnabled ? 'admin.users.mfa.enabled' : 'admin.users.mfa.disabled')|trans }}</dd>
-        <dt>{{ 'admin.users.col.locale'|trans }}</dt><dd>{{ user.locale }}</dd>
-        <dt>{{ 'admin.users.col.created'|trans }}</dt><dd>{{ user.createdAt }}</dd>
-    </dl>
+    <header class="admin-head">
+        <h1 id="admin-user-title" dir="ltr">{{ user.email }}</h1>
+        <p class="admin-head__meta"><span class="badge badge--{{ look.tone }}">{{ include('_partials/_icon.html.twig', {name: look.icon}) }}{{ ('admin.users.status.' ~ user.status)|trans }}</span></p>
+    </header>
 
-    {% if isSelf %}<p id="admin-user-self">{{ 'admin.users.self_notice'|trans }}</p>{% endif %}
+    {% if isSelf %}
+        <div class="alert alert--info" id="admin-user-self" role="status">
+            {{ include('_partials/_icon.html.twig', {name: 'info'}) }}
+            <p>{{ 'admin.users.self_notice'|trans }}</p>
+        </div>
+    {% endif %}
+
+    <section class="panel" aria-labelledby="admin-user-details-title">
+        <h2 id="admin-user-details-title" class="visually-hidden">{{ 'admin.users.show.title'|trans }}</h2>
+        <dl id="admin-user-details" class="facts" data-status="{{ user.status }}">
+            <dt>{{ 'admin.users.col.name'|trans }}</dt><dd id="user-name" dir="auto">{{ user.displayName }}</dd>
+            <dt>{{ 'admin.users.col.roles'|trans }}</dt><dd id="user-roles">{% for role in user.roles %}{{ role|admin_role }}{% if not loop.last %}, {% endif %}{% else %}{{ 'admin.users.role.none'|trans }}{% endfor %}</dd>
+            <dt>{{ 'admin.users.col.status'|trans }}</dt><dd id="user-status">{{ ('admin.users.status.' ~ user.status)|trans }}</dd>
+            <dt>{{ 'admin.users.col.mfa'|trans }}</dt>
+            <dd id="user-mfa">
+                {% if user.mfaEnabled %}
+                    <span class="badge badge--success">{{ include('_partials/_icon.html.twig', {name: 'success'}) }}{{ 'admin.users.mfa.enabled'|trans }}</span>
+                {% else %}
+                    <span class="badge badge--neutral">{{ include('_partials/_icon.html.twig', {name: 'info'}) }}{{ 'admin.users.mfa.disabled'|trans }}</span>
+                {% endif %}
+            </dd>
+            <dt>{{ 'admin.users.col.locale'|trans }}</dt><dd dir="ltr">{{ user.locale }}</dd>
+            <dt>{{ 'admin.users.col.created'|trans }}</dt><dd><time datetime="{{ user.createdAt|date('c') }}">{{ user.createdAt|admin_datetime }}</time></dd>
+        </dl>
+    </section>
 
     {% if canManage %}
-        <section id="admin-user-actions" aria-labelledby="admin-user-actions-title">
+        <section id="admin-user-actions" class="panel" aria-labelledby="admin-user-actions-title">
             <h2 id="admin-user-actions-title">{{ 'admin.users.actions'|trans }}</h2>
 
             {% if user.status == 'suspended' %}
-                <form method="post" action="{{ path('admin_user_reinstate', {id: user.id}) }}" id="form-reinstate">
+                <form class="admin-form" method="post" action="{{ path('admin_user_reinstate', {id: user.id}) }}" id="form-reinstate">
                     <input type="hidden" name="_token" value="{{ csrf_token(tokens.reinstate) }}">
-                    <button type="submit">{{ 'admin.users.action.reinstate'|trans }}</button>
+                    <div class="admin-form__actions">
+                        <button class="btn btn--primary" type="submit">{{ 'admin.users.action.reinstate'|trans }}</button>
+                    </div>
                 </form>
             {% else %}
-                <form method="post" action="{{ path('admin_user_suspend', {id: user.id}) }}" id="form-suspend">
+                <form class="admin-form" method="post" action="{{ path('admin_user_suspend', {id: user.id}) }}" id="form-suspend" data-controller="confirm submit-guard" data-confirm-message-value="{{ 'admin.users.confirm.suspend'|trans({email: user.email}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token(tokens.suspend) }}">
-                    <label for="suspend-reason">{{ 'admin.users.field.reason'|trans }}</label>
-                    <input id="suspend-reason" name="reason" type="text" maxlength="500">
-                    <button type="submit">{{ 'admin.users.action.suspend'|trans }}</button>
+                    <div class="field">
+                        <label class="field__label" for="suspend-reason">{{ 'admin.users.field.reason'|trans }}</label>
+                        <input class="input" id="suspend-reason" name="reason" type="text" maxlength="500" dir="auto">
+                    </div>
+                    <div class="admin-form__actions">
+                        <button class="btn btn--danger" type="submit">{{ 'admin.users.action.suspend'|trans }}</button>
+                    </div>
                 </form>
             {% endif %}
 
-            <form method="post" action="{{ path('admin_user_password_reset', {id: user.id}) }}" id="form-password-reset">
+            <form class="admin-form" method="post" action="{{ path('admin_user_password_reset', {id: user.id}) }}" id="form-password-reset">
                 <input type="hidden" name="_token" value="{{ csrf_token(tokens.password_reset) }}">
-                <button type="submit">{{ 'admin.users.action.password_reset'|trans }}</button>
+                <div class="admin-form__actions">
+                    <button class="btn btn--secondary" type="submit">{{ 'admin.users.action.password_reset'|trans }}</button>
+                </div>
             </form>
         </section>
     {% endif %}
 
     {% if canManageRoles %}
-        <section id="admin-user-roles-actions" aria-labelledby="admin-user-roles-title">
+        <section id="admin-user-roles-actions" class="panel" aria-labelledby="admin-user-roles-title">
             <h2 id="admin-user-roles-title">{{ 'admin.users.roles_actions'|trans }}</h2>
-            <form method="post" action="{{ path('admin_user_role', {id: user.id}) }}" id="form-role">
+            <form class="admin-form" method="post" action="{{ path('admin_user_role', {id: user.id}) }}" id="form-role">
                 <input type="hidden" name="_token" value="{{ csrf_token(tokens.role) }}">
-                <label for="role-select">{{ 'admin.users.field.role'|trans }}</label>
-                <select id="role-select" name="role">
-                    <option value=""{% if user.roles is empty %} selected{% endif %}>{{ 'admin.users.role.none'|trans }}</option>
-                    {% for role in platformRoles %}<option value="{{ role }}"{% if role in user.roles %} selected{% endif %}>{{ role }}</option>{% endfor %}
-                </select>
-                <button type="submit">{{ 'admin.users.action.change_role'|trans }}</button>
+                <div class="field">
+                    <label class="field__label" for="role-select">{{ 'admin.users.field.role'|trans }}</label>
+                    <select class="select" id="role-select" name="role">
+                        <option value=""{% if user.roles is empty %} selected{% endif %}>{{ 'admin.users.role.none'|trans }}</option>
+                        {% for role in platformRoles %}<option value="{{ role }}"{% if role in user.roles %} selected{% endif %}>{{ role|admin_role }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="admin-form__actions">
+                    <button class="btn btn--primary" type="submit">{{ 'admin.users.action.change_role'|trans }}</button>
+                </div>
             </form>
-            <p><a id="link-mfa-reset" href="{{ path('admin_user_mfa_reset_confirm', {id: user.id}) }}">{{ 'admin.users.action.mfa_reset'|trans }}</a></p>
+            <p><a class="btn btn--secondary" id="link-mfa-reset" href="{{ path('admin_user_mfa_reset_confirm', {id: user.id}) }}">{{ 'admin.users.action.mfa_reset'|trans }}</a></p>
         </section>
     {% endif %}
 
-    <section id="admin-user-history" aria-labelledby="admin-user-history-title">
+    <section id="admin-user-history" class="panel" aria-labelledby="admin-user-history-title">
         <h2 id="admin-user-history-title">{{ 'admin.users.history'|trans }}</h2>
         {% if history is empty %}
-            <p>{{ 'admin.users.history_empty'|trans }}</p>
+            <p class="empty-state">{{ 'admin.users.history_empty'|trans }}</p>
         {% else %}
-            <ul role="list">
-                {% for entry in history %}<li data-action="{{ entry.action }}">{{ entry.action }} · {{ entry.occurredAt }}</li>{% endfor %}
+            <ul role="list" class="rule-list">
+                {% for entry in history %}
+                    <li data-action="{{ entry.action }}">
+                        <span class="rule-list__action">{{ entry.action|admin_event }}</span> · <time datetime="{{ entry.occurredAt|date('c') }}">{{ entry.occurredAt|admin_datetime(true) }}</time>{% if entry.actor %} · <span data-history-actor dir="auto">{{ 'admin.users.history_by'|trans({actor: entry.actor}) }}</span>{% endif %}
+                        {% if entry.reason %}<p class="rule-list__reason"><span class="rule-list__reason-label">{{ 'admin.users.field.reason'|trans }}</span> <q data-history-reason dir="auto">{{ entry.reason }}</q></p>{% endif %}
+                    </li>
+                {% endfor %}
             </ul>
         {% endif %}
     </section>

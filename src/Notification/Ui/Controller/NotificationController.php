@@ -55,6 +55,7 @@ final class NotificationController extends AbstractController
     {
         $this->assertCsrf($request, self::CSRF_READ_ALL);
         $this->center->markAllRead($this->currentUser());
+        $this->addFlash('success', 'notification.flash.read_all');
 
         return $this->back();
     }
@@ -66,6 +67,8 @@ final class NotificationController extends AbstractController
         if (!$this->center->markRead($this->currentUser(), Uuid::fromString($id))) {
             throw $this->createNotFoundException();
         }
+        // Message de statut (role="status" dans les flashes) : sans lui, un lecteur d'ecran ne sait pas que l'action a abouti.
+        $this->addFlash('success', 'notification.flash.read');
 
         return $this->back();
     }

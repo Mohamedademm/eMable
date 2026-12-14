@@ -1,5 +1,5 @@
-{# Notifications du compte (L3-d) : liste (plus recentes d'abord), etat lu/non lu (attribut data-read), marquer lu.
-   Structure fonctionnelle : aucun style ni script en ligne (CSP stricte). Motif : texte brut echappe par Twig puis nl2br. #}
+{# Notifications du compte (L3-d, mise en forme 3.D) : liste (plus recentes d'abord), etat lu/non lu (attribut data-read),
+   marquer lu. Aucun style ni script en ligne (CSP stricte). Motif : texte brut echappe par Twig puis nl2br. #}
 {% extends 'identity/_layout.html.twig' %}
 
 {% block page_title %}{{ 'notification.title'|trans }}{% endblock %}
@@ -20,9 +20,9 @@
 {% if pages > 1 %}
 <nav aria-label="{{ 'notification.pagination'|trans }}" id="notifications-pagination">
     <ul role="list" class="pagination">
-        {% if page > 1 %}<li><a href="{{ path('app_notifications', {page: page - 1}) }}" rel="prev">{{ 'notification.previous'|trans }}</a></li>{% endif %}
+        {% if page > 1 %}<li><a class="btn btn--secondary" href="{{ path('app_notifications', {page: page - 1}) }}" rel="prev">{{ 'notification.previous'|trans }}</a></li>{% endif %}
         <li aria-current="page">{{ page }} / {{ pages }}</li>
-        {% if page < pages %}<li><a href="{{ path('app_notifications', {page: page + 1}) }}" rel="next">{{ 'notification.next'|trans }}</a></li>{% endif %}
+        {% if page < pages %}<li><a class="btn btn--secondary" href="{{ path('app_notifications', {page: page + 1}) }}" rel="next">{{ 'notification.next'|trans }}</a></li>{% endif %}
     </ul>
 </nav>
 {% endif %}

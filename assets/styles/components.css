@@ -716,3 +716,67 @@
 .swatch__chip--success { background: var(--color-success); }
 .swatch__chip--warning { background: var(--color-warning); }
 .swatch__chip--danger { background: var(--color-danger); }
+
+/* ---------- Pages d'erreur HTTP (403, 404, 500 : templates/bundles/TwigBundle/Exception) ---------- */
+.error-page__bar {
+    padding: var(--space-2) var(--space-5);
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.error-page__brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.error-page__main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: var(--space-6) var(--space-4);
+}
+
+.error-card {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    inline-size: min(100%, 34rem);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 30rem) {
+    .error-card {
+        padding: var(--space-5) var(--space-4);
+    }
+}
+
+.error-card__code {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.error-card__mark {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+}
+
+.error-card__text {
+    max-inline-size: 60ch;
+    color: var(--color-text-2);
+}

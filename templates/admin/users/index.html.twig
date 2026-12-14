@@ -1,65 +1,92 @@
-{# Liste des comptes (L3-g) : fonctionnel, sans style ni script en ligne. Toute valeur affichee est echappee par Twig. #}
+{# Liste des comptes (L3-g, mise en forme 3.D) : sans style ni script en ligne. Toute valeur affichee est echappee par Twig.
+   Statut et second facteur = badge (icone + texte). Tableau empile sous 768 px (data-label + roles ARIA). #}
 {% extends 'admin/_layout/base.html.twig' %}
 
 {% block admin_title %}{{ 'admin.users.title'|trans }}{% endblock %}
 
 {% block admin_content %}
-    <h1 id="admin-users-title">{{ 'admin.users.title'|trans }}</h1>
+    {% set status_looks = {active: {tone: 'published', icon: 'published'}, pending: {tone: 'pending', icon: 'pending'}, suspended: {tone: 'warning', icon: 'warning'}, closed: {tone: 'archived', icon: 'archived'}} %}
+    <header class="admin-head">
+        <h1 id="admin-users-title">{{ 'admin.users.title'|trans }}</h1>
+    </header>
 
-    <form method="get" action="{{ path('admin_users') }}" id="admin-users-filter">
-        <label for="users-q">{{ 'admin.users.filter.query'|trans }}</label>
-        <input id="users-q" name="q" type="search" maxlength="100" value="{{ filter.query }}">
-        <label for="users-role">{{ 'admin.users.filter.role'|trans }}</label>
-        <select id="users-role" name="role">
-            <option value="">{{ 'admin.users.filter.any'|trans }}</option>
-            <option value="none"{% if filter.role == 'none' %} selected{% endif %}>{{ 'admin.users.role.none'|trans }}</option>
-            {% for role in roles %}<option value="{{ role }}"{% if filter.role == role %} selected{% endif %}>{{ role }}</option>{% endfor %}
-        </select>
-        <label for="users-status">{{ 'admin.users.filter.status'|trans }}</label>
-        <select id="users-status" name="status">
-            <option value="">{{ 'admin.users.filter.any'|trans }}</option>
-            {% for status in statuses %}<option value="{{ status }}"{% if filter.status == status %} selected{% endif %}>{{ ('admin.users.status.' ~ status)|trans }}</option>{% endfor %}
-        </select>
-        <button type="submit">{{ 'admin.users.filter.apply'|trans }}</button>
-    </form>
+    <section class="panel" aria-labelledby="admin-users-filter-title">
+        <h2 id="admin-users-filter-title" class="visually-hidden">{{ 'admin.users.filter.apply'|trans }}</h2>
+        <form method="get" action="{{ path('admin_users') }}" id="admin-users-filter" class="filter-bar" role="search">
+            <div class="field">
+                <label class="field__label" for="users-q">{{ 'admin.users.filter.query'|trans }}</label>
+                <input class="input" id="users-q" name="q" type="search" maxlength="100" value="{{ filter.query }}">
+            </div>
+            <div class="field">
+                <label class="field__label" for="users-role">{{ 'admin.users.filter.role'|trans }}</label>
+                <select class="select" id="users-role" name="role">
+                    <option value="">{{ 'admin.users.filter.any'|trans }}</option>
+                    <option value="none"{% if filter.role == 'none' %} selected{% endif %}>{{ 'admin.users.role.none'|trans }}</option>
+                    {% for role in roles %}<option value="{{ role }}"{% if filter.role == role %} selected{% endif %}>{{ role|admin_role }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="users-status">{{ 'admin.users.filter.status'|trans }}</label>
+                <select class="select" id="users-status" name="status">
+                    <option value="">{{ 'admin.users.filter.any'|trans }}</option>
+                    {% for status in statuses %}<option value="{{ status }}"{% if filter.status == status %} selected{% endif %}>{{ ('admin.users.status.' ~ status)|trans }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="filter-bar__actions">
+                <button class="btn btn--primary" type="submit">{{ 'admin.users.filter.apply'|trans }}</button>
+            </div>
+        </form>
+    </section>
 
-    <p id="admin-users-count" data-total="{{ result.total }}">{{ 'admin.users.count'|trans({count: result.total}) }}</p>
+    <p id="admin-users-count" data-total="{{ result.total }}" role="status">{{ 'admin.users.count'|trans({count: result.total}) }}</p>
 
     {% if result.rows is empty %}
-        <p id="admin-users-empty">{{ 'admin.users.empty'|trans }}</p>
+        <p class="empty-state" id="admin-users-empty">{{ 'admin.users.empty'|trans }}</p>
     {% else %}
-        <table id="admin-users-table">
-            <thead>
-                <tr>
-                    <th scope="col">{{ 'admin.users.col.email'|trans }}</th>
-                    <th scope="col">{{ 'admin.users.col.name'|trans }}</th>
-                    <th scope="col">{{ 'admin.users.col.roles'|trans }}</th>
-                    <th scope="col">{{ 'admin.users.col.status'|trans }}</th>
-                    <th scope="col">{{ 'admin.users.col.mfa'|trans }}</th>
-                    <th scope="col">{{ 'admin.users.col.created'|trans }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for user in result.rows %}
-                    <tr id="user-{{ user.id }}" data-status="{{ user.status }}">
-                        <td><a href="{{ path('admin_user_show', {id: user.id}) }}">{{ user.email }}</a></td>
-                        <td>{{ user.displayName }}</td>
-                        <td>{{ user.roles|join(', ') }}</td>
-                        <td>{{ ('admin.users.status.' ~ user.status)|trans }}</td>
-                        <td>{{ (user.mfaEnabled ? 'admin.users.mfa.enabled' : 'admin.users.mfa.disabled')|trans }}</td>
-                        <td>{{ user.createdAt }}</td>
+        <div class="table-wrap">
+            <table class="data-table data-table--stack" id="admin-users-table" role="table">
+                <caption class="visually-hidden">{{ 'admin.users.title'|trans }}</caption>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">{{ 'admin.users.col.email'|trans }}</th>
+                        <th scope="col" role="columnheader">{{ 'admin.users.col.name'|trans }}</th>
+                        <th scope="col" role="columnheader">{{ 'admin.users.col.roles'|trans }}</th>
+                        <th scope="col" role="columnheader">{{ 'admin.users.col.status'|trans }}</th>
+                        <th scope="col" role="columnheader">{{ 'admin.users.col.mfa'|trans }}</th>
+                        <th scope="col" role="columnheader">{{ 'admin.users.col.created'|trans }}</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody role="rowgroup">
+                    {% for user in result.rows %}
+                        {% set look = status_looks[user.status]|default({tone: 'draft', icon: 'info'}) %}
+                        <tr role="row" id="user-{{ user.id }}" data-status="{{ user.status }}">
+                            <td role="cell" data-label="{{ 'admin.users.col.email'|trans }}"><a href="{{ path('admin_user_show', {id: user.id}) }}" dir="ltr">{{ user.email }}</a></td>
+                            <td role="cell" data-label="{{ 'admin.users.col.name'|trans }}" dir="auto">{{ user.displayName }}</td>
+                            <td role="cell" data-label="{{ 'admin.users.col.roles'|trans }}">{% for role in user.roles %}{{ role|admin_role }}{% if not loop.last %}, {% endif %}{% else %}{{ 'admin.users.role.none'|trans }}{% endfor %}</td>
+                            <td role="cell" data-label="{{ 'admin.users.col.status'|trans }}"><span class="badge badge--{{ look.tone }}">{{ include('_partials/_icon.html.twig', {name: look.icon}) }}{{ ('admin.users.status.' ~ user.status)|trans }}</span></td>
+                            <td role="cell" data-label="{{ 'admin.users.col.mfa'|trans }}">
+                                {% if user.mfaEnabled %}
+                                    <span class="badge badge--success">{{ include('_partials/_icon.html.twig', {name: 'success'}) }}{{ 'admin.users.mfa.enabled'|trans }}</span>
+                                {% else %}
+                                    <span class="badge badge--neutral">{{ include('_partials/_icon.html.twig', {name: 'info'}) }}{{ 'admin.users.mfa.disabled'|trans }}</span>
+                                {% endif %}
+                            </td>
+                            <td role="cell" data-label="{{ 'admin.users.col.created'|trans }}" class="nowrap"><time datetime="{{ user.createdAt|date('c') }}">{{ user.createdAt|admin_datetime }}</time></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 
     {% if result.pages > 1 %}
-        <nav aria-label="{{ 'admin.users.pagination'|trans }}" id="admin-users-pagination">
+        <nav class="pager" aria-label="{{ 'admin.users.pagination'|trans }}" id="admin-users-pagination">
             {% set query = {q: filter.query, role: filter.role, status: filter.status} %}
-            {% if result.page > 1 %}<a rel="prev" href="{{ path('admin_users', query|merge({page: result.page - 1})) }}">{{ 'admin.users.prev'|trans }}</a>{% endif %}
-            <span>{{ result.page }} / {{ result.pages }}</span>
-            {% if result.page < result.pages %}<a rel="next" href="{{ path('admin_users', query|merge({page: result.page + 1})) }}">{{ 'admin.users.next'|trans }}</a>{% endif %}
+            <p class="pager__status">{{ result.page }} / {{ result.pages }}</p>
+            <div class="pager__links">
+                {% if result.page > 1 %}<a class="btn btn--secondary" rel="prev" href="{{ path('admin_users', query|merge({page: result.page - 1})) }}">{{ 'admin.users.prev'|trans }}</a>{% endif %}
+                {% if result.page < result.pages %}<a class="btn btn--secondary" rel="next" href="{{ path('admin_users', query|merge({page: result.page + 1})) }}">{{ 'admin.users.next'|trans }}</a>{% endif %}
+            </div>
         </nav>
     {% endif %}
 {% endblock %}

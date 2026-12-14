@@ -137,6 +137,10 @@ property:
         duplicate: 'An identical listing already exists for the same owner. Change the property or the price, or archive the other listing.'
         active_exists: 'This property already has an active listing for this transaction.'
         concurrent_modification: 'The listing was changed in the meantime. Reload the page and try again.'
+    moderation:
+        own_listing: 'You cannot moderate your own listing.'
+        reason_length: 'The reason must be between {min} and {max} characters long.'
+        reason_links: 'The reason cannot contain a link or a text-direction control character.'
     price:
         invalid: 'The price is inconsistent: a fixed price needs a positive amount, and a rental needs a period.'
     location:
@@ -550,6 +554,7 @@ account:
         organizations: 'Agencies'
         listings: 'My listings'
         logout: 'Sign out'
+        admin: 'Administration'
     field:
         display_name: 'Display name'
         locale: 'Language for the interface and e-mails'
@@ -586,6 +591,7 @@ account:
         submit: 'Permanently close my account'
         done: 'Your account has been closed and your personal information erased.'
         last_owner: 'You are the last owner of an agency. Appoint another owner before closing your account.'
+        last_super_admin: 'You are the last active super administrator. Appoint another one before closing your account.'
 
 # ---------- Agencies (organisations) ----------
 org:
@@ -683,6 +689,580 @@ email:
         cta: 'View the invitation'
         expires: 'This invitation expires on {date} (UTC).'
         ignore: 'If you do not know this agency, ignore this e-mail.'
+    moderation:
+        cta: 'View my listings'
+        reason_label: 'Reason given by the moderator'
+        reference_label: 'Listing reference:'
+        published:
+            subject: 'Your listing is published'
+            intro: 'Good news: our team reviewed your listing and it is now visible to the public.'
+        correction_requested:
+            subject: 'Your listing needs corrections'
+            intro: 'Our team reviewed your listing and asks for a few corrections before publishing it. Edit it, then submit it again.'
+        rejected:
+            subject: 'Your listing was rejected'
+            intro: 'After review, our team cannot publish your listing. The reason is given below.'
+        suspended:
+            subject: 'Your listing was suspended'
+            intro: 'Your listing is no longer visible to the public. The reason is given below.'
+    admin_mfa_reset:
+        subject: 'Two-step verification was reset on your account'
+        intro: 'An eMable administrator removed two-step verification from your account.'
+        next_step: 'At your next sign-in you will have to set it up again to keep using your account.'
+        not_you: 'If you did not expect this change, change your password right away.'
 
 form:
     csrf_invalid: 'The form has expired. Reload the page and try again.'
+
+# ---------- Back office (Lot 3) ----------
+admin:
+    title: 'Administration'
+    nav:
+        label: 'Administration navigation'
+        home: 'Home'
+        dashboard: 'Dashboard'
+        moderation: 'Moderation'
+        users: 'Users'
+        referentials: 'Delegations (import)'
+        flags: 'Features'
+        settings: 'Settings'
+        audit: 'Audit log'
+    home:
+        title: 'eMable administration'
+        intro: 'Choose a section from the menu: listing moderation, accounts, reference data, settings or the audit log.'
+    dashboard:
+        title: 'Dashboard'
+        window: 'Indicators computed over the last {days, plural, one {# day} other {# days}}.'
+        listings: 'Listings'
+        moderation: 'Moderation'
+        users: 'Accounts'
+        later: 'Upcoming indicators'
+        no_data: 'No data yet'
+        unavailable: 'Not available'
+        col:
+            status: 'Status'
+            count: 'Count'
+        kpi:
+            active_listings: 'Active listings'
+            essentials: 'Complete listings (essentials filled in)'
+            publication_decisions: 'Published listings'
+            publication_median: 'Time to publication (median)'
+            publication_p90: 'Time to publication (90th percentile)'
+            moderation_decisions: 'Moderation decisions'
+            moderation_median: 'Time to decision (median)'
+            moderation_p90: 'Time to decision (90th percentile)'
+            active_accounts: 'Active accounts'
+            active_users_30d: 'Users signed in (30 days)'
+            pending_accounts: 'Accounts awaiting confirmation'
+            suspended_accounts: 'Suspended accounts'
+            qualified_leads: 'Qualified leads'
+            visit_conversion: 'Conversion to visits'
+            transaction_conversion: 'Conversion to transactions'
+    moderation:
+        queue:
+            title: 'Moderation queue'
+            caption: 'Listings awaiting moderation, from oldest to newest'
+            count: '{count, plural, =0 {No listing to moderate} one {# listing to moderate} other {# listings to moderate}}'
+            empty: 'No listing is awaiting moderation.'
+            empty_filtered: 'No listing matches these filters.'
+        find:
+            label: 'Go to a listing by its reference'
+            submit: 'Open'
+            not_found: 'No listing has this reference.'
+        filter:
+            status: 'Status'
+            type: 'Property type'
+            city: 'City'
+            older_than_days: 'Waiting for (days)'
+            sort: 'Sort'
+            any: 'All'
+            submit: 'Filter'
+            reset: 'Reset filters'
+        sort:
+            oldest: 'Oldest first'
+            newest: 'Newest first'
+        column:
+            reference: 'Reference'
+            title: 'Title'
+            type: 'Type'
+            city: 'City'
+            status: 'Status'
+            submitted: 'Submitted on'
+            age: 'Waiting time'
+            actions: 'Action'
+        age_days: '{days, plural, =0 {Today} one {# day} other {# days}}'
+        pagination:
+            label: 'Queue pagination'
+            page: 'Page {page} of {pages}'
+            prev: 'Previous page'
+            next: 'Next page'
+        action:
+            open: 'Review'
+            take_over: 'Take over'
+            publish: 'Publish'
+            request_correction: 'Request a correction'
+            reject: 'Reject'
+            suspend: 'Suspend'
+            reactivate: 'Reactivate'
+        confirm:
+            take_over: 'Take over listing {reference}?'
+            publish: 'Publish listing {reference}? It will be visible to the public.'
+            request_correction: 'Send listing {reference} back to its author for correction?'
+            reject: 'Reject listing {reference}? The author will be notified with your reason.'
+            suspend: 'Suspend listing {reference}? It will no longer be visible to the public.'
+            reactivate: 'Reactivate listing {reference}?'
+        reason:
+            label:
+                request_correction: 'Corrections requested (required, at least 10 characters)'
+                reject: 'Reason for rejection (required, at least 10 characters)'
+                suspend: 'Reason for suspension (required, at least 10 characters)'
+        flash:
+            take_over: 'Listing taken over.'
+            publish: 'Listing published.'
+            request_correction: 'Correction requested: the author has been notified.'
+            reject: 'Listing rejected: the author has been notified.'
+            suspend: 'Listing suspended.'
+            reactivate: 'Listing reactivated.'
+        review:
+            back: 'Back to the queue'
+            reason: 'Latest reason'
+            details: 'Listing details'
+            operation: 'Operation'
+            price: 'Price'
+            address: 'Address'
+            living_area: 'Living area'
+            land_area: 'Land area'
+            rooms: 'Rooms'
+            bedrooms: 'Bedrooms'
+            bathrooms: 'Bathrooms'
+            owner: 'Owner'
+            contact: 'Contact'
+            description: 'Description'
+            photos: 'Photos'
+            no_photo: 'No photo.'
+            photo_alt: 'Photo {position}'
+            primary_photo: 'Main photo'
+            checks: 'Checks before deciding'
+            history: 'History'
+            history_caption: 'History of the listing status changes'
+            actions: 'Decision'
+            no_action: 'No decision is possible in the current state of the listing.'
+            jump: 'Jump to'
+            jump_checks: 'Checks'
+            jump_actions: 'Decision'
+            publish_blocked: 'Publishing is not possible: the listing is incomplete. Ask the author for a correction.'
+        check:
+            complete_ok: 'Complete listing: all required fields are filled in.'
+            complete_ko: 'Incomplete listing. Fields to fix:'
+            field:
+                title: 'Title'
+                description: 'Description'
+                external_links: 'External link in the text'
+                area: 'Area'
+                rooms: 'Number of rooms'
+                type: 'Property type'
+                owner: 'Owner'
+                contact: 'Contact'
+                media: 'Photo'
+            links_ok: 'No external link detected in the texts.'
+            links_ko: 'An external link was detected in the texts.'
+            duplicates_ok: 'No likely duplicate.'
+            duplicates_ko: 'Likely duplicates:'
+        history:
+            time: 'Date'
+            transition: 'Status change'
+            actor: 'Author'
+            reason: 'Reason'
+            user: 'User'
+            system: 'System'
+    users:
+        title: 'Users'
+        count: '{count, plural, =0 {No account} one {# account} other {# accounts}}'
+        empty: 'No account matches these criteria.'
+        filter:
+            query: 'Search (name or email address)'
+            role: 'Role'
+            status: 'Status'
+            any: 'All'
+            apply: 'Filter'
+        col:
+            name: 'Name'
+            email: 'Email address'
+            roles: 'Roles'
+            status: 'Status'
+            mfa: 'Two-step verification'
+            created: 'Created on'
+            locale: 'Language'
+        status:
+            active: 'Active'
+            pending: 'Awaiting confirmation'
+            suspended: 'Suspended'
+            closed: 'Closed'
+        mfa:
+            enabled: 'Enabled'
+            disabled: 'Disabled'
+        role:
+            none: 'No administration role'
+        pagination: 'Accounts pagination'
+        prev: 'Previous page'
+        next: 'Next page'
+        show:
+            title: 'Account details'
+        back: 'Back to users'
+        self_notice: 'This is your own account: you cannot suspend it or change your role.'
+        actions: 'Account actions'
+        action:
+            suspend: 'Suspend the account'
+            reinstate: 'Reinstate the account'
+            password_reset: 'Send a password reset link'
+            change_role: 'Change the role'
+            mfa_reset: 'Reset two-step verification'
+        field:
+            reason: 'Reason (optional, 500 characters at most)'
+            role: 'Administration role'
+        roles_actions: 'Administration role'
+        history: 'Action history'
+        history_empty: 'No administration action has been recorded on this account.'
+        back_to_user: 'Back to the account'
+        mfa_reset:
+            title: 'Reset two-step verification'
+            warning: 'Two-step verification for the account {email} will be removed and the user will be notified by email. At the next sign-in they will have to set it up again.'
+            type_email: 'Type the account email address to confirm'
+            submit: 'Reset two-step verification'
+        error:
+            forbidden: 'You are not allowed to perform this action.'
+            self_action: 'You cannot apply this action to your own account.'
+            super_admin_protected: 'Only a super administrator can act on a super administrator.'
+            last_super_admin: 'The last active super administrator can be neither suspended nor demoted.'
+            account_closed: 'This account is closed: no action is possible.'
+            not_verified: 'An administration role requires an account whose email address is confirmed.'
+            unknown_role: 'This administration role does not exist.'
+            confirmation_mismatch: 'The address you typed does not match the account.'
+            no_second_factor: 'This account has no two-step verification to reset.'
+            reset_throttled: 'Too many resets for this account. Try again later.'
+            reason_invalid: 'The reason is too long (500 characters at most).'
+        flash:
+            suspended: 'Account suspended: its sessions are closed.'
+            reinstated: 'Account reinstated.'
+            password_reset_sent: 'Reset link sent.'
+            role_changed: 'Role changed.'
+            mfa_reset: 'Two-step verification reset: the user has been notified by email.'
+        confirm:
+            suspend: 'Suspend the account {email}? The person will no longer be able to sign in and their sessions will be closed.'
+        history_by: 'by {actor}'
+    referentials:
+        title: 'Delegations import'
+        intro: 'Import a CSV file (UTF-8, at most {max_rows, number} rows and {max_bytes, number} bytes). You will see a preview before anything is saved.'
+        upload: 'Upload a file'
+        format: 'Expected columns, in this order:'
+        field:
+            file: 'CSV file'
+        action:
+            preview: 'Show the preview'
+            confirm: 'Confirm the import'
+            cancel: 'Cancel the import'
+            report: 'Download the error report (CSV)'
+        batches: 'Recent imports'
+        batches_empty: 'No import yet.'
+        batch:
+            title: 'Import details'
+        back: 'Back to imports'
+        status:
+            previewed: 'Preview ready'
+            invalid: 'Refused'
+            applied: 'Applied'
+            cancelled: 'Cancelled'
+        col:
+            file: 'File'
+            status: 'Status'
+            rows: 'Rows'
+            errors: 'Errors'
+            date: 'Date'
+            line: 'Line'
+            field: 'Field'
+            error: 'Error'
+            value: 'Value'
+            effect: 'Effect'
+        count:
+            new: 'New'
+            updated: 'Updated'
+            unchanged: 'Unchanged'
+        ready: 'The file is valid. Nothing is saved yet: confirm to apply these changes, or cancel.'
+        refused: 'The file is refused: fix the errors below, then upload it again. Nothing has been saved.'
+        sample: 'Preview of the first rows'
+        effect:
+            new: 'New'
+            updated: 'Updated'
+            unchanged: 'Unchanged'
+        errors: 'Errors found'
+        errors_truncated: 'Only the first {shown, number} errors out of {total, number} are shown. Download the report to see them all.'
+        error:
+            no_file: 'Choose a CSV file to upload.'
+            not_confirmable: 'This import can no longer be confirmed or cancelled.'
+            stale: 'The reference data has changed since the preview. Upload the file again to get an up-to-date preview.'
+            quota: 'Too many recent imports. Try again in a few minutes.'
+            file:
+                binary: 'This file is not a text file.'
+                header_mismatch: 'The first line does not match the expected columns.'
+                too_many_rows: 'The file contains too many rows.'
+                no_rows: 'The file contains no data row.'
+                too_large: 'The file is too large.'
+                empty: 'The file is empty.'
+                upload_failed: 'The file could not be received. Try again.'
+                bad_extension: 'Only .csv files are accepted.'
+            row:
+                blank_line: 'Blank line.'
+                column_count: 'Wrong number of columns.'
+                invalid_characters: 'Characters not allowed.'
+                invalid_code: 'Invalid code.'
+                unknown_region: 'Unknown governorate.'
+                duplicate_code: 'Duplicate code in the file.'
+                missing_name: 'Missing name.'
+                formula_prefix: 'The name cannot start with =, +, -, @ or a tab.'
+                name_too_long: 'Name too long.'
+                region_mismatch: 'The delegation does not belong to this governorate.'
+                id_collision: 'This code is already used by another entry.'
+                line_too_long: 'Line too long.'
+                invalid_encoding: 'Invalid encoding: the file must be UTF-8.'
+            report:
+                truncated: 'Report truncated: not all errors are listed.'
+        flash:
+            applied: 'Import applied.'
+            cancelled: 'Import cancelled: nothing was saved.'
+    flags:
+        title: 'Features'
+        intro: 'A flag turns a platform module on or hides it. It grants no access: permissions are still checked separately.'
+        key:
+            monetization: 'Monetization'
+            cms: 'Content management'
+            crm: 'Customer relations'
+            communication: 'Communication'
+        scope:
+            global: 'Everywhere'
+            role: 'Role'
+            organization: 'Agency'
+            country: 'Country'
+        state:
+            enabled: 'Enabled'
+            disabled: 'Disabled'
+        field:
+            scope: 'Scope'
+            scope_value: 'Scope value (leave empty for "Everywhere")'
+            enabled: 'State'
+        action:
+            save: 'Save'
+            save_named: 'Save the “{name}” feature'
+        saved: 'Feature updated.'
+        error:
+            invalid_scope: 'The scope of “⁨{name}⁩” is invalid. Check its value: role (ROLE_X), organization (UUID), country (2 letters) or nothing for “Everywhere”.'
+            unknown_key: 'This feature does not exist.'
+        scope_value_hint: 'Formats: role ROLE_X (e.g. ROLE_ADMIN), organization UUID, country 2-letter code (e.g. TN), everywhere: leave empty.'
+    settings:
+        title: 'Settings'
+        intro: 'These values apply to the whole platform. Every change is recorded in the audit log.'
+        default_value: 'Default value'
+        action:
+            save: 'Save'
+            save_named: 'Save the “{name}” setting'
+        saved: 'Setting saved.'
+        key:
+            app:
+                default_locale: 'Default language'
+            listing:
+                expiry_days: 'Listing publication period (days)'
+            media:
+                max_photos: 'Maximum number of photos per listing'
+                max_photo_bytes: 'Maximum size of a photo (bytes)'
+            mail:
+                sender_address: 'Sender address of emails'
+            quota:
+                draft_write_per_hour: 'Draft saves per hour and per user'
+                photo_upload_per_10_minutes: 'Photo uploads per 10 minutes and per user'
+                owner_lifecycle_per_hour: 'Listing actions per hour and per user'
+            audit:
+                retention_days: 'Audit log retention (days)'
+        error:
+            invalid_value: 'The value of “⁨{name}⁩” is not valid.'
+            out_of_range: 'The value of “⁨{name}⁩” must be between {min} and {max}.'
+            unknown_key: 'This setting does not exist.'
+        range: 'Value between {min} and {max}.'
+    audit:
+        title: 'Audit log'
+        caption: 'Recorded events, from newest to oldest'
+        empty: 'No event matches these filters.'
+        next: 'Older events'
+        action:
+            filter: 'Filter'
+        filter:
+            actor: 'Author (identifier)'
+            action: 'Action'
+            from: 'From'
+            until: 'To'
+            outcome: 'Outcome'
+            subject_type: 'Object type'
+            subject_id: 'Object identifier'
+        outcome:
+            any: 'All'
+            success: 'Succeeded'
+            failure: 'Failed'
+        column:
+            time: 'Date (UTC)'
+            actor: 'Author'
+            action: 'Action'
+            subject: 'Object'
+            context: 'Details'
+            ip: 'IP address'
+        error:
+            actor: 'The author identifier is invalid.'
+            from: 'The start date is invalid.'
+            until: 'The end date is invalid.'
+            outcome: 'The chosen outcome is invalid.'
+            cursor: 'The requested page is invalid.'
+    duration:
+        under_minute: 'under 1 min'
+        minutes: '{minutes} min'
+        hours: '{hours} h'
+        hours_minutes: '{hours} h {minutes} min'
+    unit:
+        area: '{area, number} m²'
+    role:
+        moderator: 'Moderator'
+        support: 'Support'
+        admin: 'Administrator'
+        super_admin: 'Super administrator'
+
+# ---------- Notifications (Lot 3) ----------
+notification:
+    title: 'Notifications'
+    badge: 'Notifications'
+    unread_label: '{count, plural, one {# unread notification} other {# unread notifications}}'
+    empty: 'You have no notifications.'
+    mark_read: 'Mark as read'
+    mark_all_read: 'Mark all as read'
+    previous: 'Previous'
+    next: 'Next'
+    pagination: 'Notifications pagination'
+    reason_label: 'Reason given by the moderator'
+    state_read: 'Read'
+    state_unread: 'Unread'
+    view_listings: 'View my listings'
+    listing:
+        published: 'Your listing {reference} is published.'
+        correction_requested: 'Your listing {reference} needs corrections before it can be published.'
+        rejected: 'Your listing {reference} was rejected.'
+        suspended: 'Your listing {reference} was suspended.'
+    flash:
+        read: 'Notification marked as read.'
+        read_all: 'All notifications are marked as read.'
+    mark_read_named: 'Mark as read: notification {reference}'
+
+# ---------- 3.D ----------
+http_error:
+    code: 'Error {code}'
+    home: 'Back to the home page'
+    forbidden:
+        title: 'Access denied'
+        text: 'You are not allowed to open this page. If you think this is a mistake, contact an administrator.'
+    not_found:
+        title: 'Page not found'
+        text: 'The page you asked for does not exist or has moved. Check the address or go back to the home page.'
+    server:
+        title: 'Something went wrong'
+        text: 'An error occurred on our side. Please try again in a moment. If the problem continues, come back a little later.'
+    other:
+        title: 'Page unavailable'
+        text: 'This page could not be displayed. Go back to the home page, then try again.'
+
+# ---------- 3.D ----------
+audit:
+    event:
+        admin:
+            user:
+                suspended: 'Account suspended'
+                reinstated: 'Account reinstated'
+                role_changed: 'Account role changed'
+                password_reset_sent: 'Password reset link sent'
+                mfa_reset: 'Two-step verification reset'
+            setting:
+                changed: 'Setting changed'
+            flag:
+                changed: 'Feature changed'
+            mfa:
+                access_refused: 'Admin access refused (two-step verification required)'
+            import:
+                previewed: 'Import previewed'
+                applied: 'Import applied'
+                cancelled: 'Import cancelled'
+                expired: 'Import expired'
+            audit:
+                consulted: 'Audit log viewed'
+        identity:
+            login:
+                succeeded: 'Sign-in succeeded'
+                failed: 'Sign-in failed'
+                blocked: 'Sign-in blocked (too many attempts)'
+                second_factor_succeeded: 'Second step passed'
+                second_factor_failed: 'Second step failed'
+            mfa:
+                enrollment_started: 'Two-step verification setup started'
+                enabled: 'Two-step verification enabled'
+                disabled: 'Two-step verification disabled'
+                backup_codes_regenerated: 'Backup codes regenerated'
+                access_refused: 'Access refused (two-step verification required)'
+            user:
+                registered: 'Registration'
+                email_verified: 'Email address verified'
+                password_set: 'Password set'
+                password_changed: 'Password changed'
+                password_reset_requested: 'Password reset requested'
+                password_reset: 'Password reset'
+                email_change_requested: 'Email change requested'
+                email_changed: 'Email address changed'
+                profile_updated: 'Profile updated'
+                closed: 'Account closed'
+            organization:
+                created: 'Organization created'
+            invitation:
+                sent: 'Invitation sent'
+                accepted: 'Invitation accepted'
+                revoked: 'Invitation revoked'
+            member:
+                role_changed: 'Member role changed'
+                removed: 'Member removed from the organization'
+                left: 'Member left the organization'
+        property:
+            listing:
+                created: 'Listing created'
+                updated: 'Listing updated'
+                price_changed: 'Price changed'
+                duplicated: 'Listing duplicated'
+                submit: 'Listing submitted'
+                start_moderation: 'Moderation started'
+                publish: 'Listing published'
+                request_correction: 'Correction requested'
+                reject: 'Listing rejected'
+                resubmit: 'Listing resubmitted'
+                suspend: 'Listing suspended'
+                reactivate: 'Listing reactivated'
+                reserve: 'Listing reserved'
+                release_reservation: 'Reservation released'
+                cancel_reservation: 'Reservation cancelled'
+                mark_sold: 'Listing marked as sold'
+                mark_rented: 'Listing marked as rented'
+                expire: 'Listing expired'
+                renew: 'Listing renewed'
+                archive: 'Listing archived'
+                restore: 'Listing restored'
+                delete: 'Listing deleted'
+            property:
+                created: 'Property created'
+                updated: 'Property updated'
+            media:
+                added: 'Photo added'
+                deleted: 'Photo deleted'
+                reordered: 'Photos reordered'
+                primary_changed: 'Main photo changed'
+                caption_changed: 'Photo caption changed'
+        shared:
+            write:
+                throttled: 'Write throttled (quota reached)'

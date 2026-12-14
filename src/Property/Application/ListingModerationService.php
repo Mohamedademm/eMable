@@ -15,6 +15,7 @@ use App\Property\Domain\ListingCompleteness;
 use App\Property\Domain\ListingStatus;
 use App\Property\Domain\ListingTransition;
 use App\Property\Infrastructure\Doctrine\Repository\ListingRepository;
+use App\Property\Media\Infrastructure\Doctrine\ListingMediaRepository;
 use App\Shared\Infrastructure\Doctrine\OrganizationFilterControl;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -29,6 +30,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - refuse la moderation de SA propre annonce (garde de domaine, avant meme le Voter : erreur metier lisible) ;
  * - refuse une decision prise sur une version perimee de l'annonce : le jeton de version affiche au moderateur est
  *   OBLIGATOIRE pour toute action (prise en charge comprise), jamais optionnel (L3-b) ;
+ * - refuse de PUBLIER une annonce incomplete (meme regle que la soumission, photo comprise : ListingCompleteness) : une
+ *   annonce qui perd sa photo ou son contact apres la soumission ne devient jamais publique (property.listing.incomplete) ;
  * - controle le motif (obligatoire pour rejet / correction / suspension : 10 a 2 000 caracteres, texte brut, sans lien externe,
  *   meme detection que la completude des annonces) ;
  * - emet ListingDecided DANS la transaction de la decision (notification in-app ecrite avec elle, e-mail mis en file APRES
@@ -63,6 +66,7 @@ final class ListingModerationService
         private readonly EventDispatcherInterface $events,
         private readonly ClockInterface $clock,
         private readonly OrganizationFilterControl $filterControl,
+        private readonly ListingMediaRepository $media,
     ) {
     }
 
@@ -219,6 +223,9 @@ final class ListingModerationService
         if (!\in_array($listing->getStatus(), $transition->sources(), true)) {
             throw PropertyError::transitionForbidden($listing->getStatus()->value, $transition->value);
         }
+        if (ListingTransition::Publish === $transition) {
+            $this->assertPublishable($listing);
+        }
 
         $decision = ListingDecision::fromTransition($transition);
         $recipientIds = null === $decision ? [] : $this->recipientIds($listing);
@@ -258,6 +265,19 @@ final class ListingModerationService
         // Decision VALIDEE : l'e-mail est mis en file apres coup (un ecouteur d'ici ne peut plus la defaire).
         if ($event instanceof ListingDecided) {
             $this->events->dispatch($event, ListingDecided::COMMITTED);
+        }
+    }
+
+    /**
+     * Completude exigee pour publier : celle de la soumission (au moins une photo comprise), recalculee sur l'etat ACTUEL.
+     *
+     * @throws PropertyError property.listing.incomplete (champs manquants en parametre)
+     */
+    private function assertPublishable(Listing $listing): void
+    {
+        $missing = ListingCompleteness::missingFields($listing, $this->media->countFor($listing), true);
+        if ([] !== $missing) {
+            throw PropertyError::incomplete(...$missing);
         }
     }
 

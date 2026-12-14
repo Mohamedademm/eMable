@@ -137,6 +137,10 @@ property:
         duplicate: 'Une annonce identique existe déjà chez le même propriétaire. Modifiez le bien ou le prix, ou archivez l’autre annonce.'
         active_exists: 'Ce bien a déjà une annonce active pour cette transaction.'
         concurrent_modification: 'L’annonce a été modifiée entre-temps. Rechargez la page et recommencez.'
+    moderation:
+        own_listing: 'Vous ne pouvez pas modérer votre propre annonce.'
+        reason_length: 'Le motif doit comporter entre {min} et {max} caractères.'
+        reason_links: 'Le motif ne peut contenir ni lien, ni caractère de contrôle du sens d’écriture.'
     price:
         invalid: 'Le prix est incohérent : un prix fixe exige un montant positif, et une location une période.'
     location:
@@ -550,6 +554,7 @@ account:
         organizations: 'Agences'
         listings: 'Mes annonces'
         logout: 'Se déconnecter'
+        admin: 'Administration'
     field:
         display_name: 'Nom affiché'
         locale: 'Langue de l’interface et des e-mails'
@@ -586,6 +591,7 @@ account:
         submit: 'Fermer définitivement mon compte'
         done: 'Votre compte a été fermé et vos informations personnelles ont été effacées.'
         last_owner: 'Vous êtes le dernier propriétaire d’une agence. Désignez un autre propriétaire avant de fermer votre compte.'
+        last_super_admin: 'Vous êtes le dernier super-administrateur actif. Désignez-en un autre avant de fermer votre compte.'
 
 # ---------- Agences (organisations) ----------
 org:
@@ -683,6 +689,580 @@ email:
         cta: 'Voir l’invitation'
         expires: 'Cette invitation expire le {date} (UTC).'
         ignore: 'Si vous ne connaissez pas cette agence, ignorez cet e-mail.'
+    moderation:
+        cta: 'Voir mes annonces'
+        reason_label: 'Motif indiqué par le modérateur'
+        reference_label: 'Référence de l’annonce :'
+        published:
+            subject: 'Votre annonce est publiée'
+            intro: 'Bonne nouvelle : notre équipe a relu votre annonce, elle est maintenant visible du public.'
+        correction_requested:
+            subject: 'Votre annonce doit être corrigée'
+            intro: 'Notre équipe a relu votre annonce et demande quelques corrections avant de la publier. Modifiez-la, puis soumettez-la de nouveau.'
+        rejected:
+            subject: 'Votre annonce a été rejetée'
+            intro: 'Après relecture, notre équipe ne peut pas publier votre annonce. Le motif est indiqué ci-dessous.'
+        suspended:
+            subject: 'Votre annonce a été suspendue'
+            intro: 'Votre annonce n’est plus visible du public. Le motif est indiqué ci-dessous.'
+    admin_mfa_reset:
+        subject: 'La validation en deux étapes de votre compte a été réinitialisée'
+        intro: 'Un administrateur d’eMable a supprimé la validation en deux étapes de votre compte.'
+        next_step: 'À votre prochaine connexion, vous devrez la configurer de nouveau pour continuer à utiliser votre compte.'
+        not_you: 'Si vous ne vous attendiez pas à ce changement, changez votre mot de passe sans attendre.'
 
 form:
     csrf_invalid: 'Le formulaire a expiré. Rechargez la page et réessayez.'
+
+# ---------- Back-office (Lot 3) ----------
+admin:
+    title: 'Administration'
+    nav:
+        label: 'Navigation de l’administration'
+        home: 'Accueil'
+        dashboard: 'Tableau de bord'
+        moderation: 'Modération'
+        users: 'Utilisateurs'
+        referentials: 'Délégations (import)'
+        flags: 'Fonctionnalités'
+        settings: 'Paramètres'
+        audit: 'Journal d’audit'
+    home:
+        title: 'Administration eMable'
+        intro: 'Choisissez une section dans le menu : modération des annonces, comptes, référentiels, paramètres ou journal d’audit.'
+    dashboard:
+        title: 'Tableau de bord'
+        window: 'Indicateurs calculés sur les {days, plural, one {# dernier jour} other {# derniers jours}}.'
+        listings: 'Annonces'
+        moderation: 'Modération'
+        users: 'Comptes'
+        later: 'Indicateurs à venir'
+        no_data: 'Pas encore de données'
+        unavailable: 'Non disponible'
+        col:
+            status: 'Statut'
+            count: 'Nombre'
+        kpi:
+            active_listings: 'Annonces actives'
+            essentials: 'Annonces complètes (essentiels renseignés)'
+            publication_decisions: 'Annonces publiées'
+            publication_median: 'Délai de publication (médiane)'
+            publication_p90: 'Délai de publication (90e centile)'
+            moderation_decisions: 'Décisions de modération'
+            moderation_median: 'Délai de décision (médiane)'
+            moderation_p90: 'Délai de décision (90e centile)'
+            active_accounts: 'Comptes actifs'
+            active_users_30d: 'Utilisateurs connectés (30 jours)'
+            pending_accounts: 'Comptes en attente de confirmation'
+            suspended_accounts: 'Comptes suspendus'
+            qualified_leads: 'Contacts qualifiés'
+            visit_conversion: 'Conversion en visites'
+            transaction_conversion: 'Conversion en transactions'
+    moderation:
+        queue:
+            title: 'File de modération'
+            caption: 'Annonces en attente de modération, des plus anciennes aux plus récentes'
+            count: '{count, plural, =0 {Aucune annonce à modérer} one {# annonce à modérer} other {# annonces à modérer}}'
+            empty: 'Aucune annonce en attente de modération.'
+            empty_filtered: 'Aucune annonce ne correspond à ces filtres.'
+        find:
+            label: 'Aller à une annonce par sa référence'
+            submit: 'Ouvrir'
+            not_found: 'Aucune annonce ne porte cette référence.'
+        filter:
+            status: 'Statut'
+            type: 'Type de bien'
+            city: 'Ville'
+            older_than_days: 'En attente depuis (jours)'
+            sort: 'Tri'
+            any: 'Tous'
+            submit: 'Filtrer'
+            reset: 'Réinitialiser les filtres'
+        sort:
+            oldest: 'Plus anciennes d’abord'
+            newest: 'Plus récentes d’abord'
+        column:
+            reference: 'Référence'
+            title: 'Titre'
+            type: 'Type'
+            city: 'Ville'
+            status: 'Statut'
+            submitted: 'Soumise le'
+            age: 'Ancienneté'
+            actions: 'Action'
+        age_days: '{days, plural, =0 {Aujourd’hui} one {# jour} other {# jours}}'
+        pagination:
+            label: 'Pagination de la file'
+            page: 'Page {page} sur {pages}'
+            prev: 'Page précédente'
+            next: 'Page suivante'
+        action:
+            open: 'Examiner'
+            take_over: 'Prendre en charge'
+            publish: 'Publier'
+            request_correction: 'Demander une correction'
+            reject: 'Rejeter'
+            suspend: 'Suspendre'
+            reactivate: 'Réactiver'
+        confirm:
+            take_over: 'Prendre en charge l’annonce {reference} ?'
+            publish: 'Publier l’annonce {reference} ? Elle sera visible du public.'
+            request_correction: 'Renvoyer l’annonce {reference} à son auteur pour correction ?'
+            reject: 'Rejeter l’annonce {reference} ? L’auteur sera prévenu avec votre motif.'
+            suspend: 'Suspendre l’annonce {reference} ? Elle ne sera plus visible du public.'
+            reactivate: 'Réactiver l’annonce {reference} ?'
+        reason:
+            label:
+                request_correction: 'Corrections demandées (obligatoire, 10 caractères au moins)'
+                reject: 'Motif du rejet (obligatoire, 10 caractères au moins)'
+                suspend: 'Motif de la suspension (obligatoire, 10 caractères au moins)'
+        flash:
+            take_over: 'Annonce prise en charge.'
+            publish: 'Annonce publiée.'
+            request_correction: 'Correction demandée : l’auteur a été prévenu.'
+            reject: 'Annonce rejetée : l’auteur a été prévenu.'
+            suspend: 'Annonce suspendue.'
+            reactivate: 'Annonce réactivée.'
+        review:
+            back: 'Retour à la file'
+            reason: 'Dernier motif'
+            details: 'Détails de l’annonce'
+            operation: 'Opération'
+            price: 'Prix'
+            address: 'Adresse'
+            living_area: 'Surface habitable'
+            land_area: 'Surface du terrain'
+            rooms: 'Pièces'
+            bedrooms: 'Chambres'
+            bathrooms: 'Salles de bains'
+            owner: 'Propriétaire'
+            contact: 'Contact'
+            description: 'Description'
+            photos: 'Photos'
+            no_photo: 'Aucune photo.'
+            photo_alt: 'Photo {position}'
+            primary_photo: 'Photo principale'
+            checks: 'Contrôles avant décision'
+            history: 'Historique'
+            history_caption: 'Historique des changements d’état de l’annonce'
+            actions: 'Décision'
+            no_action: 'Aucune décision n’est possible dans l’état actuel de l’annonce.'
+            jump: 'Aller directement à'
+            jump_checks: 'Contrôles'
+            jump_actions: 'Décision'
+            publish_blocked: 'Publication impossible : la fiche est incomplète. Demandez une correction à l’auteur.'
+        check:
+            complete_ok: 'Annonce complète : tous les champs obligatoires sont renseignés.'
+            complete_ko: 'Annonce incomplète. Champs à corriger :'
+            field:
+                title: 'Titre'
+                description: 'Description'
+                external_links: 'Lien externe dans le texte'
+                area: 'Surface'
+                rooms: 'Nombre de pièces'
+                type: 'Type de bien'
+                owner: 'Propriétaire'
+                contact: 'Contact'
+                media: 'Photo'
+            links_ok: 'Aucun lien externe détecté dans les textes.'
+            links_ko: 'Un lien externe a été détecté dans les textes.'
+            duplicates_ok: 'Aucun doublon probable.'
+            duplicates_ko: 'Doublons probables :'
+        history:
+            time: 'Date'
+            transition: 'Changement d’état'
+            actor: 'Auteur'
+            reason: 'Motif'
+            user: 'Utilisateur'
+            system: 'Système'
+    users:
+        title: 'Utilisateurs'
+        count: '{count, plural, =0 {Aucun compte} one {# compte} other {# comptes}}'
+        empty: 'Aucun compte ne correspond à ces critères.'
+        filter:
+            query: 'Rechercher (nom ou adresse e-mail)'
+            role: 'Rôle'
+            status: 'Statut'
+            any: 'Tous'
+            apply: 'Filtrer'
+        col:
+            name: 'Nom'
+            email: 'Adresse e-mail'
+            roles: 'Rôles'
+            status: 'Statut'
+            mfa: 'Validation en deux étapes'
+            created: 'Créé le'
+            locale: 'Langue'
+        status:
+            active: 'Actif'
+            pending: 'En attente de confirmation'
+            suspended: 'Suspendu'
+            closed: 'Fermé'
+        mfa:
+            enabled: 'Activé'
+            disabled: 'Désactivé'
+        role:
+            none: 'Aucun rôle d’administration'
+        pagination: 'Pagination des comptes'
+        prev: 'Page précédente'
+        next: 'Page suivante'
+        show:
+            title: 'Détails du compte'
+        back: 'Retour aux utilisateurs'
+        self_notice: 'Ceci est votre propre compte : vous ne pouvez pas le suspendre ni modifier votre rôle.'
+        actions: 'Actions sur le compte'
+        action:
+            suspend: 'Suspendre le compte'
+            reinstate: 'Rétablir le compte'
+            password_reset: 'Envoyer un lien de réinitialisation du mot de passe'
+            change_role: 'Changer le rôle'
+            mfa_reset: 'Réinitialiser la validation en deux étapes'
+        field:
+            reason: 'Motif (facultatif, 500 caractères au plus)'
+            role: 'Rôle d’administration'
+        roles_actions: 'Rôle d’administration'
+        history: 'Historique des actions'
+        history_empty: 'Aucune action d’administration enregistrée sur ce compte.'
+        back_to_user: 'Retour au compte'
+        mfa_reset:
+            title: 'Réinitialiser la validation en deux étapes'
+            warning: 'La validation en deux étapes du compte {email} sera supprimée et l’utilisateur sera prévenu par e-mail. À la prochaine connexion, il devra la configurer de nouveau.'
+            type_email: 'Saisissez l’adresse e-mail du compte pour confirmer'
+            submit: 'Réinitialiser la validation en deux étapes'
+        error:
+            forbidden: 'Vous n’avez pas le droit d’effectuer cette action.'
+            self_action: 'Vous ne pouvez pas appliquer cette action à votre propre compte.'
+            super_admin_protected: 'Seul un super-administrateur peut agir sur un super-administrateur.'
+            last_super_admin: 'Le dernier super-administrateur actif ne peut être ni suspendu ni rétrogradé.'
+            account_closed: 'Ce compte est fermé : aucune action n’est possible.'
+            not_verified: 'Un rôle d’administration exige un compte dont l’adresse e-mail est confirmée.'
+            unknown_role: 'Ce rôle d’administration n’existe pas.'
+            confirmation_mismatch: 'L’adresse saisie ne correspond pas à celle du compte.'
+            no_second_factor: 'Ce compte n’a pas de validation en deux étapes à réinitialiser.'
+            reset_throttled: 'Trop de réinitialisations pour ce compte. Réessayez plus tard.'
+            reason_invalid: 'Le motif est trop long (500 caractères au plus).'
+        flash:
+            suspended: 'Compte suspendu : ses sessions sont fermées.'
+            reinstated: 'Compte rétabli.'
+            password_reset_sent: 'Lien de réinitialisation envoyé.'
+            role_changed: 'Rôle modifié.'
+            mfa_reset: 'Validation en deux étapes réinitialisée : l’utilisateur a été prévenu par e-mail.'
+        confirm:
+            suspend: 'Suspendre le compte {email} ? La personne ne pourra plus se connecter et ses sessions seront fermées.'
+        history_by: 'par {actor}'
+    referentials:
+        title: 'Import des délégations'
+        intro: 'Importez un fichier CSV (UTF-8, {max_rows, number} lignes et {max_bytes, number} octets au plus). Vous verrez un aperçu avant que quoi que ce soit ne soit enregistré.'
+        upload: 'Envoyer un fichier'
+        format: 'Colonnes attendues, dans cet ordre :'
+        field:
+            file: 'Fichier CSV'
+        action:
+            preview: 'Voir l’aperçu'
+            confirm: 'Confirmer l’import'
+            cancel: 'Annuler l’import'
+            report: 'Télécharger le rapport d’erreurs (CSV)'
+        batches: 'Imports récents'
+        batches_empty: 'Aucun import pour le moment.'
+        batch:
+            title: 'Détail de l’import'
+        back: 'Retour aux imports'
+        status:
+            previewed: 'Aperçu prêt'
+            invalid: 'Refusé'
+            applied: 'Appliqué'
+            cancelled: 'Annulé'
+        col:
+            file: 'Fichier'
+            status: 'Statut'
+            rows: 'Lignes'
+            errors: 'Erreurs'
+            date: 'Date'
+            line: 'Ligne'
+            field: 'Champ'
+            error: 'Erreur'
+            value: 'Valeur'
+            effect: 'Effet'
+        count:
+            new: 'Nouvelles'
+            updated: 'Modifiées'
+            unchanged: 'Inchangées'
+        ready: 'Le fichier est valide. Rien n’est encore enregistré : confirmez pour appliquer ces changements, ou annulez.'
+        refused: 'Le fichier est refusé : corrigez les erreurs ci-dessous puis envoyez-le de nouveau. Rien n’a été enregistré.'
+        sample: 'Aperçu des premières lignes'
+        effect:
+            new: 'Nouvelle'
+            updated: 'Modifiée'
+            unchanged: 'Inchangée'
+        errors: 'Erreurs détectées'
+        errors_truncated: 'Seules les {shown, number} premières erreurs sur {total, number} sont affichées. Téléchargez le rapport pour les voir toutes.'
+        error:
+            no_file: 'Choisissez un fichier CSV à envoyer.'
+            not_confirmable: 'Cet import ne peut plus être confirmé ou annulé.'
+            stale: 'Les référentiels ont changé depuis l’aperçu. Envoyez de nouveau le fichier pour obtenir un aperçu à jour.'
+            quota: 'Trop d’imports récents. Réessayez dans quelques minutes.'
+            file:
+                binary: 'Ce fichier n’est pas un fichier texte.'
+                header_mismatch: 'La première ligne ne correspond pas aux colonnes attendues.'
+                too_many_rows: 'Le fichier contient trop de lignes.'
+                no_rows: 'Le fichier ne contient aucune ligne de données.'
+                too_large: 'Le fichier est trop volumineux.'
+                empty: 'Le fichier est vide.'
+                upload_failed: 'Le fichier n’a pas pu être reçu. Réessayez.'
+                bad_extension: 'Seuls les fichiers .csv sont acceptés.'
+            row:
+                blank_line: 'Ligne vide.'
+                column_count: 'Nombre de colonnes incorrect.'
+                invalid_characters: 'Caractères non autorisés.'
+                invalid_code: 'Code invalide.'
+                unknown_region: 'Gouvernorat inconnu.'
+                duplicate_code: 'Code en double dans le fichier.'
+                missing_name: 'Nom manquant.'
+                formula_prefix: 'Le nom ne peut pas commencer par =, +, -, @ ni par une tabulation.'
+                name_too_long: 'Nom trop long.'
+                region_mismatch: 'La délégation n’appartient pas à ce gouvernorat.'
+                id_collision: 'Ce code est déjà utilisé par une autre entrée.'
+                line_too_long: 'Ligne trop longue.'
+                invalid_encoding: 'Encodage invalide : le fichier doit être en UTF-8.'
+            report:
+                truncated: 'Rapport tronqué : toutes les erreurs ne sont pas listées.'
+        flash:
+            applied: 'Import appliqué.'
+            cancelled: 'Import annulé : rien n’a été enregistré.'
+    flags:
+        title: 'Fonctionnalités'
+        intro: 'Un drapeau active ou masque un module de la plateforme. Il n’ouvre aucun accès : les droits restent contrôlés séparément.'
+        key:
+            monetization: 'Monétisation'
+            cms: 'Gestion de contenu'
+            crm: 'Relation client'
+            communication: 'Communication'
+        scope:
+            global: 'Partout'
+            role: 'Rôle'
+            organization: 'Agence'
+            country: 'Pays'
+        state:
+            enabled: 'Activée'
+            disabled: 'Désactivée'
+        field:
+            scope: 'Portée'
+            scope_value: 'Valeur de la portée (laisser vide pour « Partout »)'
+            enabled: 'État'
+        action:
+            save: 'Enregistrer'
+            save_named: 'Enregistrer la fonctionnalité « {name} »'
+        saved: 'Fonctionnalité mise à jour.'
+        error:
+            invalid_scope: 'La portée de « ⁨{name}⁩ » est invalide. Vérifiez sa valeur : rôle (ROLE_X), agence (UUID), pays (2 lettres) ou rien pour « Partout ».'
+            unknown_key: 'Cette fonctionnalité n’existe pas.'
+        scope_value_hint: 'Formats : rôle ROLE_X (ex. ROLE_ADMIN), agence UUID, pays code à 2 lettres (ex. TN), partout : laisser vide.'
+    settings:
+        title: 'Paramètres'
+        intro: 'Ces valeurs s’appliquent à toute la plateforme. Chaque modification est enregistrée dans le journal d’audit.'
+        default_value: 'Valeur par défaut'
+        action:
+            save: 'Enregistrer'
+            save_named: 'Enregistrer le paramètre « {name} »'
+        saved: 'Paramètre enregistré.'
+        key:
+            app:
+                default_locale: 'Langue par défaut'
+            listing:
+                expiry_days: 'Durée de publication d’une annonce (jours)'
+            media:
+                max_photos: 'Nombre maximal de photos par annonce'
+                max_photo_bytes: 'Taille maximale d’une photo (octets)'
+            mail:
+                sender_address: 'Adresse d’expédition des e-mails'
+            quota:
+                draft_write_per_hour: 'Enregistrements de brouillon par heure et par utilisateur'
+                photo_upload_per_10_minutes: 'Envois de photos par 10 minutes et par utilisateur'
+                owner_lifecycle_per_hour: 'Actions sur les annonces par heure et par utilisateur'
+            audit:
+                retention_days: 'Conservation du journal d’audit (jours)'
+        error:
+            invalid_value: 'La valeur de « ⁨{name}⁩ » n’est pas valide.'
+            out_of_range: 'La valeur de « ⁨{name}⁩ » doit être comprise entre {min} et {max}.'
+            unknown_key: 'Ce paramètre n’existe pas.'
+        range: 'Valeur entre {min} et {max}.'
+    audit:
+        title: 'Journal d’audit'
+        caption: 'Événements enregistrés, du plus récent au plus ancien'
+        empty: 'Aucun événement ne correspond à ces filtres.'
+        next: 'Événements plus anciens'
+        action:
+            filter: 'Filtrer'
+        filter:
+            actor: 'Auteur (identifiant)'
+            action: 'Action'
+            from: 'Du'
+            until: 'Au'
+            outcome: 'Résultat'
+            subject_type: 'Type d’objet'
+            subject_id: 'Identifiant de l’objet'
+        outcome:
+            any: 'Tous'
+            success: 'Réussi'
+            failure: 'Échoué'
+        column:
+            time: 'Date (UTC)'
+            actor: 'Auteur'
+            action: 'Action'
+            subject: 'Objet'
+            context: 'Détails'
+            ip: 'Adresse IP'
+        error:
+            actor: 'L’identifiant de l’auteur est invalide.'
+            from: 'La date de début est invalide.'
+            until: 'La date de fin est invalide.'
+            outcome: 'Le résultat choisi est invalide.'
+            cursor: 'La page demandée est invalide.'
+    duration:
+        under_minute: 'moins d’1 min'
+        minutes: '{minutes} min'
+        hours: '{hours} h'
+        hours_minutes: '{hours} h {minutes} min'
+    unit:
+        area: '{area, number} m²'
+    role:
+        moderator: 'Modérateur'
+        support: 'Support'
+        admin: 'Administrateur'
+        super_admin: 'Super-administrateur'
+
+# ---------- Notifications (Lot 3) ----------
+notification:
+    title: 'Notifications'
+    badge: 'Notifications'
+    unread_label: '{count, plural, one {# notification non lue} other {# notifications non lues}}'
+    empty: 'Vous n’avez aucune notification.'
+    mark_read: 'Marquer comme lue'
+    mark_all_read: 'Tout marquer comme lu'
+    previous: 'Précédent'
+    next: 'Suivant'
+    pagination: 'Pagination des notifications'
+    reason_label: 'Motif indiqué par le modérateur'
+    state_read: 'Lue'
+    state_unread: 'Non lue'
+    view_listings: 'Voir mes annonces'
+    listing:
+        published: 'Votre annonce {reference} est publiée.'
+        correction_requested: 'Votre annonce {reference} doit être corrigée avant d’être publiée.'
+        rejected: 'Votre annonce {reference} a été rejetée.'
+        suspended: 'Votre annonce {reference} a été suspendue.'
+    flash:
+        read: 'Notification marquée comme lue.'
+        read_all: 'Toutes les notifications sont marquées comme lues.'
+    mark_read_named: 'Marquer comme lue : notification {reference}'
+
+# ---------- 3.D ----------
+http_error:
+    code: 'Erreur {code}'
+    home: 'Retour à l’accueil'
+    forbidden:
+        title: 'Accès refusé'
+        text: 'Vous n’avez pas l’autorisation d’ouvrir cette page. Si vous pensez qu’il s’agit d’une erreur, contactez un administrateur.'
+    not_found:
+        title: 'Page introuvable'
+        text: 'La page demandée n’existe pas ou a été déplacée. Vérifiez l’adresse ou revenez à l’accueil.'
+    server:
+        title: 'Un problème est survenu'
+        text: 'Une erreur est survenue de notre côté. Réessayez dans quelques instants. Si le problème continue, revenez un peu plus tard.'
+    other:
+        title: 'Page indisponible'
+        text: 'Cette page n’a pas pu s’afficher. Revenez à l’accueil, puis réessayez.'
+
+# ---------- 3.D ----------
+audit:
+    event:
+        admin:
+            user:
+                suspended: 'Compte suspendu'
+                reinstated: 'Compte rétabli'
+                role_changed: 'Rôle du compte modifié'
+                password_reset_sent: 'Lien de réinitialisation du mot de passe envoyé'
+                mfa_reset: 'Validation en deux étapes réinitialisée'
+            setting:
+                changed: 'Paramètre modifié'
+            flag:
+                changed: 'Fonctionnalité modifiée'
+            mfa:
+                access_refused: 'Accès à l’administration refusé (validation en deux étapes requise)'
+            import:
+                previewed: 'Import : aperçu généré'
+                applied: 'Import appliqué'
+                cancelled: 'Import annulé'
+                expired: 'Import expiré'
+            audit:
+                consulted: 'Journal d’audit consulté'
+        identity:
+            login:
+                succeeded: 'Connexion réussie'
+                failed: 'Échec de connexion'
+                blocked: 'Connexion bloquée (trop de tentatives)'
+                second_factor_succeeded: 'Deuxième étape validée'
+                second_factor_failed: 'Deuxième étape échouée'
+            mfa:
+                enrollment_started: 'Configuration de la validation en deux étapes commencée'
+                enabled: 'Validation en deux étapes activée'
+                disabled: 'Validation en deux étapes désactivée'
+                backup_codes_regenerated: 'Codes de secours régénérés'
+                access_refused: 'Accès refusé (validation en deux étapes requise)'
+            user:
+                registered: 'Inscription'
+                email_verified: 'Adresse e-mail vérifiée'
+                password_set: 'Mot de passe défini'
+                password_changed: 'Mot de passe modifié'
+                password_reset_requested: 'Réinitialisation du mot de passe demandée'
+                password_reset: 'Mot de passe réinitialisé'
+                email_change_requested: 'Changement d’adresse e-mail demandé'
+                email_changed: 'Adresse e-mail modifiée'
+                profile_updated: 'Profil mis à jour'
+                closed: 'Compte fermé'
+            organization:
+                created: 'Agence créée'
+            invitation:
+                sent: 'Invitation envoyée'
+                accepted: 'Invitation acceptée'
+                revoked: 'Invitation révoquée'
+            member:
+                role_changed: 'Rôle d’un membre modifié'
+                removed: 'Membre retiré de l’agence'
+                left: 'Départ d’un membre de l’agence'
+        property:
+            listing:
+                created: 'Annonce créée'
+                updated: 'Annonce modifiée'
+                price_changed: 'Prix modifié'
+                duplicated: 'Annonce dupliquée'
+                submit: 'Annonce soumise'
+                start_moderation: 'Modération commencée'
+                publish: 'Annonce publiée'
+                request_correction: 'Correction demandée'
+                reject: 'Annonce rejetée'
+                resubmit: 'Annonce soumise à nouveau'
+                suspend: 'Annonce suspendue'
+                reactivate: 'Annonce réactivée'
+                reserve: 'Annonce réservée'
+                release_reservation: 'Réservation levée'
+                cancel_reservation: 'Réservation annulée'
+                mark_sold: 'Annonce marquée comme vendue'
+                mark_rented: 'Annonce marquée comme louée'
+                expire: 'Annonce expirée'
+                renew: 'Annonce renouvelée'
+                archive: 'Annonce archivée'
+                restore: 'Annonce restaurée'
+                delete: 'Annonce supprimée'
+            property:
+                created: 'Bien créé'
+                updated: 'Bien modifié'
+            media:
+                added: 'Photo ajoutée'
+                deleted: 'Photo supprimée'
+                reordered: 'Photos réordonnées'
+                primary_changed: 'Photo principale changée'
+                caption_changed: 'Légende de photo modifiée'
+        shared:
+            write:
+                throttled: 'Écriture limitée (quota atteint)'

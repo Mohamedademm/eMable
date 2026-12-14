@@ -1,0 +1,2 @@
+{# Autres erreurs : 5xx (probleme de notre cote) ou autre 4xx (page indisponible). Aucun detail technique n'est affiche. #}
+{{- include('@Twig/Exception/_http_error.html.twig', {kind: status_code >= 500 ? 'server' : 'other', code: status_code}) -}}

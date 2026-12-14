@@ -1,45 +1,62 @@
-{# Import des delegations (L3-h) : depot du fichier puis apercu. Fonctionnel, sans style ni script en ligne. #}
+{# Import des delegations (L3-h, mise en forme 3.D) : depot du fichier puis apercu. Sans style ni script en ligne.
+   Liste des lots : tableau empile sous 768 px (data-label + roles ARIA). #}
 {% extends 'admin/_layout/base.html.twig' %}
 
 {% block admin_title %}{{ 'admin.referentials.title'|trans }}{% endblock %}
 
 {% block admin_content %}
-    <h1 id="admin-import-title">{{ 'admin.referentials.title'|trans }}</h1>
-    <p>{{ 'admin.referentials.intro'|trans({max_rows: maxRows, max_bytes: maxBytes}) }}</p>
-    <p>{{ 'admin.referentials.format'|trans }} <code id="admin-import-header">{{ header|join(',') }}</code></p>
+    <header class="admin-head">
+        <h1 id="admin-import-title">{{ 'admin.referentials.title'|trans }}</h1>
+        <p class="admin-head__lead">{{ 'admin.referentials.intro'|trans({max_rows: maxRows, max_bytes: maxBytes}) }}</p>
+    </header>
 
-    <form method="post" action="{{ path('admin_import_upload') }}" enctype="multipart/form-data" id="form-import-upload">
-        <input type="hidden" name="_token" value="{{ csrf_token(uploadTokenId) }}">
-        <label for="import-file">{{ 'admin.referentials.field.file'|trans }}</label>
-        <input id="import-file" name="file" type="file" accept=".csv,text/csv" required>
-        <button type="submit">{{ 'admin.referentials.action.preview'|trans }}</button>
-    </form>
+    <section class="panel" aria-labelledby="admin-import-upload-title">
+        <h2 id="admin-import-upload-title">{{ 'admin.referentials.upload'|trans }}</h2>
+        <p>{{ 'admin.referentials.format'|trans }} <code class="code-chip" id="admin-import-header" dir="ltr">{{ header|join(',') }}</code></p>
+        <form class="admin-form" method="post" action="{{ path('admin_import_upload') }}" enctype="multipart/form-data" id="form-import-upload">
+            <input type="hidden" name="_token" value="{{ csrf_token(uploadTokenId) }}">
+            <div class="field">
+                <label class="field__label" for="import-file">{{ 'admin.referentials.field.file'|trans }}</label>
+                <input class="input" id="import-file" name="file" type="file" accept=".csv,text/csv" required>
+            </div>
+            <div class="admin-form__actions">
+                <button class="btn btn--primary" type="submit">{{ 'admin.referentials.action.preview'|trans }}</button>
+            </div>
+        </form>
+    </section>
 
-    <h2 id="admin-import-list-title">{{ 'admin.referentials.batches'|trans }}</h2>
-    {% if batches is empty %}
-        <p id="admin-import-empty">{{ 'admin.referentials.batches_empty'|trans }}</p>
-    {% else %}
-        <table id="admin-import-batches">
-            <thead>
-                <tr>
-                    <th scope="col">{{ 'admin.referentials.col.file'|trans }}</th>
-                    <th scope="col">{{ 'admin.referentials.col.status'|trans }}</th>
-                    <th scope="col">{{ 'admin.referentials.col.rows'|trans }}</th>
-                    <th scope="col">{{ 'admin.referentials.col.errors'|trans }}</th>
-                    <th scope="col">{{ 'admin.referentials.col.date'|trans }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for batch in batches %}
-                    <tr id="batch-{{ batch.id }}" data-status="{{ batch.status.value }}">
-                        <td><a href="{{ path('admin_import_batch', {id: batch.id}) }}">{{ batch.fileName }}</a></td>
-                        <td>{{ ('admin.referentials.status.' ~ batch.status.value)|trans }}</td>
-                        <td>{{ batch.totalRows }}</td>
-                        <td>{{ batch.errorCount }}</td>
-                        <td>{{ batch.createdAt|date('Y-m-d H:i') }}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
+    <section class="stack" aria-labelledby="admin-import-list-title">
+        <h2 id="admin-import-list-title">{{ 'admin.referentials.batches'|trans }}</h2>
+        {% if batches is empty %}
+            <p class="empty-state" id="admin-import-empty">{{ 'admin.referentials.batches_empty'|trans }}</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="data-table data-table--stack" id="admin-import-batches" role="table">
+                    <caption class="visually-hidden">{{ 'admin.referentials.batches'|trans }}</caption>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader">{{ 'admin.referentials.col.file'|trans }}</th>
+                            <th scope="col" role="columnheader">{{ 'admin.referentials.col.status'|trans }}</th>
+                            <th scope="col" role="columnheader" class="data-table__num">{{ 'admin.referentials.col.rows'|trans }}</th>
+                            <th scope="col" role="columnheader" class="data-table__num">{{ 'admin.referentials.col.errors'|trans }}</th>
+                            <th scope="col" role="columnheader">{{ 'admin.referentials.col.date'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                        {% for batch in batches %}
+                            {% set tone = {previewed: 'pending', invalid: 'rejected', applied: 'published', cancelled: 'archived'}[batch.status.value]|default('draft') %}
+                            {% set icon = {previewed: 'pending', invalid: 'rejected', applied: 'published', cancelled: 'archived'}[batch.status.value]|default('info') %}
+                            <tr role="row" id="batch-{{ batch.id }}" data-status="{{ batch.status.value }}">
+                                <td role="cell" data-label="{{ 'admin.referentials.col.file'|trans }}"><a href="{{ path('admin_import_batch', {id: batch.id}) }}">{{ batch.fileName }}</a></td>
+                                <td role="cell" data-label="{{ 'admin.referentials.col.status'|trans }}"><span class="badge badge--{{ tone }}">{{ include('_partials/_icon.html.twig', {name: icon}) }}{{ ('admin.referentials.status.' ~ batch.status.value)|trans }}</span></td>
+                                <td role="cell" class="data-table__num" data-label="{{ 'admin.referentials.col.rows'|trans }}">{{ batch.totalRows }}</td>
+                                <td role="cell" class="data-table__num" data-label="{{ 'admin.referentials.col.errors'|trans }}">{{ batch.errorCount }}</td>
+                                <td role="cell" class="nowrap" data-label="{{ 'admin.referentials.col.date'|trans }}">{{ batch.createdAt|admin_datetime }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
 {% endblock %}

@@ -1,29 +1,53 @@
-{# Parametres (L3-i) : fonctionnel, sans style ni script en ligne. La valeur d'un parametre secret n'est jamais affichee. #}
+{# Parametres (L3-i, mise en forme 3.D) : sans style ni script en ligne. La valeur d'un parametre secret n'est jamais affichee
+   (meme apres une erreur). Erreur de saisie : reaffichage (422) avec l'erreur AU CHAMP (aria-invalid + aria-describedby),
+   le nom du parametre, la plage autorisee et la saisie conservee. #}
 {% extends 'admin/_layout/base.html.twig' %}
 
 {% block admin_title %}{{ 'admin.settings.title'|trans }}{% endblock %}
 
 {% block admin_content %}
-    <h1 id="admin-settings-title">{{ 'admin.settings.title'|trans }}</h1>
-    <p>{{ 'admin.settings.intro'|trans }}</p>
-    <ul role="list" id="admin-settings-list">
+    <header class="admin-head">
+        <h1 id="admin-settings-title">{{ 'admin.settings.title'|trans }}</h1>
+        <p class="admin-head__lead">{{ 'admin.settings.intro'|trans }}</p>
+    </header>
+
+    <ul role="list" id="admin-settings-list" class="item-list" data-controller="focus-error">
         {% for row in rows %}
             {% set definition = row.definition %}
             {% set field = 'value-' ~ definition.key|replace({'.': '-'}) %}
+            {% set label = definition.labelKey|trans %}
+            {% set invalid = form is not null and form.key == definition.key %}
+            {% set shown = invalid and not definition.secret ? form.value : row.display %}
+            {% set has_range = definition.type.value == 'int' and (definition.min is not null or definition.max is not null) %}
+            {# Description du champ, dans l'ordre de lecture : indication « valeur par defaut », plage autorisee, erreur. #}
+            {% set described = [] %}
+            {% if row.isDefault %}{% set described = described|merge([field ~ '-hint']) %}{% endif %}
+            {% if has_range %}{% set described = described|merge([field ~ '-range']) %}{% endif %}
+            {% if invalid %}{% set described = described|merge([field ~ '-error']) %}{% endif %}
             <li id="setting-{{ definition.key|replace({'.': '-'}) }}" data-setting="{{ definition.key }}" data-default="{{ row.isDefault ? '1' : '0' }}">
-                <form method="post" action="{{ path('admin_setting_set', {key: definition.key}) }}">
+                <form class="panel setting-form" method="post" action="{{ path('admin_setting_set', {key: definition.key}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token(row.csrfTokenId) }}">
-                    <label for="{{ field }}">{{ definition.labelKey|trans }} <code>{{ definition.key }}</code></label>
-                    {% if definition.secret %}
-                        <input id="{{ field }}" name="value" type="password" autocomplete="new-password" value="">
-                    {% elseif definition.type.value == 'enum' %}
-                        <select id="{{ field }}" name="value">
-                            {% for option in definition.options %}<option value="{{ option }}"{% if option == row.display %} selected{% endif %}>{{ option }}</option>{% endfor %}
-                        </select>
-                    {% else %}
-                        <input id="{{ field }}" name="value" type="{{ definition.type.value == 'int' ? 'number' : (definition.type.value == 'email' ? 'email' : 'text') }}" value="{{ row.display }}"{% if definition.min is not null %} min="{{ definition.min }}"{% endif %}{% if definition.max is not null %} max="{{ definition.max }}"{% endif %}>
-                    {% endif %}
-                    <button type="submit">{{ 'admin.settings.action.save'|trans }}</button>
+                    <div class="field{% if invalid %} field--invalid{% endif %}">
+                        <label class="field__label" for="{{ field }}">{{ label }} <code class="code-chip" dir="ltr">{{ definition.key }}</code></label>
+                        {% if definition.secret %}
+                            <input class="input" id="{{ field }}" name="value" type="password" autocomplete="new-password" value=""{% if invalid %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+                        {% elseif definition.type.value == 'enum' %}
+                            <select class="select" id="{{ field }}" name="value"{% if invalid %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+                                {% for option in definition.options %}<option value="{{ option }}"{% if option == shown %} selected{% endif %}>{{ option }}</option>{% endfor %}
+                            </select>
+                        {% else %}
+                            <input class="input" id="{{ field }}" name="value" type="{{ definition.type.value == 'int' ? 'number' : (definition.type.value == 'email' ? 'email' : 'text') }}" value="{{ shown }}"{% if definition.min is not null %} min="{{ definition.min }}"{% endif %}{% if definition.max is not null %} max="{{ definition.max }}"{% endif %}{% if definition.type.value == 'int' %} inputmode="numeric"{% endif %}{% if invalid %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+                        {% endif %}
+                        {% if row.isDefault %}<span class="field__hint" id="{{ field }}-hint">{{ 'admin.settings.default_value'|trans }}</span>{% endif %}
+                        {% if has_range %}<span class="field__hint" id="{{ field }}-range" data-min="{{ definition.min }}" data-max="{{ definition.max }}">{{ 'admin.settings.range'|trans({min: definition.min ?? 0, max: definition.max ?? 0}) }}</span>{% endif %}
+                        {% if invalid %}
+                            <p class="field__error" id="{{ field }}-error" role="alert" data-field-error="value" data-error-code="{{ form.error.errorCode }}">
+                                {{- include('_partials/_icon.html.twig', {name: 'error'}) -}}
+                                <span class="field__error-name">{{ label }}</span> <span>{{ form.error.errorCode|trans(form.error.parameters|merge({name: label})) }}</span>
+                            </p>
+                        {% endif %}
+                    </div>
+                    <button class="btn btn--primary" type="submit" aria-label="{{ 'admin.settings.action.save_named'|trans({name: label}) }}">{{ 'admin.settings.action.save'|trans }}</button>
                 </form>
             </li>
         {% endfor %}

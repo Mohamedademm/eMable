@@ -7,10 +7,10 @@
 
 {% block content %}
 <p id="decision-intro">{{ ('email.moderation.' ~ decision ~ '.intro')|trans }}</p>
-<p class="note">{{ 'email.moderation.reference_label'|trans }} <strong id="decision-reference">{{ reference }}</strong></p>
+<p class="note">{{ 'email.moderation.reference_label'|trans }} <strong class="ref" id="decision-reference" dir="ltr">{{ reference }}</strong></p>
 {% if reason is not null and reason != '' %}
 <p><strong>{{ 'email.moderation.reason_label'|trans }}</strong></p>
-<blockquote id="decision-reason">{{ reason|nl2br }}</blockquote>
+<blockquote id="decision-reason" dir="auto">{{ reason|nl2br }}</blockquote>
 {% endif %}
 <p><a class="button" href="{{ listings_url }}" id="decision-link">{{ 'email.moderation.cta'|trans }}</a></p>
 <p class="fallback">{{ 'email.link_fallback'|trans }}<br>

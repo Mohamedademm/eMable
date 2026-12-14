@@ -158,7 +158,7 @@ abstract class ModerationDatabaseTestCase extends PropertyDatabaseTestCase
             $container->get(ListingMediaRepository::class),
         );
 
-        return new ListingModerationService($transitions, $listings, $access, $em, $dispatcher, $clock, new OrganizationFilterControl($em));
+        return new ListingModerationService($transitions, $listings, $access, $em, $dispatcher, $clock, new OrganizationFilterControl($em), $container->get(ListingMediaRepository::class));
     }
 
     protected function secondEntityManager(): EntityManager

@@ -1,0 +1,47 @@
+{# Page d'erreur HTTP autonome (403, 404, 500 et autres), a la maniere de error429 : ni style ni script en ligne (CSP stricte ;
+   seul le petit script de theme porte le nonce de la requete), aucune information technique (ni trace, ni message d'exception,
+   ni chemin, ni version). Parametres : kind (forbidden | not_found | server | other), code (numero HTTP, affiche comme repere).
+   Langue : prefixe d'URL (/fr, /ar, /en) sinon langue de la requete, sinon francais ; arabe en RTL. #}
+{%- set req = app.request -%}
+{%- set segment = req ? (req.pathInfo|trim('/', 'left')|split('/')|first) : '' -%}
+{%- set candidate = segment in ['fr', 'ar', 'en'] ? segment : (req ? req.locale : 'fr') -%}
+{%- set locale = candidate in ['fr', 'ar', 'en'] ? candidate : 'fr' -%}
+{%- set home = (req ? req.basePath : '') ~ '/' ~ locale -%}
+{%- set nonce = csp_nonce() -%}
+{%- set title = ('http_error.' ~ kind ~ '.title')|trans({}, 'messages', locale) -%}
+<!DOCTYPE html>
+<html lang="{{ locale }}" dir="{{ locale == 'ar' ? 'rtl' : 'ltr' }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        <meta name="robots" content="noindex">
+        <title>{{ title }} - eMable</title>
+        {% if nonce %}
+        <script nonce="{{ nonce }}">
+            (function () {
+                var t = null;
+                try { t = localStorage.getItem('emable-theme'); } catch (e) {}
+                if (t !== 'dark' && t !== 'light') {
+                    t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            })();
+        </script>
+        {% endif %}
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    </head>
+    <body class="error-page">
+        <header class="error-page__bar">
+            <a class="error-page__brand" href="{{ home }}">eMable</a>
+        </header>
+        <main id="contenu" class="error-page__main" tabindex="-1">
+            <section class="error-card" aria-labelledby="error-title">
+                <p class="error-card__code"><span class="error-card__mark" aria-hidden="true"></span>{{ 'http_error.code'|trans({code: code}, 'messages', locale) }}</p>
+                <h1 id="error-title">{{ title }}</h1>
+                <p class="error-card__text">{{ ('http_error.' ~ kind ~ '.text')|trans({}, 'messages', locale) }}</p>
+                <a class="btn btn--primary" href="{{ home }}">{{ 'http_error.home'|trans({}, 'messages', locale) }}</a>
+            </section>
+        </main>
+    </body>
+</html>

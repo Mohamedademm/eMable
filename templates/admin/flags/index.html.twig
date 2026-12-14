@@ -1,38 +1,67 @@
-{# Drapeaux de fonctionnalite (L3-j) : fonctionnel, sans style ni script en ligne. Un drapeau masque un module, il n'ouvre aucun acces. #}
+{# Drapeaux de fonctionnalite (L3-j, mise en forme 3.D) : sans style ni script en ligne. Un drapeau masque un module, il
+   n'ouvre aucun acces. Etat = badge (icone + texte), jamais la couleur seule. #}
 {% extends 'admin/_layout/base.html.twig' %}
 
 {% block admin_title %}{{ 'admin.flags.title'|trans }}{% endblock %}
 
 {% block admin_content %}
-    <h1 id="admin-flags-title">{{ 'admin.flags.title'|trans }}</h1>
-    <p>{{ 'admin.flags.intro'|trans }}</p>
-    <ul role="list" id="admin-flags-list">
+    <header class="admin-head">
+        <h1 id="admin-flags-title">{{ 'admin.flags.title'|trans }}</h1>
+        <p class="admin-head__lead">{{ 'admin.flags.intro'|trans }}</p>
+    </header>
+
+    <ul role="list" id="admin-flags-list" class="item-list" data-controller="focus-error">
         {% for row in rows %}
             <li id="flag-{{ row.key }}" data-flag="{{ row.key }}" data-enabled="{{ row.enabled ? '1' : '0' }}">
-                <h2>{{ ('admin.flags.key.' ~ row.key)|trans }} <code>{{ row.key }}</code></h2>
-                <p>{{ (row.enabled ? 'admin.flags.state.enabled' : 'admin.flags.state.disabled')|trans }}</p>
-                {% if row.rules is not empty %}
-                    <ul role="list">
-                        {% for rule in row.rules %}
-                            <li data-scope="{{ rule.scope }}">{{ ('admin.flags.scope.' ~ rule.scope)|trans }} {{ rule.value }} : {{ (rule.enabled ? 'admin.flags.state.enabled' : 'admin.flags.state.disabled')|trans }}</li>
-                        {% endfor %}
-                    </ul>
-                {% endif %}
-                <form method="post" action="{{ path('admin_flag_set', {key: row.key}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token(row.csrfTokenId) }}">
-                    <label for="flag-{{ row.key }}-scope">{{ 'admin.flags.field.scope'|trans }}</label>
-                    <select id="flag-{{ row.key }}-scope" name="scope">
-                        {% for scope in scopes %}<option value="{{ scope.value }}">{{ ('admin.flags.scope.' ~ scope.value)|trans }}</option>{% endfor %}
-                    </select>
-                    <label for="flag-{{ row.key }}-value">{{ 'admin.flags.field.scope_value'|trans }}</label>
-                    <input id="flag-{{ row.key }}-value" name="scope_value" type="text" maxlength="100" autocomplete="off">
-                    <label for="flag-{{ row.key }}-enabled">{{ 'admin.flags.field.enabled'|trans }}</label>
-                    <select id="flag-{{ row.key }}-enabled" name="enabled">
-                        <option value="1">{{ 'admin.flags.state.enabled'|trans }}</option>
-                        <option value="0">{{ 'admin.flags.state.disabled'|trans }}</option>
-                    </select>
-                    <button type="submit">{{ 'admin.flags.action.save'|trans }}</button>
-                </form>
+                <section class="panel" aria-labelledby="flag-{{ row.key }}-title">
+                    <div class="panel__head">
+                        <h2 id="flag-{{ row.key }}-title">{{ ('admin.flags.key.' ~ row.key)|trans }} <code class="code-chip">{{ row.key }}</code></h2>
+                        {% if row.enabled %}
+                            <span class="badge badge--published">{{ include('_partials/_icon.html.twig', {name: 'published'}) }}{{ 'admin.flags.state.enabled'|trans }}</span>
+                        {% else %}
+                            <span class="badge badge--draft">{{ include('_partials/_icon.html.twig', {name: 'closed'}) }}{{ 'admin.flags.state.disabled'|trans }}</span>
+                        {% endif %}
+                    </div>
+                    {% if row.rules is not empty %}
+                        <ul role="list" class="rule-list">
+                            {% for rule in row.rules %}
+                                <li data-scope="{{ rule.scope }}">{{ ('admin.flags.scope.' ~ rule.scope)|trans }} <span class="code-chip" dir="ltr">{{ rule.value }}</span>{% if rule.scope == 'role' %} ({{ rule.value|admin_role }}){% endif %} : {{ (rule.enabled ? 'admin.flags.state.enabled' : 'admin.flags.state.disabled')|trans }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% set name = ('admin.flags.key.' ~ row.key)|trans %}
+                    {% set invalid = form is not null and form.key == row.key %}
+                    {% set bad_scope = invalid and form.field == 'scope' %}
+                    {% set bad_value = invalid and form.field == 'scope_value' %}
+                    <form class="flag-form" method="post" action="{{ path('admin_flag_set', {key: row.key}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(row.csrfTokenId) }}">
+                        <div class="field{% if bad_scope %} field--invalid{% endif %}">
+                            <label class="field__label" for="flag-{{ row.key }}-scope">{{ 'admin.flags.field.scope'|trans }}</label>
+                            <select class="select" id="flag-{{ row.key }}-scope" name="scope"{% if bad_scope %} aria-invalid="true" aria-describedby="flag-{{ row.key }}-error"{% endif %}>
+                                {% for scope in scopes %}<option value="{{ scope.value }}"{% if invalid and form.scope == scope.value %} selected{% endif %}>{{ ('admin.flags.scope.' ~ scope.value)|trans }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="field{% if bad_value %} field--invalid{% endif %}">
+                            <label class="field__label" for="flag-{{ row.key }}-value">{{ 'admin.flags.field.scope_value'|trans }}</label>
+                            <input class="input" id="flag-{{ row.key }}-value" name="scope_value" type="text" maxlength="100" autocomplete="off" dir="ltr" value="{{ invalid ? form.scope_value : '' }}" aria-describedby="flag-{{ row.key }}-format{% if bad_value %} flag-{{ row.key }}-error{% endif %}"{% if bad_value %} aria-invalid="true"{% endif %}>
+                            <span class="field__hint" id="flag-{{ row.key }}-format">{{ 'admin.flags.scope_value_hint'|trans }}</span>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="flag-{{ row.key }}-enabled">{{ 'admin.flags.field.enabled'|trans }}</label>
+                            <select class="select" id="flag-{{ row.key }}-enabled" name="enabled">
+                                <option value="1"{% if not invalid or form.enabled %} selected{% endif %}>{{ 'admin.flags.state.enabled'|trans }}</option>
+                                <option value="0"{% if invalid and not form.enabled %} selected{% endif %}>{{ 'admin.flags.state.disabled'|trans }}</option>
+                            </select>
+                        </div>
+                        {% if invalid %}
+                            <p class="field__error" id="flag-{{ row.key }}-error" role="alert" data-field-error="{{ form.field }}" data-error-code="{{ form.error.errorCode }}">
+                                {{- include('_partials/_icon.html.twig', {name: 'error'}) -}}
+                                <span class="field__error-name">{{ name }}</span> <span>{{ form.error.errorCode|trans(form.error.parameters|merge({name: name})) }}</span>
+                            </p>
+                        {% endif %}
+                        <button class="btn btn--primary" type="submit" aria-label="{{ 'admin.flags.action.save_named'|trans({name: name}) }}">{{ 'admin.flags.action.save'|trans }}</button>
+                    </form>
+                </section>
             </li>
         {% endfor %}
     </ul>

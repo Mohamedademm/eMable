@@ -3,6 +3,8 @@
 {% block admin_title %}{{ 'admin.home.title'|trans }}{% endblock %}
 
 {% block admin_content %}
-    <h1 id="admin-home-title">{{ 'admin.home.title'|trans }}</h1>
-    <p>{{ 'admin.home.intro'|trans }}</p>
+    <header class="admin-head">
+        <h1 id="admin-home-title">{{ 'admin.home.title'|trans }}</h1>
+        <p class="admin-head__lead">{{ 'admin.home.intro'|trans }}</p>
+    </header>
 {% endblock %}
