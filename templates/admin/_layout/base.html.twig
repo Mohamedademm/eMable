@@ -17,6 +17,12 @@
             {% for item in admin_navigation() %}
                 <li><a class="admin-nav__link" href="{{ item.url }}"{% if current_route == item.route %} aria-current="page"{% endif %}>{{ item.labelKey|trans }}</a></li>
             {% endfor %}
+            <li>
+                <form method="post" action="{{ path('_logout_main') }}" data-turbo="false">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                    <button class="admin-nav__logout" type="submit">{{ 'account.nav.logout'|trans }}</button>
+                </form>
+            </li>
         </ul>
     </nav>
     <div class="admin__main">

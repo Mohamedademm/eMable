@@ -97,6 +97,32 @@ final class DashboardKpiTest extends ModerationDatabaseTestCase
         self::assertNotEqualsWithDelta($result['moderationMedianSeconds'], $result['publicationMedianSeconds'], 1.0, 'Les deux delais ne sont pas confondus.');
     }
 
+    public function testRenewedListingDelayIsMeasuredFromTheRenewalNotTheOriginalSubmission(): void
+    {
+        $now = new \DateTimeImmutable();
+        $listing = $this->listingIn(ListingStatus::Expired);
+        $this->connection->executeStatement('DELETE FROM listing_status_history WHERE listing_id = ?', [$listing->getId()->toRfc4122()]);
+        $this->transitions()->apply($listing, ListingTransition::Renew, $this->alice);
+        $this->transitions()->apply($listing, ListingTransition::StartModeration, null);
+        $this->transitions()->apply($listing, ListingTransition::Publish, $this->moderator);
+        $id = $listing->getId()->toRfc4122();
+        $set = fn (string $transition, \DateTimeImmutable $time) => $this->connection->executeStatement(
+            'UPDATE listing_status_history SET occurred_at = ? WHERE listing_id = ? AND transition = ?',
+            [$time->format('Y-m-d H:i:s'), $id, $transition],
+        );
+        // Soumission d'origine tres ancienne ; le renouvellement est soumis il y a 2 h et publie 600 s plus tard.
+        $this->connection->executeStatement("INSERT INTO listing_status_history (id, listing_id, from_status, to_status, transition, actor_id, occurred_at) SELECT gen_random_uuid(), listing_id, from_status, to_status, 'submit', actor_id, ? FROM listing_status_history WHERE listing_id = ? AND transition = 'renew' LIMIT 1", [$now->modify('-40 days')->format('Y-m-d H:i:s'), $id]);
+        $set('renew', $now->modify('-2 hours'));
+        $set('start_moderation', $now->modify('-2 hours +5 seconds'));
+        $set('publish', $now->modify('-2 hours +600 seconds'));
+
+        $this->kpis->invalidate();
+        $result = $this->kpis->get();
+
+        self::assertSame(1, $result['publicationDecisions']);
+        self::assertEqualsWithDelta(600.0, $result['publicationMedianSeconds'], 0.001);
+    }
+
     public function testActiveListingsStatusCountsAndCompletenessMatchAnIndependentCount(): void
     {
         $withDistrict = fn (User $owner) => $this->createProperty($owner, null, null, $this->district());

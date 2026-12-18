@@ -67,6 +67,20 @@
     transition: background-color var(--duration-fast) ease;
 }
 
+.admin-nav__logout {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-3);
+    color: var(--color-text);
+    inline-size: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
 .admin-nav__link:hover {
     background: var(--color-surface-2);
 }

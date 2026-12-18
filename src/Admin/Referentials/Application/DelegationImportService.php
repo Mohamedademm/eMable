@@ -209,12 +209,29 @@ class DelegationImportService
 
     public function cancel(User $actor, ImportBatch $batch): void
     {
-        if (ImportStatus::Previewed !== $batch->getStatus()) {
-            throw ImportFailure::notConfirmable();
+        // Meme verrou de ligne que apply() : une annulation lue avant une confirmation concurrente ne doit pas ecraser "applied".
+        $this->connection->beginTransaction();
+        try {
+            $this->entityManager->refresh($batch, LockMode::PESSIMISTIC_WRITE);
+            if (ImportStatus::Previewed !== $batch->getStatus()) {
+                throw ImportFailure::notConfirmable();
+            }
+            $batch->markCancelled();
+            $this->audit->record('admin.import.cancelled', $actor->getId(), null, 'import_batch', $batch->getId()->toRfc4122(), ['kind' => $batch->getKind()]);
+            $this->entityManager->flush();
+            $this->connection->commit();
+        } catch (ImportFailure $refused) {
+            $this->connection->rollBack();
+
+            throw $refused;
+        } catch (\Throwable $error) {
+            if ($this->connection->isTransactionActive()) {
+                $this->connection->rollBack();
+            }
+            $this->entityManager->close();
+
+            throw $error;
         }
-        $batch->markCancelled();
-        $this->audit->record('admin.import.cancelled', $actor->getId(), null, 'import_batch', $batch->getId()->toRfc4122(), ['kind' => $batch->getKind()]);
-        $this->entityManager->flush();
     }
 
     /**

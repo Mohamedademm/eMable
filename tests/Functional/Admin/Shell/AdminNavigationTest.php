@@ -36,4 +36,15 @@ final class AdminNavigationTest extends AdminWebTestCase
             self::assertCount(1, $crawler->filter('.admin-nav__link[aria-current="page"]'), $role);
         }
     }
+
+    public function testEveryAdminScreenOffersALogoutForm(): void
+    {
+        $this->loginAs($this->createPlatformUser('logout.nav@example.test', [RoleCatalog::ROLE_MODERATOR]));
+        $crawler = $this->client->request('GET', '/fr/admin');
+
+        $form = $crawler->filter('.admin-nav form[action="/logout"]');
+        self::assertCount(1, $form);
+        self::assertSame('post', strtolower((string) $form->attr('method')));
+        self::assertNotSame('', (string) $form->filter('input[name="_csrf_token"]')->attr('value'));
+    }
 }

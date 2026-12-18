@@ -95,6 +95,24 @@ final class DelegationImportLocksTest extends DatabaseTestCase
         self::assertSame('previewed', $second->fetchOne('SELECT status FROM import_batch WHERE id = ?', [$batchId]));
     }
 
+    public function testCancelDoesNotOverwriteABatchConfirmedInTheMeantime(): void
+    {
+        $service = self::getContainer()->get(DelegationImportService::class);
+        $actor = $this->newUser('cancel-stale');
+        $this->em->flush();
+        $batch = $service->preview($actor, 'stale.csv', $this->tempFile(self::CSV));
+        // Une confirmation concurrente passe le lot a "applied" en base ; $batch (en memoire) le croit encore "previewed".
+        $this->em->getConnection()->executeStatement("UPDATE import_batch SET status = 'applied', payload = NULL, applied_at = now() WHERE id = ?", [$batch->getId()->toRfc4122()]);
+
+        try {
+            $service->cancel($actor, $batch);
+            self::fail('Annuler un lot deja confirme doit etre refuse.');
+        } catch (\App\Admin\Referentials\Application\ImportFailure) {
+        }
+
+        self::assertSame('applied', $this->em->getConnection()->fetchOne('SELECT status FROM import_batch WHERE id = ?', [$batch->getId()->toRfc4122()]));
+    }
+
     private function tempFile(string $content): string
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'emable-lock-');

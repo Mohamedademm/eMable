@@ -465,7 +465,7 @@ final class UserAdminTest extends AdminWebTestCase
         // Support : lecture seule (aucune action proposee, POST refuse), jamais de secret ni d'IP.
         $detail = $this->client->request('GET', '/fr/admin/users/'.$suspended->getId()->toRfc4122());
         self::assertCount(0, $detail->filter('#admin-user-actions'));
-        self::assertCount(0, $detail->filter('form'));
+        self::assertCount(0, $detail->filter('.admin__main form'), 'Seul le bouton de deconnexion (navigation) est un formulaire.');
         $this->client->request('POST', '/fr/admin/users/reinstate/'.$suspended->getId()->toRfc4122(), ['_token' => $this->csrfToken(ReinstateUserController::csrfTokenId($suspended->getId()->toRfc4122()))]);
         self::assertResponseStatusCodeSame(403);
         $this->client->request('GET', '/fr/admin/users?q=users.');

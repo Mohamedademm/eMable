@@ -93,7 +93,7 @@ class DashboardKpis
         $moderation = $c->fetchAssociative(
             'WITH decisions AS ('
             .'SELECT d.transition, d.occurred_at AS decided_at, (SELECT MAX(s.occurred_at) FROM listing_status_history s '
-            ."WHERE s.listing_id = d.listing_id AND s.transition IN ('submit', 'resubmit') AND s.occurred_at <= d.occurred_at) AS submitted_at "
+            ."WHERE s.listing_id = d.listing_id AND s.transition IN ('submit', 'resubmit', 'renew') AND s.occurred_at <= d.occurred_at) AS submitted_at "
             ."FROM listing_status_history d WHERE d.transition IN ('publish', 'request_correction', 'reject') AND d.occurred_at >= :since"
             .'), delays AS (SELECT transition, EXTRACT(EPOCH FROM (decided_at - submitted_at)) AS seconds FROM decisions WHERE submitted_at IS NOT NULL) '
             .'SELECT COUNT(*) AS n, '
