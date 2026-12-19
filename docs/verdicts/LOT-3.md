@@ -3,7 +3,7 @@
 **Verdict : PASS AVEC RESERVES** (Lot 4 debloque ; les reserves R1-R4 sont a traiter ou a arbitrer par le commanditaire).
 
 ## Methode et limites (honnetete)
-- Revue independante par workflow wf_b3306439-917 : relecteurs code, UX, conformite au cahier, chacun avec 3 sceptiques par constat (survit si >= 2 ne refutent pas). **La revue SECURITE a echoue (limite d'usage de l'API, 3 tentatives) : elle n'a PAS eu lieu.** Compensation partielle seulement : les mutations ci-dessous et la relecture code. `claude-security` / pentest local : NON fait. A rejouer (R1).
+- Revue independante par workflow wf_b3306439-917 : relecteurs code, UX, conformite au cahier, chacun avec 3 sceptiques par constat (survit si >= 2 ne refutent pas). La revue SECURITE a echoue le 2026-12-18 (limite d'usage de l'API) puis a ete REJOUEE le 2026-12-19 (meme workflow, reprise) : aucun constat critique ou high ; 5 constats survivants S1-S5 (ci-dessous). Revue statique : la base Docker s'etait arretee, plusieurs suites d'integration n'ont pas ete rejouees PAR ce relecteur (rejouees par moi : `composer qa` vert, 1319 tests). `claude-security` / pentest dynamique local : NON fait.
 - Constats survivants non traites : voir listes ci-dessous ; aucun n'est critique.
 
 ## Constats corriges dans ce verdict (preuve : correctif retire -> rouge nomme -> restaure, `cmp` OK)
@@ -27,7 +27,7 @@ Limite : pour F1 le test prouve le rechargement de l'etat (refresh) ; l'effet du
 | Audit append-only (trigger) | **NON mute** : `AuditAppendOnlyTest` / `AuditLogImmutabilityTest` verts, mais le proprietaire de la table peut desactiver le trigger (F12, deja connu). |
 
 ## Reserves (a arbitrer)
-- **R1** Revue securite independante + pentest local a rejouer (quota API). 
+- **R1** Pentest dynamique local (app lancee sur copie locale) : non fait. Constats securite : **S1** (medium) SUPPORT voit acteur et motif des actions `admin.user.*` sur la fiche compte sans `admin.audit.view` (choix de conception probable, A CONFIRMER ; si involontaire, masquer acteur/motif sans cette permission) ; **S2** (medium) audit append-only = trigger seul, role applicatif proprietaire de la table (REVOKE/role distinct a prevoir au deploiement) ; **S3** (low) `trusted_proxies` non configure (quotas par IP, throttling, IP d'audit faux derriere un proxy) ; **S4** (low) motifs libres copies dans l'audit immuable (donnee personnelle non purgeable ; politique de conservation absente) ; **S5** (low) l'import ecrase les noms de villes sans trace des anciennes valeurs. MFA, matrice de permissions et garde dernier SUPER_ADMIN relus : rien a signaler.
 - **R2 (C1/UX-06, high)** Ecrans de consultation/edition des referentiels (types, equipements, regions, villes, quartiers, activer/desactiver) promis par L3-h : ABSENTS ; seul l'import des delegations existe.
 - **R3 (C2, high)** Parametres et drapeaux editables et audites mais lus par aucun module : sans effet sur le produit.
 - **R4 (C3-C5)** Politique de conservation de l'audit non appliquee ; KPI Engagement/Disponibilite/Satisfaction ni affiches ni declares indisponibles ; moderation « mettre en avant / archiver » (§4.8) absente.
