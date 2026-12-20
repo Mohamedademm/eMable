@@ -8,6 +8,7 @@ use App\Property\Domain\Amenity;
 use App\Property\Domain\City;
 use App\Property\Domain\District;
 use App\Property\Domain\PropertyType;
+use App\Property\Domain\Region;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -49,12 +50,30 @@ final class ReferenceChoices
     }
 
     /**
+     * @return list<Region>
+     */
+    public function regions(): array
+    {
+        /** @var list<Region> $regions */
+        $regions = $this->entityManager->getRepository(Region::class)->findBy(['active' => true]);
+        $locale = $this->locale();
+        $collator = new \Collator($locale);
+        usort($regions, static fn (Region $a, Region $b): int => (int) $collator->compare($a->getName()->for($locale), $b->getName()->for($locale)));
+
+        return $regions;
+    }
+
+    /**
+     * Villes ACTIVES d'un gouvernorat ACTIF. Une ville desactivee n'est plus proposee ; les annonces qui l'utilisent
+     * restent affichees (la jointure ne filtre pas sur `active`).
+     *
      * @return list<City>
      */
     public function cities(): array
     {
         /** @var list<City> $cities */
-        $cities = $this->entityManager->getRepository(City::class)->findAll();
+        $cities = $this->entityManager->getRepository(City::class)->findBy(['active' => true]);
+        $cities = array_values(array_filter($cities, static fn (City $city): bool => $city->getRegion()->isActive()));
         $locale = $this->locale();
         $collator = new \Collator($locale);
         usort($cities, static fn (City $a, City $b): int => (int) $collator->compare($a->getRegion()->getName()->for($locale), $b->getRegion()->getName()->for($locale))
@@ -64,12 +83,15 @@ final class ReferenceChoices
     }
 
     /**
+     * Quartiers ACTIFS d'une ville ACTIVE (un quartier dont la ville est desactivee n'a plus de ville a laquelle se rattacher).
+     *
      * @return list<District>
      */
     public function districts(): array
     {
         /** @var list<District> $districts */
-        $districts = $this->entityManager->getRepository(District::class)->findAll();
+        $districts = $this->entityManager->getRepository(District::class)->findBy(['active' => true]);
+        $districts = array_values(array_filter($districts, static fn (District $district): bool => $district->getCity()->isActive() && $district->getCity()->getRegion()->isActive()));
         $locale = $this->locale();
         $collator = new \Collator($locale);
         usort($districts, static fn (District $a, District $b): int => (int) $collator->compare($a->getCity()->getName()->for($locale), $b->getCity()->getName()->for($locale))

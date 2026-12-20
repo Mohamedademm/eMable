@@ -6,7 +6,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{{ 'meta.title'|trans }}{% endblock %}</title>
         <meta name="description" content="{% block description %}{{ 'meta.description'|trans }}{% endblock %}">
-        {% block meta %}{% endblock %}
+        {# Lot 4.S : tete SEO (canonique, hreflang, robots, Open Graph, JSON-LD) calculee par route ; le `block meta` d'une page qui porte deja sa balise robots n'est pas double. #}
+        {%- set page_meta -%}{% block meta %}{% endblock %}{%- endset -%}
+        {{ page_meta }}
+        {{ include('_seo/_head.html.twig', {seo: seo_head(page_meta)}, with_context = false) }}
         <meta name="color-scheme" content="light dark">
         <meta name="csp-nonce" content="{{ csp_nonce() }}">
         {# Anti-flash : applique le theme (choix memorise, sinon preference systeme) avant le premier rendu. #}

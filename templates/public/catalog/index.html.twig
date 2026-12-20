@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{%- set locale = app.request.locale -%}
+
+{% block title %}{{ 'public.catalog.title'|trans }}{% endblock %}
+{% block description %}{{ 'public.catalog.meta_description'|trans }}{% endblock %}
+{# Indexable seulement : page 1 sans autre parametre que operation > type > ville > quartier (L4-m). Le reste : noindex,follow. La tache 4.S gere canonique et hreflang. #}
+{% block meta %}
+    {% if not criteria.indexable %}<meta name="robots" content="noindex,follow">{% endif %}
+{% endblock %}
+
+{% block body %}
+    <section class="section" aria-labelledby="catalog-title">
+        <div class="container">
+            <h1 id="catalog-title">{{ 'public.catalog.heading'|trans }}</h1>
+
+            <div class="catalog">
+                {{ include('public/_filters/_form.html.twig', {criteria: criteria, options: options, locale: locale}) }}
+
+                <div class="catalog__results">
+                    {# Vue carte : la liste ci-dessous reste la reference accessible (tout ce que montre la carte y figure). #}
+                    {% if criteria.view.value == 'map' %}
+                        {{ include('public/_map/_map.html.twig', {criteria: criteria, locale: locale}) }}
+                    {% endif %}
+
+                    <p class="catalog__count" role="status" aria-live="polite">
+                        {% if result.totalCapped %}
+                            {{ 'public.catalog.results_capped'|trans({count: result.total}) }}
+                        {% else %}
+                            {{ 'public.catalog.results'|trans({count: result.total}) }}
+                        {% endif %}
+                    </p>
+
+                    {% if result.empty %}
+                        <div class="empty-state">
+                            <h2>{{ 'public.catalog.empty_title'|trans }}</h2>
+                            <p>{{ 'public.catalog.empty'|trans }}</p>
+                            <p><a href="{{ path('public_catalog', {_locale: locale}) }}">{{ 'public.catalog.reset'|trans }}</a></p>
+                        </div>
+                    {% else %}
+                        <ul class="listing-grid listing-grid--{{ criteria.view.value == 'list' ? 'list' : 'grid' }}" role="list" aria-label="{{ 'public.catalog.list_label'|trans }}">
+                            {% for card in result.items %}
+                                <li>{{ include('public/_card/_card.html.twig', {card: card, locale: locale}) }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {{ include('public/_filters/_pagination.html.twig', {criteria: criteria, result: result, locale: locale}) }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{# Annonce deja publiee mais plus disponible (vendue, louee, expiree, archivee) : 410 Gone (L4-b). Variables : reference, similar.
+   AUCUN prix, AUCUNE photo, aucun titre ni description de l'annonce disparue : seule la reference (que le visiteur connait deja) est rappelee. #}
+{% extends 'base.html.twig' %}
+
+{%- set locale = app.request.locale -%}
+
+{% block title %}{{ 'public.gone.title'|trans }} · eMable{% endblock %}
+{% block meta %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block body %}
+<section class="section" aria-labelledby="gone-title" id="listing-gone">
+    <div class="container">
+        <h1 id="gone-title">{{ 'public.gone.title'|trans }}</h1>
+        <p>{{ 'public.gone.text'|trans({reference: reference}) }}</p>
+        <p><a href="{{ path('public_catalog', {_locale: locale}) }}">{{ 'public.gone.search'|trans }}</a></p>
+        {% if similar is not empty %}
+            <section aria-labelledby="gone-similar-title" id="listing-similar">
+                <h2 id="gone-similar-title">{{ 'public.listing.similar'|trans }}</h2>
+                <ul class="listing-grid listing-grid--grid" role="list">
+                    {% for card in similar %}<li>{{ include('public/_card/_card.html.twig', {card: card, locale: locale}) }}</li>{% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

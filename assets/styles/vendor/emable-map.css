@@ -1,0 +1,49 @@
+/* Carte publique (Lot 4.C) : STRICT necessaire au fonctionnement (hauteur, fond neutre local, focus, mouvement reduit).
+   La mise en forme finale (couleurs, theme sombre, cartes de popup) est reprise par la tache 4.D. Aucune URL externe, aucune image distante. */
+.listing-map__canvas {
+    block-size: 28rem;
+    min-block-size: 20rem;
+    inline-size: 100%;
+    /* Pas de tuiles tierces (L4-h) : fond neutre local avec un quadrillage discret. */
+    background-color: #eef2f6;
+    background-image:
+        linear-gradient(to right, rgb(23 59 103 / 8%) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(23 59 103 / 8%) 1px, transparent 1px);
+    background-size: 48px 48px;
+    border: 1px solid #c3ccd6;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.listing-map__canvas[hidden] {
+    display: none;
+}
+
+.listing-map__canvas.leaflet-container {
+    background-color: #eef2f6;
+    font: inherit;
+}
+
+.listing-map__canvas:focus-visible,
+.listing-map__canvas .leaflet-interactive:focus-visible,
+.listing-map__canvas .marker-cluster:focus-visible {
+    outline: 3px solid #1f6feb;
+    outline-offset: 2px;
+}
+
+.listing-map .marker-cluster span.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .listing-map__canvas .leaflet-zoom-anim .leaflet-zoom-animated,
+    .listing-map__canvas .leaflet-marker-icon,
+    .listing-map__canvas .marker-cluster {
+        transition: none !important;
+    }
+}

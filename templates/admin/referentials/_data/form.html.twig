@@ -1,0 +1,114 @@
+{# Creation / modification d'une ligne de referentiel (L4, tache 4.0). Fonctionnel, sans style ni script en ligne.
+   Le code et le parent ne se changent plus apres la creation (affiches, jamais en champ). Une erreur refusee est annoncee AU
+   champ fautif (role="alert", aria-invalid, aria-describedby), la saisie est conservee. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% set base = 'admin_ref_' ~ kind.singular %}
+{% set kind_label = ('admin.refdata.kind.' ~ kind.singular)|trans %}
+{% set locale = app.request.locale %}
+{% set editing = row is not null %}
+{% set bad = error is not null ? error.field : null %}
+
+{% block admin_title %}{{ (editing ? 'admin.refdata.edit_title' : 'admin.refdata.new_title')|trans({kind: kind_label}) }}{% endblock %}
+
+{% macro field_error(error, field) %}
+    {% if error is not null and error.field == field %}
+        <p class="field__error" id="refdata-{{ field }}-error" role="alert" data-field-error="{{ field }}" data-error-code="{{ error.errorCode }}">
+            {{- include('_partials/_icon.html.twig', {name: 'error'}) -}}
+            <span>{{ error.errorCode|trans(error.parameters) }}</span>
+        </p>
+    {% endif %}
+{% endmacro %}
+
+{% block admin_content %}
+    {% import _self as ui %}
+    <header class="admin-head">
+        <h1 id="admin-refdata-title">{{ (editing ? 'admin.refdata.edit_title' : 'admin.refdata.new_title')|trans({kind: kind_label}) }}</h1>
+        <p><a href="{{ path(base ~ '_index') }}">{{ 'admin.refdata.back_to_list'|trans({kind: kind_label}) }}</a></p>
+    </header>
+
+    {% if editing %}
+        <section class="panel" id="refdata-state" data-active="{{ row.active ? '1' : '0' }}" data-listings="{{ row.listings }}" data-properties="{{ row.properties }}" aria-labelledby="refdata-state-title">
+            <h2 id="refdata-state-title">{{ 'admin.refdata.state_title'|trans }}</h2>
+            <p>
+                {% if row.active %}
+                    <span class="badge badge--published">{{ include('_partials/_icon.html.twig', {name: 'published'}) }}{{ 'admin.refdata.status.active'|trans }}</span>
+                {% else %}
+                    <span class="badge badge--draft">{{ include('_partials/_icon.html.twig', {name: 'closed'}) }}{{ 'admin.refdata.status.inactive'|trans }}</span>
+                {% endif %}
+            </p>
+            <p id="refdata-impact">{{ 'admin.refdata.impact'|trans({listings: row.listings, properties: row.properties}) }}</p>
+            <p id="refdata-deactivation-notice">{{ 'admin.refdata.deactivation_notice'|trans({listings: row.listings, properties: row.properties}) }}</p>
+            <form method="post" action="{{ path(base ~ (row.active ? '_deactivate' : '_activate'), {id: row.id}) }}" id="refdata-state-form">
+                <input type="hidden" name="_token" value="{{ csrf_token(row.active ? deactivateTokenId : activateTokenId) }}">
+                <button class="btn btn--secondary" type="submit">{{ (row.active ? 'admin.refdata.action.deactivate' : 'admin.refdata.action.activate')|trans }}</button>
+            </form>
+        </section>
+    {% endif %}
+
+    <form class="admin-form" method="post" id="refdata-form" action="{{ editing ? path(base ~ '_update', {id: row.id}) : path(base ~ '_create') }}" data-controller="focus-error" novalidate>
+        <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+
+        <div class="field{% if bad == 'code' %} field--invalid{% endif %}">
+            <label class="field__label" for="refdata-code">{{ 'admin.refdata.field.code'|trans }}</label>
+            {% if editing %}
+                <code class="code-chip" id="refdata-code" dir="ltr">{{ row.code }}</code>
+                <span class="field__hint">{{ 'admin.refdata.field.code_immutable'|trans }}</span>
+                {{ ui.field_error(error, 'code') }}
+            {% else %}
+                <input class="input" id="refdata-code" name="code" type="text" maxlength="{{ kind.codeMaxLength }}" autocomplete="off" dir="ltr" required value="{{ input.code|default('') }}" aria-describedby="refdata-code-hint{% if bad == 'code' %} refdata-code-error{% endif %}"{% if bad == 'code' %} aria-invalid="true"{% endif %}>
+                <span class="field__hint" id="refdata-code-hint">{{ ('admin.refdata.field.code_hint_' ~ kind.singular)|trans }}</span>
+                {{ ui.field_error(error, 'code') }}
+            {% endif %}
+        </div>
+
+        {% if kind.parentKind is not null %}
+            <div class="field{% if bad == 'parent' %} field--invalid{% endif %}">
+                <label class="field__label" for="refdata-parent">{{ ('admin.refdata.field.parent_' ~ kind.singular)|trans }}</label>
+                {% if editing %}
+                    <span id="refdata-parent">{{ row.parentName[locale]|default(row.parentName.fr) }} <code class="code-chip" dir="ltr">{{ row.parentCode }}</code></span>
+                    <span class="field__hint">{{ 'admin.refdata.field.parent_immutable'|trans }}</span>
+                    {{ ui.field_error(error, 'parent') }}
+                {% else %}
+                    <select class="select" id="refdata-parent" name="parent" required{% if bad == 'parent' %} aria-invalid="true" aria-describedby="refdata-parent-error"{% endif %}>
+                        <option value="">{{ 'admin.refdata.field.choose'|trans }}</option>
+                        {% for parent in parents %}<option value="{{ parent.code }}"{% if input.parent|default('') == parent.code %} selected{% endif %}>{{ parent.name[locale]|default(parent.name.fr) }} ({{ parent.code }})</option>{% endfor %}
+                    </select>
+                    {{ ui.field_error(error, 'parent') }}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% for lang in ['fr', 'ar', 'en'] %}
+            {% set field = 'name_' ~ lang %}
+            <div class="field{% if bad == field %} field--invalid{% endif %}">
+                <label class="field__label" for="refdata-{{ field }}">{{ ('admin.refdata.field.name_' ~ lang)|trans }}</label>
+                <input class="input" id="refdata-{{ field }}" name="{{ field }}" type="text" maxlength="160" lang="{{ lang }}"{% if lang == 'ar' %} dir="rtl"{% endif %} required value="{{ input[field]|default('') }}"{% if bad == field %} aria-invalid="true" aria-describedby="refdata-{{ field }}-error"{% endif %}>
+                {{ ui.field_error(error, field) }}
+            </div>
+        {% endfor %}
+
+        {% if kind.hasCategory %}
+            <div class="field{% if bad == 'category' %} field--invalid{% endif %}">
+                <label class="field__label" for="refdata-category">{{ 'admin.refdata.field.category'|trans }}</label>
+                <select class="select" id="refdata-category" name="category" required{% if bad == 'category' %} aria-invalid="true" aria-describedby="refdata-category-error"{% endif %}>
+                    <option value="">{{ 'admin.refdata.field.choose'|trans }}</option>
+                    {% for category in categories %}<option value="{{ category }}"{% if input.category|default('') == category %} selected{% endif %}>{{ ('admin.refdata.category.' ~ category)|trans }}</option>{% endfor %}
+                </select>
+                {{ ui.field_error(error, 'category') }}
+            </div>
+        {% endif %}
+
+        {% if kind.hasSortOrder %}
+            <div class="field{% if bad == 'sort_order' %} field--invalid{% endif %}">
+                <label class="field__label" for="refdata-sort_order">{{ 'admin.refdata.field.sort_order'|trans }}</label>
+                <input class="input" id="refdata-sort_order" name="sort_order" type="text" inputmode="numeric" maxlength="5" dir="ltr" value="{{ input.sort_order|default('0') }}"{% if bad == 'sort_order' %} aria-invalid="true" aria-describedby="refdata-sort_order-error"{% endif %}>
+                {{ ui.field_error(error, 'sort_order') }}
+            </div>
+        {% endif %}
+
+        <div class="admin-form__actions">
+            <button class="btn btn--primary" type="submit">{{ (editing ? 'admin.refdata.action.save' : 'admin.refdata.action.create')|trans }}</button>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,158 @@
+{# Fiche publique d'une annonce (L4-i). Variables : listing (PublicListingView), similar (list<PublicCard>), agencySlug (?string).
+   Vie privee (L4-c) : le DTO ne contient NI contact, NI ligne d'adresse, NI coordonnees precises ; rien ici ne peut les afficher.
+   Contenu utilisateur (titre, description, legendes, noms) : TOUJOURS echappe (jamais |raw) ; description = texte brut puis nl2br.
+   CSP stricte : aucun style/script en ligne, aucun on*= ; JavaScript = contrôleurs Stimulus (public_gallery, public_share).
+   Fonctionnel, sans style propre : la presentation est reprise par la tache 4.D. Les metas SEO (canonique, hreflang, OG, JSON-LD) viennent de 4.S. #}
+{% extends 'base.html.twig' %}
+
+{%- set locale = app.request.locale -%}
+{%- set photos = (listing.photos|filter(p => p.primary))|merge(listing.photos|filter(p => not p.primary)) -%}
+{%- set own_path = path('public_listing_show', {_locale: locale, key: listing.urlKey}) -%}
+
+{% block title %}{{ listing.title }} · {{ listing.cityName }} · eMable{% endblock %}
+{% block description %}{{ listing.description|slice(0, 155) }}{% endblock %}
+
+{% block body %}
+<article class="section listing-page" id="listing" data-reference="{{ listing.reference }}" aria-labelledby="listing-title">
+    <div class="container">
+        {% if listing.status.value == 'reserved' %}
+            <div class="alert alert--info" role="status" id="listing-reserved">{{ 'public.listing.reserved'|trans }}</div>
+        {% endif %}
+
+        <header class="listing-page__head">
+            <p class="listing-page__ref">
+                <span class="visually-hidden">{{ 'property.my.reference'|trans }} </span><bdi>{{ listing.reference }}</bdi>
+                · <span class="tag tag--{{ listing.operation.value }}">{{ ('wizard.operation.' ~ listing.operation.value)|trans }}</span>
+                {% if listing.newBuild %}<span class="tag">{{ 'public.card.new_build'|trans }}</span>{% endif %}
+            </p>
+            <h1 id="listing-title">{{ listing.title }}</h1>
+            <p class="listing-page__price" id="listing-price"><strong><bdi>{{ listing.price|listing_price }}</bdi></strong></p>
+            <p class="listing-page__place" id="listing-place">
+                {{ include('property/_icon.html.twig', {name: 'pin'}) }}
+                <span>{{ listing.typeName }} · <a href="{{ path('public_city_show', {_locale: locale, code: listing.cityCode}) }}">{{ listing.cityName }}</a>{% if listing.districtName %} · {{ listing.districtName }}{% endif %}, {{ listing.regionName }}</span>
+            </p>
+        </header>
+
+        {# Galerie : sans JavaScript, la liste des photos est un ensemble de liens ; avec JavaScript, la scene est mise a jour et le clavier (fleches, Debut, Fin) navigue. #}
+        {% if photos is not empty %}
+            <section class="gallery" id="listing-gallery" aria-label="{{ 'public.listing.gallery'|trans }}"
+                     data-controller="public-gallery" data-action="keydown->public-gallery#key">
+                <figure class="gallery__stage">
+                    {% set first = photos|first %}
+                    <img data-public-gallery-target="stage"
+                         src="{{ path('property_media', {id: first.id, variant: 'large'}) }}"
+                         srcset="{{ path('property_media', {id: first.id, variant: 'medium'}) }} 960w, {{ path('property_media', {id: first.id, variant: 'large'}) }} 2560w"
+                         sizes="(min-width: 1024px) 60vw, 100vw"
+                         alt="{{ first.caption|default('') }}"
+                         width="{{ first.width }}" height="{{ first.height }}" fetchpriority="high" decoding="async">
+                    <figcaption data-public-gallery-target="caption"{% if not first.caption %} hidden{% endif %}>{{ first.caption|default('') }}</figcaption>
+                </figure>
+                {% if photos|length > 1 %}
+                    <p class="gallery__controls" hidden data-public-gallery-target="controls">
+                        <button type="button" class="btn btn--secondary" data-action="public-gallery#previous">{{ 'public.gallery.previous'|trans }}</button>
+                        <span role="status" aria-live="polite" data-public-gallery-target="status" data-template="{{ 'public.gallery.position'|trans({current: '{current}', total: '{total}'}) }}"></span>
+                        <button type="button" class="btn btn--secondary" data-action="public-gallery#next">{{ 'public.gallery.next'|trans }}</button>
+                    </p>
+                {% endif %}
+                <ul class="gallery__thumbs" role="list">
+                    {% for photo in photos %}
+                        <li>
+                            <a href="{{ path('property_media', {id: photo.id, variant: 'large'}) }}"
+                               data-public-gallery-target="thumb"
+                               data-action="click->public-gallery#select"
+                               data-medium="{{ path('property_media', {id: photo.id, variant: 'medium'}) }}"
+                               data-large="{{ path('property_media', {id: photo.id, variant: 'large'}) }}"
+                               data-caption="{{ photo.caption|default('') }}"
+                               data-width="{{ photo.width }}" data-height="{{ photo.height }}"
+                               {% if loop.first %}aria-current="true"{% endif %}>
+                                <img src="{{ path('property_media', {id: photo.id, variant: 'thumb'}) }}" alt="{{ photo.caption|default('') }}" width="160" height="120" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async">
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% else %}
+            <div class="gallery-empty" id="listing-no-photo">{{ include('property/_icon.html.twig', {name: 'image'}) }}<span>{{ 'property.card.no_photo'|trans }}</span></div>
+        {% endif %}
+
+        <section aria-labelledby="listing-details-title" class="listing-page__section">
+            <h2 id="listing-details-title">{{ 'property.preview.details'|trans }}</h2>
+            <dl class="summary summary--facts" id="listing-details">
+                <div><dt>{{ 'wizard.field.type'|trans }}</dt><dd>{{ listing.typeName }}</dd></div>
+                {% if listing.livingArea %}<div><dt>{{ 'wizard.field.livingArea'|trans }}</dt><dd><bdi>{{ 'listing.surface_value'|trans({m2: listing.livingArea}) }}</bdi></dd></div>{% endif %}
+                {% if listing.landArea %}<div><dt>{{ 'wizard.field.landArea'|trans }}</dt><dd><bdi>{{ 'listing.surface_value'|trans({m2: listing.landArea}) }}</bdi></dd></div>{% endif %}
+                {% if listing.rooms is not null %}<div><dt>{{ 'listing.rooms'|trans }}</dt><dd><bdi>{{ listing.rooms }}</bdi></dd></div>{% endif %}
+                {% if listing.bedrooms is not null %}<div><dt>{{ 'wizard.field.bedrooms'|trans }}</dt><dd><bdi>{{ listing.bedrooms }}</bdi></dd></div>{% endif %}
+                {% if listing.bathrooms is not null %}<div><dt>{{ 'wizard.field.bathrooms'|trans }}</dt><dd><bdi>{{ listing.bathrooms }}</bdi></dd></div>{% endif %}
+                {% if listing.floor is not null %}<div><dt>{{ 'wizard.field.floor'|trans }}</dt><dd><bdi>{{ listing.floor }}</bdi></dd></div>{% endif %}
+                {% if listing.yearBuilt %}<div><dt>{{ 'wizard.field.yearBuilt'|trans }}</dt><dd><bdi>{{ listing.yearBuilt }}</bdi></dd></div>{% endif %}
+            </dl>
+        </section>
+
+        {% if listing.amenities is not empty %}
+            <section aria-labelledby="listing-amenities-title" class="listing-page__section">
+                <h2 id="listing-amenities-title">{{ 'wizard.field.amenities'|trans }}</h2>
+                <ul role="list" id="listing-amenities" class="chips">
+                    {% for amenity in listing.amenities %}<li><span class="chip chip--static">{{ include('property/_icon.html.twig', {name: 'check'}) }}{{ amenity.name }}</span></li>{% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="listing-description-title" class="listing-page__section">
+            <h2 id="listing-description-title">{{ 'wizard.field.description'|trans }}</h2>
+            {# Texte brut : echappe par Twig puis retours a la ligne, jamais |raw. #}
+            <div id="listing-description" class="prose">{{ listing.description|nl2br }}</div>
+        </section>
+
+        {# Zone approximative (L4-c) : coordonnees ARRONDIES (~1 km) deja degradees par le DTO ; jamais un point. La carte de zone est un cercle
+           (rayon en metres) dessine par la tache carte ; sans elle, la zone reste decrite par le texte ci-dessus (ville, quartier). #}
+        {% if listing.location %}
+            <section aria-labelledby="listing-area-title" class="listing-page__section" id="listing-area"
+                     data-latitude="{{ listing.location.latitude }}" data-longitude="{{ listing.location.longitude }}" data-radius="{{ listing.location.radiusMeters }}">
+                <h2 id="listing-area-title">{{ 'public.listing.area'|trans }}</h2>
+                <p>{{ 'public.listing.area_note'|trans }}</p>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="listing-agency-title" class="listing-page__section" id="listing-agency">
+            <h2 id="listing-agency-title">{{ 'public.listing.advertiser'|trans }}</h2>
+            {% if listing.agencyName %}
+                <p>
+                    {% if agencySlug %}<a href="{{ path('public_agency_show', {_locale: locale, slug: agencySlug}) }}">{{ listing.agencyName }}</a>{% else %}{{ listing.agencyName }}{% endif %}
+                </p>
+            {% else %}
+                <p>{{ 'public.listing.private_advertiser'|trans }}</p>
+            {% endif %}
+            {# Aucun telephone, e-mail ni lien mailto:/tel: (L4-c). Le formulaire de contact (Lead) arrive au Lot 5. #}
+            <p><button type="button" class="btn btn--primary" disabled aria-disabled="true" id="listing-contact">{{ 'public.listing.contact'|trans }}</button>
+               <span id="listing-contact-soon">{{ 'public.listing.contact_soon'|trans }}</span></p>
+        </section>
+
+        <section aria-labelledby="listing-share-title" class="listing-page__section" id="listing-share"
+                 data-controller="public-share"
+                 data-public-share-path-value="{{ own_path }}"
+                 data-public-share-title-value="{{ listing.title }}"
+                 data-public-share-copied-value="{{ 'public.share.copied'|trans }}"
+                 data-public-share-failed-value="{{ 'public.share.failed'|trans }}">
+            <h2 id="listing-share-title">{{ 'public.share.title'|trans }}</h2>
+            <p>
+                <button type="button" class="btn btn--secondary" hidden data-public-share-target="copy" data-action="public-share#copy">{{ 'public.share.copy'|trans }}</button>
+                <button type="button" class="btn btn--secondary" hidden data-public-share-target="native" data-action="public-share#share">{{ 'public.share.native'|trans }}</button>
+                <span role="status" aria-live="polite" data-public-share-target="status"></span>
+            </p>
+            <p><a href="{{ own_path }}" id="listing-permalink">{{ 'public.share.link'|trans }}</a></p>
+        </section>
+
+        <p class="listing-page__updated" id="listing-updated"><small>{{ 'public.listing.updated'|trans({date: listing.updatedAt|date('Y-m-d')}) }}</small></p>
+
+        {% if similar is not empty %}
+            <section aria-labelledby="listing-similar-title" class="listing-page__section" id="listing-similar">
+                <h2 id="listing-similar-title">{{ 'public.listing.similar'|trans }}</h2>
+                <ul class="listing-grid listing-grid--grid" role="list">
+                    {% for card in similar %}<li>{{ include('public/_card/_card.html.twig', {card: card, locale: locale}) }}</li>{% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}

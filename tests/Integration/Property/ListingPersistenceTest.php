@@ -126,12 +126,13 @@ final class ListingPersistenceTest extends PropertyDatabaseTestCase
         self::assertSame(0, $matches('lumineux'), 'the old words are gone');
     }
 
+    /** Depuis le Lot 4.A la requete est normalisee comme le vecteur (emable_search_normalize, decision plein texte unique). */
     public function testArabicTextIsSearchable(): void
     {
         $listing = $this->createDraft($this->alice, $this->createProperty($this->alice));
         $this->listings()->editContent($this->alice, $listing, 'شقة جميلة في المرسى', 'شقة من ثلاث غرف في الطابق الثاني قرب الشاطئ والمحلات التجارية.');
 
-        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM listing WHERE id = ? AND search_vector @@ to_tsquery('simple', 'المرسى')", [$listing->getId()->toRfc4122()]));
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM listing WHERE id = ? AND search_vector @@ to_tsquery('simple', emable_search_normalize('المرسى'))", [$listing->getId()->toRfc4122()]));
     }
 
     public function testASearchVectorIndexExistsAndIsGin(): void

@@ -30,6 +30,8 @@ class Region
         private string $code,
         #[ORM\Embedded(class: TranslatedName::class, columnPrefix: 'name_')]
         private TranslatedName $name,
+        #[ORM\Column(options: ['default' => true])]
+        private bool $active = true,
     ) {
         $this->id = ReferenceId::for('region', $code);
     }
@@ -52,5 +54,10 @@ class Region
     public function getName(): TranslatedName
     {
         return $this->name;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
     }
 }

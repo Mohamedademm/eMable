@@ -29,7 +29,7 @@ final class TemplateText
         [$html, $problems] = self::stripTwig(self::withoutComments($twig));
 
         // Attributs de texte (avant retrait des balises).
-        if (preg_match_all('/<[A-Za-z][^>]*>/s', $html, $tags)) {
+        if (preg_match_all('/<[A-Za-z](?:[^>"\']|"[^"]*"|\'[^\']*\')*>/s', $html, $tags)) {
             foreach ($tags[0] as $tag) {
                 foreach (self::TEXT_ATTRIBUTES as $attribute) {
                     if (preg_match('/\s'.preg_quote($attribute, '/').'\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $tag, $m)) {
@@ -43,7 +43,7 @@ final class TemplateText
         }
 
         $text = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $html) ?? $html;
-        $text = preg_replace('/<[^>]*>/s', ' ', $text) ?? $text;
+        $text = preg_replace('/<(?:[^>"\']|"[^"]*"|\'[^\']*\')*>/s', ' ', $text) ?? $text;
         $text = self::withoutExemptTokens(self::visible($text));
         if (preg_match_all('/\p{L}[\p{L}\p{M}\p{N}\'’ .,:;!?()\/-]*/u', $text, $words)) {
             foreach ($words[0] as $word) {
@@ -73,7 +73,7 @@ final class TemplateText
                 }
             }
         }
-        if (preg_match_all('/<[A-Za-z][^>]*>/s', $html, $tags)) {
+        if (preg_match_all('/<[A-Za-z](?:[^>"\']|"[^"]*"|\'[^\']*\')*>/s', $html, $tags)) {
             foreach ($tags[0] as $tag) {
                 if (1 === preg_match('/\sstyle\s*=/i', $tag)) {
                     $problems[] = 'attribut style : '.trim(substr($tag, 0, 60));

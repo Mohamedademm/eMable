@@ -9,6 +9,7 @@ use App\Admin\Flags\Application\FeatureFlagCatalog;
 use App\Admin\Flags\Domain\FlagScope;
 use App\Admin\Moderation\Ui\ModerationAction;
 use App\Admin\Referentials\Application\ImportReportWriter;
+use App\Admin\Referentials\Application\ReferenceDataAdminKind;
 use App\Admin\Referentials\Domain\ImportStatus;
 use App\Admin\Settings\Application\SettingCatalog;
 use App\Admin\Users\Application\UserFilter;
@@ -18,6 +19,7 @@ use App\Property\Application\ListingModerationService;
 use App\Property\Domain\Event\ListingDecision;
 use App\Property\Domain\ListingStatus;
 use App\Property\Domain\Operation;
+use App\Property\Domain\PropertyCategory;
 
 /**
  * Inventaire des cles de traduction CITEES par les gabarits du back-office (admin, notifications, e-mail de decision) et par
@@ -41,13 +43,16 @@ final class CitedKeys
 
     private const KEY = '/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+$/';
 
-    private const PREFIX = '/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*\.$/';
+    /** Codes d'erreur metier du profil public d'agence : le controleur les convertit en identity.validation.too_long, ils ne sont jamais affiches. */
+    private const ERROR_CODES_NEVER_RENDERED = '/^identity\.profile\./';
+
+    private const PREFIX = '/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*[._]$/';
 
     /**
      * Litteraux de src/Admin et src/Notification qui ressemblent a une cle mais n'en sont pas : actions d'audit, cles de cache,
      * sujets d'audit (les permissions sont exclues automatiquement via l'enum Permission).
      */
-    private const NOT_TRANSLATION_KEYS = '/^(?:admin\.(?:dashboard\.kpis|feature_flags\.rules|settings\.values|audit\.consulted|flag\.|import\.(?:applied|cancelled|expired|previewed)|mfa\.|setting\.|user\.)|identity\.(?:login|mfa)|audit\.(?:ip_disclosure_logged_at|admin_mfa_refused_routes))/';
+    private const NOT_TRANSLATION_KEYS = '/^(?:admin\.(?:referential\.|dashboard\.kpis|feature_flags\.rules|settings\.values|audit\.consulted|flag\.|import\.(?:applied|cancelled|expired|previewed)|mfa\.|setting\.|user\.)|identity\.(?:login|mfa)|audit\.(?:ip_disclosure_logged_at|admin_mfa_refused_routes))/';
 
     /**
      * keys : domaine => cle => origines ; unexpanded : prefixe dynamique inconnu => origines.
@@ -177,6 +182,11 @@ final class CitedKeys
                 self::matches("$root/src/Admin/Referentials/Application/DelegationImportService.php", "/'(file\\.[a-z_]+)'/"),
                 [ImportReportWriter::TRUNCATED_CODE],
             ),
+            'admin.refdata.kind.', 'admin.refdata.field.code_hint_' => array_map(static fn (ReferenceDataAdminKind $k): string => $k->singular(), ReferenceDataAdminKind::cases()),
+            'admin.refdata.status.' => ['all', 'active', 'inactive'],
+            'admin.refdata.category.' => array_map(static fn (PropertyCategory $c): string => $c->value, PropertyCategory::cases()),
+            'admin.refdata.field.name_' => ['fr', 'ar', 'en'],
+            'admin.refdata.field.parent_' => ['city', 'district'],
             'admin.users.status.' => UserFilter::STATUSES,
             'admin.settings.key.' => array_map(static fn ($d): string => $d->key, (new SettingCatalog())->all()),
             'admin.dashboard.kpi.' => DashboardKpis::UNAVAILABLE,
@@ -199,6 +209,9 @@ final class CitedKeys
      */
     private static function classify(string $literal, string $origin, array &$keys, array &$prefixes): void
     {
+        if (1 === preg_match(self::ERROR_CODES_NEVER_RENDERED, $literal)) {
+            return;
+        }
         $segment = strstr($literal, '.', true);
         if (false === $segment || !\in_array($segment, TranslationCatalog::roots(), true)) {
             return;

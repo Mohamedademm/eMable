@@ -12,6 +12,6 @@ final class ReferentialsNavigation implements NavigationContributor
 {
     public function navigationItems(): array
     {
-        return [new NavigationItem('admin_import', 'admin.nav.referentials', Permission::AdminReferentialsManage, 40)];
+        return [new NavigationItem('admin_ref_hub', 'admin.nav.referentials', Permission::AdminReferentialsManage, 40)];
     }
 }

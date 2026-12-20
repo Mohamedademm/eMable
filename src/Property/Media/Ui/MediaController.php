@@ -12,6 +12,7 @@ use App\Property\Media\Domain\MediaVariant;
 use App\Property\Media\Infrastructure\Doctrine\ListingMediaRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,7 +25,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 /**
  * Service des photos : SEUL point d'acces aux fichiers (le stockage est hors de public/).
  *
- * - l'acces suit ListingVoter (listing.view) : annonce publiee/reservee = publique ; brouillon et autres etats =
+ * - l'acces suit ListingVoter (listing.view) : annonce publiee/reservee ET non expiree = publique ; brouillon, expiree et autres etats =
  *   gestionnaires de l'annonce (et moderateur hors brouillon) ;
  * - un tiers recoit 404, identique a "photo inconnue" : on ne revele pas qu'une photo privee existe ;
  * - jamais de nom de fichier venu du client : le type vient de la base, le nom est fabrique ici.
@@ -38,6 +39,7 @@ final class MediaController extends AbstractController
         private readonly ListingMediaRepository $media,
         private readonly MediaStorage $storage,
         private readonly LoggerInterface $logger,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -72,7 +74,7 @@ final class MediaController extends AbstractController
         });
         $this->secure($response, $media, $key, $size);
 
-        $publiclyVisible = $media->getListing()->isPubliclyVisible();
+        $publiclyVisible = $media->getListing()->isPubliclyVisibleAt($this->clock->now());
         if (!$ready) {
             // Repli sur l'image stockee : revalidee a chaque fois ; jamais conservee quand l'annonce n'est pas publique (brouillon, etc.).
             $response->headers->set('Cache-Control', $publiclyVisible ? 'private, no-cache' : 'private, no-store');

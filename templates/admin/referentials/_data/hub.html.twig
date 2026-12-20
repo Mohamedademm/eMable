@@ -1,0 +1,28 @@
+{# Referentiels (L4, tache 4.0) : entree des cinq referentiels et de l'import des delegations. Fonctionnel, sans style ni script en ligne. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% block admin_title %}{{ 'admin.refdata.hub.title'|trans }}{% endblock %}
+
+{% block admin_content %}
+    <header class="admin-head">
+        <h1 id="admin-refdata-title">{{ 'admin.refdata.hub.title'|trans }}</h1>
+        <p class="admin-head__lead">{{ 'admin.refdata.hub.intro'|trans }}</p>
+    </header>
+
+    <ul role="list" id="admin-refdata-kinds" class="item-list">
+        {% for kind in kinds %}
+            <li id="refdata-kind-{{ kind.singular }}" data-total="{{ summary[kind.value].total }}" data-active="{{ summary[kind.value].active }}">
+                <section class="panel" aria-labelledby="refdata-kind-{{ kind.singular }}-title">
+                    <h2 id="refdata-kind-{{ kind.singular }}-title"><a href="{{ path('admin_ref_' ~ kind.singular ~ '_index') }}">{{ ('admin.refdata.kind.' ~ kind.singular)|trans }}</a></h2>
+                    <p>{{ 'admin.refdata.hub.count'|trans({total: summary[kind.value].total, active: summary[kind.value].active}) }}</p>
+                </section>
+            </li>
+        {% endfor %}
+        <li id="refdata-kind-import">
+            <section class="panel" aria-labelledby="refdata-kind-import-title">
+                <h2 id="refdata-kind-import-title"><a href="{{ path('admin_import') }}">{{ 'admin.refdata.hub.import'|trans }}</a></h2>
+                <p>{{ 'admin.refdata.hub.import_hint'|trans }}</p>
+            </section>
+        </li>
+    </ul>
+{% endblock %}

@@ -16,7 +16,11 @@
 
 ###> symfony/asset-mapper ###
 /public/assets/
-/assets/vendor/
+/assets/vendor/*
+# Leaflet et markercluster : versionnes (carte sans reseau au build, versions epinglees dans docs/DECISIONS.md) ; le reste est telecharge par importmap:install.
+!/assets/vendor/leaflet/
+!/assets/vendor/leaflet.markercluster/
+!/assets/vendor/installed.php
 ###< symfony/asset-mapper ###
 
 ###> emable ###

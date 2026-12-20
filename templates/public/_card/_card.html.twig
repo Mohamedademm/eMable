@@ -1,0 +1,36 @@
+{# Carte d'annonce publique (DTO PublicCard : ni contact, ni adresse, ni coordonnees). Variables : card (PublicCard), locale (langue de la page).
+   Le titre est le lien de la carte (etendu a toute la carte) ; la miniature est servie par le controleur de medias. #}
+<article class="listing-card" data-card="public-listing">
+    <div class="listing-card__media">
+        {% if card.photoId %}
+            <img src="{{ path('property_media', {id: card.photoId, variant: 'thumb'}) }}"
+                 srcset="{{ path('property_media', {id: card.photoId, variant: 'thumb'}) }} 320w, {{ path('property_media', {id: card.photoId, variant: 'medium'}) }} 960w"
+                 sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 92vw"
+                 alt="{{ card.photoCaption|default('') }}" width="320" height="240" loading="lazy" decoding="async">
+        {% else %}
+            <span class="listing-card__placeholder">
+                {{ include('property/_icon.html.twig', {name: 'image'}) }}
+                <span>{{ 'property.card.no_photo'|trans }}</span>
+            </span>
+        {% endif %}
+    </div>
+    <div class="listing-card__body">
+        <p class="listing-card__price"><bdi>{{ card.price|listing_price }}</bdi></p>
+        <h3 class="listing-card__title"><a class="listing-card__link" href="{{ public_listing_path(card, locale) }}">{{ card.title }}</a></h3>
+        <p class="listing-card__place">
+            {{ include('property/_icon.html.twig', {name: 'pin'}) }}
+            <span>{{ card.cityName }}{% if card.districtName %} · {{ card.districtName }}{% endif %}</span>
+        </p>
+        <dl class="listing-card__facts">
+            <div><dt>{{ 'wizard.field.type'|trans }}</dt><dd>{{ card.typeName }}</dd></div>
+            {% if card.area %}<div><dt>{{ 'listing.surface'|trans }}</dt><dd><bdi>{{ 'listing.surface_value'|trans({m2: card.area}) }}</bdi></dd></div>{% endif %}
+            {% if card.rooms is not null %}<div><dt>{{ 'listing.rooms'|trans }}</dt><dd><bdi>{{ card.rooms }}</bdi></dd></div>{% endif %}
+        </dl>
+        <p class="listing-card__meta">
+            <span class="tag tag--{{ card.operation.value }}">{{ ('wizard.operation.' ~ card.operation.value)|trans }}</span>
+            {% if card.newBuild %}<span class="tag">{{ 'public.card.new_build'|trans }}</span>{% endif %}
+            <span class="listing-card__ref"><span class="visually-hidden">{{ 'property.my.reference'|trans }} </span><bdi>{{ card.reference }}</bdi></span>
+            {% if card.agencyName %}<span class="listing-card__org">{{ card.agencyName }}</span>{% endif %}
+        </p>
+    </div>
+</article>

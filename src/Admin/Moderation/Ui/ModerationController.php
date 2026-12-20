@@ -77,7 +77,11 @@ final class ModerationController extends AdminController
             'filters' => $filters,
             'statuses' => ListingModerationService::QUEUE_STATUSES,
             'types' => $this->entityManager->getRepository(PropertyType::class)->findBy([], ['sortOrder' => 'ASC']),
-            'cities' => $this->entityManager->getRepository(City::class)->findBy([], ['code' => 'ASC']),
+            // Filtre : seules les villes actives (d'un gouvernorat actif) sont proposees ; la file, elle, n'ecarte aucune annonce.
+            'cities' => array_values(array_filter(
+                $this->entityManager->getRepository(City::class)->findBy(['active' => true], ['code' => 'ASC']),
+                static fn (City $city): bool => $city->getRegion()->isActive(),
+            )),
             'now' => $this->clock->now(),
         ]);
     }

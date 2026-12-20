@@ -1,0 +1,17 @@
+{# Tete SEO d'une page publique (L4-l, L4-m). Variable : seo (SeoHead|null), calculee par seo_head() dans base.html.twig.
+   Tout attribut est echappe par Twig. Le JSON-LD est deja encode par SeoJsonLd (JSON_HEX_TAG|AMP|APOS|QUOT : il ne peut ni fermer la balise
+   <script> ni sortir d'un attribut), d'ou le |raw UNIQUE de ce fichier. Le nonce est ajoute (demande du commanditaire) : un bloc
+   application/ld+json n'est pas executable, mais ainsi aucune violation de CSP n'est possible. Rien ici n'est un script executable. #}
+{% if seo is not null %}
+    {% if seo.robots %}<meta name="robots" content="{{ seo.robots }}">{% endif %}
+    {% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+    {% for alternate in seo.alternates %}
+        <link rel="alternate" hreflang="{{ alternate.hreflang }}" href="{{ alternate.href }}">
+    {% endfor %}
+    {% for tag in seo.meta %}
+        <meta {{ tag.attribute }}="{{ tag.key }}" content="{{ tag.content }}">
+    {% endfor %}
+    {% for block in seo.jsonLd %}
+        <script type="application/ld+json" nonce="{{ csp_nonce() }}">{{ block|raw }}</script>
+    {% endfor %}
+{% endif %}

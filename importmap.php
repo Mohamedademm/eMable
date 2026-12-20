@@ -27,4 +27,10 @@ return [
     '@hotwired/turbo' => [
         'version' => '8.0.23',
     ],
+    'leaflet' => [
+        'version' => '1.9.4',
+    ],
+    'leaflet.markercluster' => [
+        'version' => '2.0.0',
+    ],
 ];

@@ -1,0 +1,61 @@
+{# Page ville (et ville + type) : DONNEES REELLES uniquement (decompte, fourchette de prix, annonces) ; aucune prose generee (L4-j, cahier §12).
+   Variables : city (CityStatistics), type (?string), typeName (?string), types (list<Option>), criteria, result, indexable.
+   Ville ou couple ville + type sans annonce disponible : noindex et message vide utile. #}
+{% extends 'base.html.twig' %}
+
+{%- set locale = app.request.locale -%}
+
+{% block title %}{{ city.cityName }}{% if typeName %} · {{ typeName }}{% endif %} · eMable{% endblock %}
+{% block meta %}{% if not indexable %}<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
+
+{% block body %}
+<section class="section city-page" id="city" aria-labelledby="city-title" data-city="{{ city.cityCode }}">
+    <div class="container">
+        <h1 id="city-title">{{ city.cityName }}{% if typeName %} · {{ typeName }}{% endif %}</h1>
+        <p class="city-page__region" id="city-region">{{ city.regionName }}</p>
+
+        <section aria-labelledby="city-figures-title" id="city-figures">
+            <h2 id="city-figures-title">{{ 'public.city.figures'|trans }}</h2>
+            <p id="city-count"><strong><bdi>{{ city.publishedCount }}</bdi></strong> {{ 'public.city.count_label'|trans({count: city.publishedCount}) }}</p>
+            {% if city.publishedCount > 0 %}
+                <dl id="city-price-ranges">
+                    {% for op in ['sale', 'rent'] %}
+                        {% set range = city.priceRanges[op]|default(null) %}
+                        {% if range %}
+                            <div data-operation="{{ op }}">
+                                <dt>{{ ('public.city.range.' ~ op)|trans }}</dt>
+                                <dd><bdi>{{ 'public.city.range_value'|trans({min: range.min // 1000, max: range.max // 1000, count: range.count}) }}</bdi></dd>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </dl>
+            {% endif %}
+        </section>
+
+        <nav aria-labelledby="city-types-title" id="city-types">
+            <h2 id="city-types-title">{{ 'public.city.by_type'|trans }}</h2>
+            <ul class="link-list" role="list">
+                <li>{% if type is null %}<span aria-current="page">{{ 'public.city.all_types'|trans }}</span>{% else %}<a href="{{ path('public_city_show', {_locale: locale, code: city.cityCode}) }}">{{ 'public.city.all_types'|trans }}</a>{% endif %}</li>
+                {% for option in types %}
+                    <li>{% if option.code == type %}<span aria-current="page">{{ option.label }}</span>{% else %}<a href="{{ path('public_city_type_show', {_locale: locale, code: city.cityCode, type: option.code}) }}">{{ option.label }}</a>{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        <section aria-labelledby="city-listings-title" id="city-listings">
+            <h2 id="city-listings-title">{{ 'public.city.listings'|trans }}</h2>
+            {% if result.empty %}
+                <div class="empty-state" id="city-empty">
+                    <p>{{ 'public.city.empty'|trans }}</p>
+                    <p><a href="{{ path('public_catalog', {_locale: locale}) }}">{{ 'public.city.browse'|trans }}</a></p>
+                </div>
+            {% else %}
+                <ul class="listing-grid listing-grid--grid" role="list">
+                    {% for card in result.items %}<li>{{ include('public/_card/_card.html.twig', {card: card, locale: locale}) }}</li>{% endfor %}
+                </ul>
+                <p><a href="{{ catalog_path(criteria, locale, {perPage: 24}) }}" id="city-see-all">{{ 'public.city.see_all'|trans }}</a></p>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

@@ -1,4 +1,9 @@
+{# Accueil (L4-k). Variables : transaction (buy|rent), types (list<Option>), cities (list<Option>), latest (list<PublicCard>), agencies (list<OrganizationProfileView>).
+   La recherche principale est REELLE : formulaire GET vers le catalogue (sans JavaScript), memes parametres que ses filtres (op, q, type, price_max).
+   Aucune donnee inventee : types, villes et annonces viennent de la base (annonces disponibles seulement) ; agences = profils actives. #}
 {% extends 'base.html.twig' %}
+
+{%- set locale = app.request.locale -%}
 
 {% block body %}
     <section class="hero" aria-labelledby="hero-title">
@@ -6,17 +11,16 @@
             <h1 id="hero-title">{{ 'home.hero.title'|trans }}</h1>
             <p class="hero__lead">{{ 'home.hero.lead'|trans }}</p>
 
-            {# Coquille : la recherche sera branchee plus tard ; champs et libelles sont deja definitifs. #}
-            <form class="search-panel" id="recherche" role="search" method="get" action="{{ path('app_home') }}"
+            <form class="search-panel" id="recherche" role="search" method="get" action="{{ path('public_catalog', {_locale: locale}) }}"
                   aria-label="{{ 'search.label'|trans }}">
                 <fieldset class="segmented">
                     <legend class="visually-hidden">{{ 'search.transaction'|trans }}</legend>
                     <label>
-                        <input type="radio" name="transaction" value="buy" {{ transaction == 'buy' ? 'checked' }}>
+                        <input type="radio" name="op" value="buy" {{ transaction == 'buy' ? 'checked' }}>
                         <span>{{ 'search.buy'|trans }}</span>
                     </label>
                     <label>
-                        <input type="radio" name="transaction" value="rent" {{ transaction == 'rent' ? 'checked' }}>
+                        <input type="radio" name="op" value="rent" {{ transaction == 'rent' ? 'checked' }}>
                         <span>{{ 'search.rent'|trans }}</span>
                     </label>
                 </fieldset>
@@ -24,21 +28,21 @@
                 <div class="search-panel__fields">
                     <div class="field">
                         <label class="field__label" for="search-place">{{ 'search.place.label'|trans }}</label>
-                        <input class="input" type="text" id="search-place" name="place" autocomplete="off"
+                        <input class="input" type="search" id="search-place" name="q" autocomplete="off" maxlength="100"
                                placeholder="{{ 'search.place.placeholder'|trans }}">
                     </div>
                     <div class="field">
                         <label class="field__label" for="search-type">{{ 'search.type.label'|trans }}</label>
                         <select class="select" id="search-type" name="type">
                             <option value="">{{ 'search.type.any'|trans }}</option>
-                            {% for type in ['apartment', 'house', 'land', 'shop', 'office'] %}
-                                <option value="{{ type }}">{{ ('property.' ~ type ~ '.name')|trans }}</option>
+                            {% for type in types %}
+                                <option value="{{ type.code }}">{{ type.label }}</option>
                             {% endfor %}
                         </select>
                     </div>
                     <div class="field">
                         <label class="field__label" for="search-budget">{{ 'search.budget.label'|trans }}</label>
-                        <input class="input" type="number" id="search-budget" name="budget" min="0" step="1000"
+                        <input class="input" type="number" id="search-budget" name="price_max" min="0" step="1000"
                                inputmode="numeric">
                     </div>
                     <button class="btn btn--primary" type="submit">
@@ -50,21 +54,63 @@
         </div>
     </section>
 
-    <section class="section" aria-labelledby="types-title">
+    {% if types is not empty %}
+        <section class="section" aria-labelledby="types-title" id="home-types">
+            <div class="container">
+                <h2 id="types-title">{{ 'home.types.title'|trans }}</h2>
+                <p class="section__intro">{{ 'home.types.intro'|trans }}</p>
+                <ul class="types" role="list">
+                    {% for type in types %}
+                        <li class="type-item">
+                            <div>
+                                <h3><a href="{{ path('public_catalog', {_locale: locale, type: type.code, op: transaction}) }}">{{ type.label }}</a></h3>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="section" aria-labelledby="latest-title" id="home-latest">
         <div class="container">
-            <h2 id="types-title">{{ 'home.types.title'|trans }}</h2>
-            <p class="section__intro">{{ 'home.types.intro'|trans }}</p>
-            <ul class="types" role="list">
-                {% for type in ['apartment', 'house', 'land', 'shop', 'office'] %}
-                    <li class="type-item">
-                        {{ include('_partials/_icon.html.twig', {name: type}) }}
-                        <div>
-                            <h3>{{ ('property.' ~ type ~ '.name')|trans }}</h3>
-                            <p>{{ ('property.' ~ type ~ '.desc')|trans }}</p>
-                        </div>
-                    </li>
-                {% endfor %}
-            </ul>
+            <h2 id="latest-title">{{ 'home.latest.title'|trans }}</h2>
+            {% if latest is empty %}
+                <div class="empty-state" id="home-latest-empty">
+                    <p>{{ 'home.latest.empty'|trans }}</p>
+                </div>
+            {% else %}
+                <ul class="listing-grid listing-grid--grid" role="list">
+                    {% for card in latest %}<li>{{ include('public/_card/_card.html.twig', {card: card, locale: locale}) }}</li>{% endfor %}
+                </ul>
+                <p><a href="{{ path('public_catalog', {_locale: locale}) }}">{{ 'home.latest.all'|trans }}</a></p>
+            {% endif %}
         </div>
     </section>
+
+    {% if cities is not empty %}
+        <section class="section" aria-labelledby="cities-title" id="home-cities">
+            <div class="container">
+                <h2 id="cities-title">{{ 'home.cities.title'|trans }}</h2>
+                <ul class="link-list" role="list">
+                    {% for city in cities %}
+                        <li><a href="{{ path('public_city_show', {_locale: locale, code: city.code}) }}">{{ city.label }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if agencies is not empty %}
+        <section class="section" aria-labelledby="agencies-title" id="home-agencies">
+            <div class="container">
+                <h2 id="agencies-title">{{ 'home.agencies.title'|trans }}</h2>
+                <ul class="link-list" role="list">
+                    {% for agency in agencies %}
+                        <li><a href="{{ path('public_agency_show', {_locale: locale, slug: agency.slug}) }}">{{ agency.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
 {% endblock %}

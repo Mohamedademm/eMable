@@ -1,0 +1,16 @@
+# Lot 4.S (L4-l) : SEO technique.
+parameters:
+    # Valeur par defaut du developpement (meme que DEFAULT_URI) ; en production, CANONICAL_HOST DOIT etre defini (variable d'environnement,
+    # ex. "https://www.exemple.tn" : schema + hote [+ port], SANS chemin ni barre finale). Toutes les URL absolues (canonique, hreflang,
+    # sitemap, robots.txt, Open Graph, JSON-LD) sont construites a partir de cet hote de confiance : JAMAIS de l'en-tete Host de la requete
+    # (falsifiable : empoisonnement de cache, URL canoniques vers un domaine d'attaquant). Une valeur mal formee fait echouer le demarrage.
+    env(CANONICAL_HOST): 'http://localhost'
+    app.canonical_host: '%env(CANONICAL_HOST)%'
+
+    # Nombre d'URL par fichier de sitemap (le protocole en autorise 50 000 ; 5 000 gardent chaque fichier petit et rapide a produire).
+    app.seo.sitemap_page_size: 5000
+
+when@test:
+    parameters:
+        # Taille reduite en test : la pagination du sitemap est verifiee de bout en bout avec quelques annonces, sans en creer 5 001.
+        app.seo.sitemap_page_size: 3

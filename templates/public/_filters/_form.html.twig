@@ -1,0 +1,153 @@
+{# Formulaire de filtres : GET, fonctionne SANS JavaScript. Variables : criteria (SearchCriteria), options (FilterOptions), locale.
+   Les valeurs affichees viennent de criteria (deja validees) ; rien n'est repris tel quel de la requete. #}
+<form class="filters" method="get" action="{{ path('public_catalog', {_locale: locale}) }}" role="search" aria-label="{{ 'public.filters.label'|trans }}">
+    <fieldset class="segmented">
+        <legend class="visually-hidden">{{ 'search.transaction'|trans }}</legend>
+        <label><input type="radio" name="op" value="" {{ criteria.operation is null ? 'checked' }}><span>{{ 'public.filters.op_any'|trans }}</span></label>
+        <label><input type="radio" name="op" value="buy" {{ criteria.operation is not null and criteria.operation.value == 'sale' ? 'checked' }}><span>{{ 'search.buy'|trans }}</span></label>
+        <label><input type="radio" name="op" value="rent" {{ criteria.operation is not null and criteria.operation.value == 'rent' ? 'checked' }}><span>{{ 'search.rent'|trans }}</span></label>
+    </fieldset>
+
+    <div class="field">
+        <label class="field__label" for="filter-q">{{ 'public.filters.text'|trans }}</label>
+        <input class="input" type="search" id="filter-q" name="q" value="{{ criteria.query }}" maxlength="100" autocomplete="off" placeholder="{{ 'public.filters.text_placeholder'|trans }}">
+    </div>
+
+    <div class="field">
+        <label class="field__label" for="filter-type">{{ 'public.filters.type'|trans }}</label>
+        <select class="select" id="filter-type" name="type">
+            <option value="">{{ 'public.filters.type_any'|trans }}</option>
+            {% for option in options.types %}
+                <option value="{{ option.code }}" {{ criteria.type == option.code ? 'selected' }}>{{ option.label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label class="field__label" for="filter-region">{{ 'public.filters.region'|trans }}</label>
+        <select class="select" id="filter-region" name="region">
+            <option value="">{{ 'public.filters.region_any'|trans }}</option>
+            {% for option in options.regions %}
+                <option value="{{ option.code }}" {{ criteria.region == option.code ? 'selected' }}>{{ option.label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label class="field__label" for="filter-city">{{ 'public.filters.city'|trans }}</label>
+        <select class="select" id="filter-city" name="city">
+            <option value="">{{ 'public.filters.city_any'|trans }}</option>
+            {% for option in options.cities %}
+                <option value="{{ option.code }}" {{ criteria.city == option.code ? 'selected' }}>{{ option.label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% if options.districts is not empty %}
+        <div class="field">
+            <label class="field__label" for="filter-district">{{ 'public.filters.district'|trans }}</label>
+            <select class="select" id="filter-district" name="district">
+                <option value="">{{ 'public.filters.district_any'|trans }}</option>
+                {% for option in options.districts %}
+                    <option value="{{ option.code }}" {{ criteria.district == option.code ? 'selected' }}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% elseif criteria.city is null %}
+        <p class="field__hint">{{ 'public.filters.district_help'|trans }}</p>
+    {% endif %}
+
+{# Filtres avances : tiroir natif, ouvert d'office quand l'un d'eux est actif (aucun JavaScript requis). #}
+    {% set advanced_active = criteria.priceMin is not null or criteria.priceMax is not null or criteria.areaMin is not null or criteria.areaMax is not null or criteria.rooms is not null or criteria.bedrooms is not null or criteria.bathrooms is not null or criteria.amenities is not empty or criteria.newBuild or criteria.sinceDays is not null or criteria.reference is not null %}
+    <details class="filters__more"{{ advanced_active ? ' open' }}>
+        <summary>{{ 'public.filters.more'|trans }}</summary>
+        <div class="filters__more-body">
+
+        <div class="field">
+            <label class="field__label" for="filter-ref">{{ 'public.filters.reference'|trans }}</label>
+            <input class="input" type="text" id="filter-ref" name="ref" value="" maxlength="20" autocomplete="off" placeholder="EM-2026-000001" pattern="[Ee][Mm]-[0-9]{4}-[0-9]{6}" dir="ltr">
+        </div>
+
+    <fieldset>
+        <legend>{{ 'public.filters.price'|trans }}</legend>
+        <div class="field">
+            <label class="field__label" for="filter-price-min">{{ 'public.filters.price_min'|trans }}</label>
+            <input class="input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" id="filter-price-min" name="price_min" value="{{ criteria.priceMin }}">
+        </div>
+        <div class="field">
+            <label class="field__label" for="filter-price-max">{{ 'public.filters.price_max'|trans }}</label>
+            <input class="input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" id="filter-price-max" name="price_max" value="{{ criteria.priceMax }}">
+        </div>
+    </fieldset>
+    <fieldset>
+        <legend>{{ 'public.filters.area'|trans }}</legend>
+        <div class="field">
+            <label class="field__label" for="filter-area-min">{{ 'public.filters.area_min'|trans }}</label>
+            <input class="input" type="number" inputmode="numeric" min="0" max="1000000" step="1" id="filter-area-min" name="area_min" value="{{ criteria.areaMin }}">
+        </div>
+        <div class="field">
+            <label class="field__label" for="filter-area-max">{{ 'public.filters.area_max'|trans }}</label>
+            <input class="input" type="number" inputmode="numeric" min="0" max="1000000" step="1" id="filter-area-max" name="area_max" value="{{ criteria.areaMax }}">
+        </div>
+    </fieldset>
+
+    {% for field, label in {rooms: 'public.filters.rooms', bedrooms: 'public.filters.bedrooms', bathrooms: 'public.filters.bathrooms'} %}
+        {% set current = attribute(criteria, field) %}
+        <div class="field">
+            <label class="field__label" for="filter-{{ field }}">{{ label|trans }}</label>
+            <select class="select" id="filter-{{ field }}" name="{{ field }}">
+                <option value="">{{ 'public.filters.any_count'|trans }}</option>
+                {% for n in 1..6 %}
+                    <option value="{{ n }}" {{ current == n ? 'selected' }}>{{ 'public.filters.count_plus'|trans({count: n}) }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endfor %}
+
+    {% if options.amenities is not empty %}
+        <fieldset class="filters__amenities">
+            <legend>{{ 'public.filters.amenities'|trans }}</legend>
+            {% for option in options.amenities %}
+                <label class="check"><input type="checkbox" name="amenity[]" value="{{ option.code }}" {{ option.code in criteria.amenities ? 'checked' }}> <span>{{ option.label }}</span></label>
+            {% endfor %}
+        </fieldset>
+    {% endif %}
+
+    <label class="check"><input type="checkbox" name="new" value="1" {{ criteria.newBuild ? 'checked' }}> <span>{{ 'public.filters.new_build'|trans }}</span></label>
+
+    <div class="field">
+        <label class="field__label" for="filter-since">{{ 'public.filters.since'|trans }}</label>
+        <select class="select" id="filter-since" name="since">
+            <option value="">{{ 'public.filters.since_any'|trans }}</option>
+            {% for days in [1, 7, 30] %}
+                <option value="{{ days }}" {{ criteria.sinceDays == days ? 'selected' }}>{{ ('public.filters.since_' ~ days)|trans }}</option>
+            {% endfor %}
+        </select>
+    </div>
+        </div>
+    </details>
+
+    <div class="filters__row">
+    <div class="field">
+        <label class="field__label" for="filter-sort">{{ 'public.filters.sort'|trans }}</label>
+        <select class="select" id="filter-sort" name="sort">
+            {% for sort in ['relevance', 'newest', 'price_asc', 'price_desc', 'area_desc'] %}
+                {% if sort != 'relevance' or criteria.query is not null %}
+                    <option value="{{ sort }}" {{ criteria.sort.value == sort ? 'selected' }}>{{ ('public.filters.sort_' ~ sort)|trans }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label class="field__label" for="filter-view">{{ 'public.filters.view'|trans }}</label>
+        <select class="select" id="filter-view" name="view">
+            {% for view in ['grid', 'list', 'map'] %}
+                <option value="{{ view }}" {{ criteria.view.value == view ? 'selected' }}>{{ ('public.filters.view_' ~ view)|trans }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    </div>
+    {% if criteria.perPage != 24 %}<input type="hidden" name="per_page" value="{{ criteria.perPage }}">{% endif %}
+
+    <div class="filters__actions">
+        <button class="btn btn--primary" type="submit">{{ 'public.filters.submit'|trans }}</button>
+        <a class="btn btn--ghost" href="{{ path('public_catalog', {_locale: locale}) }}">{{ 'public.filters.reset'|trans }}</a>
+    </div>
+</form>

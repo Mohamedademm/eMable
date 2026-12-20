@@ -1,0 +1,35 @@
+{# Carte publique des annonces (Lot 4.C, L4-g/L4-h). Variables : criteria (SearchCriteria), locale (langue de la page).
+   A inclure dans le catalogue pour la vue "carte" : {{ include('public/_map/_map.html.twig', {criteria: criteria, locale: locale}) }}.
+   - Leaflet et markercluster sont servis localement (AssetMapper, assets/vendor) ; AUCUNE tuile tierce : fond neutre local + cercles de zone (~1 km),
+     jamais d'adresse ni de point exact. La liste du catalogue reste la reference accessible : tout ce que montre la carte y figure.
+   - Sans JavaScript : seule la liste est utile ; le message <noscript> l'indique et la carte reste masquee (hidden).
+   - CSP stricte : ni style=, ni script en ligne, ni on*= ; la configuration passe par des attributs data-* (JSON echappe), lue par Stimulus. #}
+{%- set config = public_map_config(criteria, locale) -%}
+<link rel="stylesheet" href="{{ asset('vendor/leaflet/dist/leaflet.min.css') }}">
+<link rel="stylesheet" href="{{ asset('vendor/leaflet.markercluster/dist/MarkerCluster.Default.min.css') }}">
+<link rel="stylesheet" href="{{ asset('styles/vendor/emable-map.css') }}">
+<section class="listing-map" aria-labelledby="listing-map-title"
+         data-controller="public-map"
+         data-public-map-config-value="{{ config|json_encode }}"
+         data-public-map-labels-value="{{ {
+             loading: 'public.map.loading'|trans,
+             error: 'public.map.error'|trans,
+             throttled: 'public.map.throttled'|trans,
+             tooWide: 'public.map.too_wide'|trans,
+             unavailable: 'public.map.unavailable'|trans,
+             zoomIn: 'public.map.zoom_in'|trans,
+             zoomOut: 'public.map.zoom_out'|trans,
+             zone: 'public.map.zone'|trans,
+             group: 'public.map.group'|trans,
+             cluster: 'public.map.cluster'|trans({count: '{count}'}),
+         }|json_encode }}">
+    <h2 id="listing-map-title">{{ 'public.map.title'|trans }}</h2>
+    <p class="listing-map__help">{{ 'public.map.help'|trans }}</p>
+    <noscript><p class="listing-map__noscript">{{ 'public.map.noscript'|trans }}</p></noscript>
+    <div class="listing-map__canvas" data-public-map-target="canvas" dir="ltr" hidden
+         role="region" aria-label="{{ 'public.map.aria_label'|trans }}"></div>
+    <p class="listing-map__status" data-public-map-target="status" role="status" aria-live="polite"></p>
+    <p class="listing-map__apply">
+        <a href="{{ catalog_path(criteria, locale, {view: constant('App\\Search\\Domain\\ViewMode::Grid')}) }}" data-public-map-target="listLink">{{ 'public.map.apply'|trans }}</a>
+    </p>
+</section>

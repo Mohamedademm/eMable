@@ -18,8 +18,8 @@ final class AdminNavigationTest extends AdminWebTestCase
             // Sections de 3.C1 (moderation) et 3.C2 (tableau de bord, comptes, import des referentiels) comprises.
             RoleCatalog::ROLE_MODERATOR => ['admin_home', 'admin_dashboard', 'admin_moderation_queue'],
             RoleCatalog::ROLE_SUPPORT => ['admin_home', 'admin_dashboard', 'admin_users'],
-            RoleCatalog::ROLE_ADMIN => ['admin_home', 'admin_dashboard', 'admin_moderation_queue', 'admin_users', 'admin_import', 'admin_audit'],
-            RoleCatalog::ROLE_SUPER_ADMIN => ['admin_home', 'admin_dashboard', 'admin_moderation_queue', 'admin_users', 'admin_import', 'admin_audit', 'admin_settings', 'admin_flags'],
+            RoleCatalog::ROLE_ADMIN => ['admin_home', 'admin_dashboard', 'admin_moderation_queue', 'admin_users', 'admin_ref_hub', 'admin_audit'],
+            RoleCatalog::ROLE_SUPER_ADMIN => ['admin_home', 'admin_dashboard', 'admin_moderation_queue', 'admin_users', 'admin_ref_hub', 'admin_audit', 'admin_settings', 'admin_flags'],
         ];
 
         foreach ($expected as $role => $routes) {

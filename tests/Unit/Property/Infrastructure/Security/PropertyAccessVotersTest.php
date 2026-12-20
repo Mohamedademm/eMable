@@ -16,6 +16,7 @@ use App\Property\Infrastructure\Security\Voter\PropertyVoter;
 use App\Tests\Support\CatalogFactory;
 use App\Tests\Unit\Identity\Infrastructure\Security\VoterTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 /**
@@ -178,6 +179,25 @@ final class PropertyAccessVotersTest extends VoterTestCase
         }
     }
 
+    public function testAnExpiredPublishedOrReservedListingIsNoLongerReadableByAStrangerOrAnonymousButStillByItsManagers(): void
+    {
+        foreach ([ListingStatus::Published, ListingStatus::Reserved] as $status) {
+            $listing = $this->listingIn($status);
+            $expiresAt = $listing->getExpiresAt();
+            self::assertNotNull($expiresAt, $status->value);
+
+            // Avant l'echeance : publique ; a l'echeance exacte et apres : plus pour le public.
+            $before = $expiresAt->modify('-1 second');
+            self::assertSame(self::GRANTED, $this->listingVoter($before)->vote($this->token($this->bob), $listing, [Permission::ListingView->value]), $status->value.' avant');
+            foreach ([$expiresAt, $expiresAt->modify('+1 day')] as $now) {
+                $voter = $this->listingVoter($now);
+                self::assertSame(self::DENIED, $voter->vote($this->token($this->bob), $listing, [Permission::ListingView->value]), $status->value.' etranger');
+                self::assertSame(self::DENIED, $voter->vote($this->token(null), $listing, [Permission::ListingView->value]), $status->value.' anonyme');
+                self::assertSame(self::GRANTED, $voter->vote($this->token($this->alice), $listing, [Permission::ListingView->value]), $status->value.' auteur');
+            }
+        }
+    }
+
     public function testAgencyRolesOnAgencyListings(): void
     {
         $listing = $this->agencyListingIn(ListingStatus::Published);
@@ -273,9 +293,9 @@ final class PropertyAccessVotersTest extends VoterTestCase
         return new PropertyVoter(new PropertyAccess($this->repository()));
     }
 
-    private function listingVoter(): ListingVoter
+    private function listingVoter(?\DateTimeImmutable $now = null): ListingVoter
     {
-        return new ListingVoter(new PropertyAccess($this->repository()));
+        return new ListingVoter(new PropertyAccess($this->repository()), new MockClock($now ?? CatalogFactory::now()));
     }
 
     private function listingIn(ListingStatus $status): Listing

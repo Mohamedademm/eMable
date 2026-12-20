@@ -1,0 +1,59 @@
+{# Page publique d'une agence au profil ACTIVE (L4-j). Variables : agency (OrganizationProfileView), result (SearchResult), indexable (bool).
+   Contenu saisi par l'agence (nom, description, zones) : echappe ; description = texte brut puis nl2br. Aucun contact direct (L4-c). #}
+{% extends 'base.html.twig' %}
+
+{%- set locale = app.request.locale -%}
+
+{% block title %}{{ agency.name }} · eMable{% endblock %}
+{% block description %}{{ (agency.description ?? agency.name)|slice(0, 155) }}{% endblock %}
+{% block meta %}{% if not indexable %}<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
+
+{% block body %}
+<section class="section agency-page" id="agency" aria-labelledby="agency-title">
+    <div class="container">
+        <header class="agency-page__head">
+            {% if agency.hasLogo %}
+                <img class="agency-page__logo" id="agency-logo" src="{{ path('public_agency_logo', {slug: agency.slug}) }}" alt="{{ 'public.agency.logo_alt'|trans({name: agency.name}) }}" width="96" height="96" decoding="async">
+            {% endif %}
+            <h1 id="agency-title">{{ agency.name }}</h1>
+        </header>
+
+        {% if agency.description %}
+            <section aria-labelledby="agency-about-title" id="agency-about">
+                <h2 id="agency-about-title">{{ 'public.agency.about'|trans }}</h2>
+                <div class="prose">{{ agency.description|nl2br }}</div>
+            </section>
+        {% endif %}
+        {% if agency.areas %}
+            <section aria-labelledby="agency-areas-title" id="agency-areas">
+                <h2 id="agency-areas-title">{{ 'public.agency.areas'|trans }}</h2>
+                <p>{{ agency.areas }}</p>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="agency-listings-title" id="agency-listings">
+            <h2 id="agency-listings-title">{{ 'public.agency.listings'|trans }}</h2>
+            <p role="status" aria-live="polite">{{ result.totalCapped ? 'public.catalog.results_capped'|trans({count: result.total}) : 'public.catalog.results'|trans({count: result.total}) }}</p>
+            {% if result.empty %}
+                <div class="empty-state" id="agency-empty">
+                    <p>{{ 'public.agency.empty'|trans }}</p>
+                    <p><a href="{{ path('public_catalog', {_locale: locale}) }}">{{ 'public.agency.browse'|trans }}</a></p>
+                </div>
+            {% else %}
+                <ul class="listing-grid listing-grid--grid" role="list">
+                    {% for card in result.items %}<li>{{ include('public/_card/_card.html.twig', {card: card, locale: locale}) }}</li>{% endfor %}
+                </ul>
+                {% if result.pageCount > 1 %}
+                    <nav class="pagination" aria-label="{{ 'public.pagination.label'|trans }}" id="agency-pagination">
+                        <ul role="list">
+                            {% for n in 1..result.pageCount %}
+                                <li>{% if n == result.page %}<span aria-current="page">{{ n }}</span>{% else %}<a href="{{ path('public_agency_show', {_locale: locale, slug: agency.slug, page: n > 1 ? n : null}) }}">{{ n }}</a>{% endif %}</li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

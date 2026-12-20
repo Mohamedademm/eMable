@@ -1,0 +1,761 @@
+/*
+ * Pages publiques (Lot 4.D) : accueil, catalogue, filtres, fiche, galerie, agence, ville, carte.
+ * Aucune couleur en dur : tout passe par tokens.css (clair et sombre). Proprietes logiques partout : le RTL (arabe) est natif.
+ * Cibles tactiles >= 44 px (--target-min), focus visible herite de base.css, mouvement coupe par prefers-reduced-motion.
+ */
+
+/* ---------- Grille d'annonces ---------- */
+.listing-grid {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.listing-grid--grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.listing-grid--list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.listing-grid > li {
+    display: flex;
+    min-inline-size: 0;
+}
+
+/* Le lien du titre couvre toute la carte (::after) : la carte est donc le repere de positionnement. */
+.listing-grid .listing-card {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: none;
+    transition: box-shadow var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.listing-grid .listing-card:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-md);
+}
+
+.listing-grid .listing-card__body {
+    flex: 1;
+    align-content: start;
+}
+
+.listing-card__org {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.listing-grid .listing-card__facts {
+    margin-block-end: 0;
+}
+
+/* Vue liste : image a cote du texte des que la place le permet. */
+@media (min-width: 40rem) {
+    .listing-grid--list .listing-card {
+        flex-direction: row;
+    }
+
+    .listing-grid--list .listing-card__media {
+        flex: none;
+        inline-size: 16rem;
+        aspect-ratio: auto;
+        min-block-size: 11rem;
+    }
+}
+
+/* ---------- Catalogue : panneau de filtres + resultats ---------- */
+.catalog {
+    display: grid;
+    gap: var(--space-5);
+    margin-block-start: var(--space-5);
+    align-items: start;
+}
+
+.catalog__results {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+}
+
+.catalog__count {
+    color: var(--color-text-2);
+    font-weight: 600;
+}
+
+.filters {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.filters fieldset:not(.segmented) {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: var(--space-3);
+}
+
+.filters fieldset:not(.segmented) > legend {
+    padding: 0;
+    margin-block-end: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 650;
+}
+
+/* Operation : trois segments qui se partagent la largeur du panneau (jamais de debordement a 375 px). */
+.filters .segmented {
+    display: flex;
+}
+
+.filters .segmented label {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.filters .segmented label:first-child {
+    flex-grow: 1.7;
+}
+
+.filters .segmented span {
+    min-inline-size: 0;
+    padding-inline: var(--space-2);
+    text-align: center;
+}
+
+/* Prix / surface : deux champs cote a cote */
+.filters fieldset:not(.segmented):not(.filters__amenities) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.filters fieldset:not(.segmented):not(.filters__amenities) > legend {
+    grid-column: 1 / -1;
+}
+
+.filters__amenities {
+    gap: var(--space-1);
+}
+
+.filters .field {
+    margin: 0;
+    min-inline-size: 0;
+}
+
+.filters__row {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+/* Filtres avances : tiroir natif (<details>), ouvert d'office quand l'un d'eux est actif ; fonctionne sans JavaScript. */
+.filters__more {
+    border-block: 1px solid var(--color-border);
+}
+
+.filters__more > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-1);
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+}
+
+.filters__more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.filters__more > summary::after {
+    content: "";
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-inline-end: 2px solid currentcolor;
+    border-block-end: 2px solid currentcolor;
+    transform: rotate(45deg);
+    transition: transform var(--duration-fast) ease;
+}
+
+.filters__more[open] > summary::after {
+    transform: rotate(-135deg);
+}
+
+.filters__more-body {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-3) var(--space-4);
+}
+
+.filters__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.filters__actions .btn {
+    flex: 1 1 8rem;
+    justify-content: center;
+}
+
+.pagination {
+    margin-block-start: var(--space-5);
+}
+
+.pagination ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.pagination li > a,
+.pagination li > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+
+.pagination li > a:hover {
+    background: var(--color-surface-2);
+}
+
+.pagination li > [aria-current="page"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+}
+
+.pagination__cap {
+    margin-block-start: var(--space-3);
+    color: var(--color-text-2);
+}
+
+@media (min-width: 48rem) {
+    .filters__more-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filters__more-body > .filters__amenities,
+    .filters__more-body > .check {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Bureau : le panneau reste a gauche pendant le defilement. */
+@media (min-width: 64rem) {
+    .catalog {
+        grid-template-columns: 19rem minmax(0, 1fr);
+        gap: var(--space-6);
+    }
+
+    .catalog .filters {
+        position: sticky;
+        inset-block-start: var(--space-4);
+        max-block-size: calc(100vh - var(--space-5));
+        overflow-y: auto;
+    }
+
+    .filters__more-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- Listes de liens (villes, agences, types) ---------- */
+.link-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.link-list a,
+.link-list [aria-current="page"] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link-list a:hover {
+    background: var(--color-surface-2);
+}
+
+.link-list [aria-current="page"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* ---------- Accueil ---------- */
+#home-latest .listing-grid {
+    margin-block-start: var(--space-5);
+}
+
+#home-latest > .container > p {
+    margin-block-start: var(--space-4);
+}
+
+#home-latest > .container > p a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    font-weight: 650;
+}
+
+/* ---------- Fiche d'annonce ---------- */
+.listing-page > .container {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 60rem;
+}
+
+.listing-page__head {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.listing-page__ref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+.listing-page h1 {
+    overflow-wrap: anywhere;
+}
+
+.listing-page__price {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.listing-page__place {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--color-text-2);
+}
+
+.listing-page__place svg {
+    inline-size: 18px;
+    block-size: 18px;
+    flex: none;
+    margin-block-start: 0.25rem;
+}
+
+.listing-page__section {
+    display: grid;
+    gap: var(--space-3);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--color-border);
+}
+
+.listing-page__section h2 {
+    font-size: var(--text-lg);
+}
+
+.listing-page__updated {
+    color: var(--color-text-2);
+}
+
+.summary--facts {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+
+.summary--facts > div {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.summary--facts dt {
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+.summary--facts dd {
+    margin: 0;
+    font-weight: 650;
+}
+
+#listing-contact[disabled] {
+    margin-inline-end: var(--space-3);
+}
+
+#listing-contact-soon {
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+/* Galerie : scene + vignettes. Sans JavaScript, les vignettes sont de simples liens vers la grande image. */
+/* property.css definit deja .gallery (apercu de l'assistant) : on monte la specificite pour la fiche publique. */
+.listing-page .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    min-inline-size: 0;
+}
+
+.listing-page .gallery__stage {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-2);
+}
+
+.listing-page .gallery__stage img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    /* Ratio fixe (photo letterboxee, object-fit: contain) : la scene a sa hauteur AVANT le chargement et quand la photo change, donc aucun decalage. */
+    aspect-ratio: 3 / 2;
+    border-radius: 0;
+    max-block-size: min(70vh, 38rem);
+    object-fit: contain;
+}
+
+.listing-page .gallery__stage figcaption {
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+.listing-page .gallery__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+}
+
+/* Revele par JavaScript : on reserve sa place (visibility) pour ne causer aucun decalage de mise en page (CLS) a l'apparition. */
+.listing-page .gallery__controls[hidden] {
+    display: flex;
+    visibility: hidden;
+}
+
+.listing-page .gallery__controls [role="status"] {
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.listing-page .gallery__thumbs {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0 0 var(--space-1);
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x proximity;
+}
+
+.listing-page .gallery__thumbs li {
+    flex: none;
+    scroll-snap-align: start;
+}
+
+.listing-page .gallery__thumbs a {
+    display: block;
+    inline-size: 5.5rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--color-surface-2);
+}
+
+.listing-page .gallery__thumbs a[aria-current="true"] {
+    border-color: var(--color-primary);
+}
+
+.listing-page .gallery__thumbs li:first-child {
+    grid-column: auto;
+}
+
+.listing-page .gallery__thumbs img,
+.listing-page .gallery__thumbs li:first-child img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.listing-page .gallery-empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-2);
+    min-block-size: 12rem;
+    aspect-ratio: auto;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+}
+
+.listing-page .gallery-empty svg {
+    inline-size: 40px;
+    block-size: 40px;
+}
+
+/* ---------- Agence et ville ---------- */
+.agency-page > .container,
+.city-page > .container {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.agency-page__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.agency-page__logo {
+    flex: none;
+    inline-size: 6rem;
+    block-size: 6rem;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.agency-page h1,
+.city-page h1 {
+    overflow-wrap: anywhere;
+}
+
+.agency-page section,
+.city-page section,
+.city-page nav {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.city-page__region {
+    margin-block-start: calc(var(--space-2) * -1);
+    color: var(--color-text-2);
+}
+
+.city-page dl {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.city-page dl > div {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.city-page dt {
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+.city-page dd {
+    margin: 0;
+    font-weight: 650;
+}
+
+.city-page .link-list {
+    margin-block-start: 0;
+}
+
+/* ---------- Carte (habillage : jetons, mode sombre, RTL) ---------- */
+.listing-map {
+    display: grid;
+    gap: var(--space-3);
+    margin-block: var(--space-5);
+}
+
+.listing-map__help,
+.listing-map__status,
+.listing-map__noscript {
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+/* Ligne de statut toujours presente (hauteur reservee) : son texte change sans decaler la page. */
+.listing-map__status {
+    min-block-size: 1.5em;
+}
+
+.listing-map__apply a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    font-weight: 650;
+}
+
+/* Surcharge de vendor/emable-map.css (valeurs claires en dur) par les jetons : meme specificite + ordre, donc on monte d'un cran. */
+.listing-map .listing-map__canvas,
+.listing-map .listing-map__canvas.leaflet-container {
+    background-color: var(--color-surface-2);
+    background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--color-primary) 12%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--color-primary) 12%, transparent) 1px, transparent 1px);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+}
+
+.listing-map .listing-map__canvas:focus-visible,
+.listing-map .listing-map__canvas .leaflet-interactive:focus-visible,
+.listing-map .listing-map__canvas .marker-cluster:focus-visible {
+    outline-color: var(--focus-ring);
+}
+
+.listing-map .leaflet-control-zoom a {
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+}
+
+.listing-map .leaflet-popup-content-wrapper,
+.listing-map .leaflet-popup-tip {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.listing-map .leaflet-popup-content a {
+    color: var(--color-link);
+}
+
+.listing-map .leaflet-popup-content ul {
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+
+.listing-map .leaflet-popup-content li {
+    padding-block: var(--space-2);
+}
+
+.listing-map .leaflet-container a.leaflet-popup-close-button {
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    display: grid;
+    place-items: center;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+}
+
+/* Grappes : texte contraste (la teinte de Leaflet.markercluster est trop claire pour un texte blanc/noir sans controle). */
+.listing-map .marker-cluster-small,
+.listing-map .marker-cluster-medium,
+.listing-map .marker-cluster-large {
+    background-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.listing-map .marker-cluster-small div,
+.listing-map .marker-cluster-medium div,
+.listing-map .marker-cluster-large div {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+}
+
+/* Leaflet place ses controles en `left/right` physiques : la carte reste en LTR (dir="ltr" sur le canevas), seuls les textes suivent la langue. */
+.listing-map .leaflet-popup-content {
+    text-align: start;
+}
+
+/* ---------- Mouvement reduit et contraste forces ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .listing-grid .listing-card,
+    .filters__more > summary::after,
+    .pagination li > a {
+        transition: none;
+    }
+
+    .gallery__thumbs {
+        scroll-behavior: auto;
+    }
+}
+
+@media (forced-colors: active) {
+    .gallery__thumbs a[aria-current="true"],
+    .pagination li > [aria-current="page"],
+    .link-list [aria-current="page"] {
+        outline: 2px solid Highlight;
+    }
+}
+
+/* Tablette : les champs principaux se rangent par deux ; segments, tiroir, tri et actions gardent toute la largeur. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+    .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filters > .segmented,
+    .filters > .filters__more,
+    .filters > .filters__row,
+    .filters > .filters__actions,
+    .filters > .field__hint {
+        grid-column: 1 / -1;
+    }
+}
+
+/* La carte est revelee par JavaScript : quand les scripts sont actifs on reserve sa hauteur d'avance (pas de decalage a l'apparition) ;
+   sans JavaScript (scripting: none) elle reste absente et seul le message <noscript> et la liste s'affichent. */
+@media (scripting: enabled) {
+    .listing-map .listing-map__canvas[hidden] {
+        display: block;
+        visibility: hidden;
+    }
+}
+
+.listing-map .leaflet-control-zoom a.leaflet-disabled {
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+}

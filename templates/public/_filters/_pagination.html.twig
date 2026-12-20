@@ -1,0 +1,26 @@
+{# Pagination bornee (page 40 au plus). Variables : criteria, result, locale. Liens = URL canoniques (parametres tries, valeurs validees). #}
+{% set pages = result.pageCount %}
+{% if pages > 1 %}
+    <nav class="pagination" aria-label="{{ 'public.pagination.label'|trans }}">
+        <ul role="list">
+            {% if result.page > 1 %}
+                <li><a rel="prev" href="{{ catalog_path(criteria, locale, {page: result.page - 1}) }}">{{ 'public.pagination.previous'|trans }}</a></li>
+            {% endif %}
+            {% for n in max(1, result.page - 2)..min(pages, result.page + 2) %}
+                <li>
+                    {% if n == result.page %}
+                        <span aria-current="page"><span class="visually-hidden">{{ 'public.pagination.page'|trans }} </span>{{ n }}</span>
+                    {% else %}
+                        <a href="{{ catalog_path(criteria, locale, {page: n}) }}"><span class="visually-hidden">{{ 'public.pagination.page'|trans }} </span>{{ n }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            {% if result.page < pages %}
+                <li><a rel="next" href="{{ catalog_path(criteria, locale, {page: result.page + 1}) }}">{{ 'public.pagination.next'|trans }}</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% if result.truncatedByThePageCap and result.page >= pages %}
+    <p class="pagination__cap">{{ 'public.catalog.refine'|trans }}</p>
+{% endif %}

@@ -10,6 +10,7 @@ use App\Identity\Domain\User;
 use App\Property\Domain\Listing;
 use App\Property\Domain\ListingStatus;
 use App\Property\Infrastructure\Security\PropertyAccess;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -27,7 +28,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class ListingVoter extends Voter
 {
-    public function __construct(private readonly PropertyAccess $access)
+    public function __construct(private readonly PropertyAccess $access, private readonly ClockInterface $clock)
     {
     }
 
@@ -60,7 +61,8 @@ final class ListingVoter extends Voter
             return false;
         }
 
-        if (Permission::ListingView === $permission && $subject->isPubliclyVisible()) {
+        // Publique = publiee/reservee ET non expiree : passe expires_at, seuls les gestionnaires et moderateurs la voient encore.
+        if (Permission::ListingView === $permission && $subject->isPubliclyVisibleAt($this->clock->now())) {
             return true;
         }
 

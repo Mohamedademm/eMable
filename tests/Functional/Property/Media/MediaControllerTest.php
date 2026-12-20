@@ -196,6 +196,37 @@ final class MediaControllerTest extends IdentityWebTestCase
         self::assertResponseStatusCodeSame(200, 'its author still sees it');
     }
 
+    public function testAPublishedPhotoIsNoLongerServedToThePublicOnceTheListingHasExpiredEvenBeforeTheExpiryTaskRan(): void
+    {
+        $this->publish();
+        $this->actAs(null);
+        $this->client->request('GET', $this->url());
+        self::assertResponseStatusCodeSame(200);
+
+        // Le statut reste "published" (la tache d'expiration n'a pas tourne) mais la date de fin est passee.
+        $this->connection->executeStatement("UPDATE listing SET published_at = now() - interval '91 days', expires_at = now() - interval '1 hour' WHERE id = ?", [$this->listingId]);
+        $this->em->clear();
+        self::assertSame('published', $this->connection->fetchOne('SELECT status FROM listing WHERE id = ?', [$this->listingId]));
+
+        foreach ([null, $this->bob] as $visitor) {
+            $this->actAs($visitor);
+            foreach (['thumb', 'medium', 'large'] as $variant) {
+                $this->client->request('GET', $this->url(null, $variant));
+                self::assertResponseStatusCodeSame(404, ($visitor ?? 'anonyme').' '.$variant);
+                self::assertStringNotContainsString($this->storedBytes, $this->body());
+            }
+        }
+
+        // Son auteur la voit encore, mais jamais mise en cache publique.
+        $this->actAs($this->alice);
+        $this->client->request('GET', $this->url());
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame($this->storedBytes, $this->body());
+        $cache = (string) $this->client->getResponse()->headers->get('Cache-Control');
+        self::assertStringContainsString('no-store', $cache);
+        self::assertStringNotContainsString('public', $cache);
+    }
+
     public function testVariantsFallBackToTheStoredImageUntilTheThumbnailsExist(): void
     {
         $this->publish();

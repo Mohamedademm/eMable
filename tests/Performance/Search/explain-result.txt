@@ -1,0 +1,229 @@
+Pager usage is off.
+== Q1 catalogue "recents" (page 1, 12 resultats)
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Limit (actual rows=12 loops=1)
+   Buffers: shared hit=52
+   ->  Nested Loop (actual rows=12 loops=1)
+         Buffers: shared hit=52
+         ->  Index Scan using idx_listing_published_recent on listing l (actual rows=12 loops=1)
+               Index Cond: (published_at IS NOT NULL)
+               Filter: (expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone)
+               Buffers: shared hit=15
+         ->  Index Only Scan using property_pkey on property p (actual rows=1 loops=12)
+               Index Cond: (id = l.property_id)
+               Heap Fetches: 0
+               Buffers: shared hit=37
+ Planning:
+   Buffers: shared hit=403
+ Planning Time: 2.655 ms
+ Execution Time: 0.206 ms
+(16 rows)
+
+== Q2 vente + ville + type, recents
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=12 loops=1)
+   Buffers: shared hit=68
+   ->  Nested Loop (actual rows=12 loops=1)
+         Buffers: shared hit=68
+         ->  Index Scan using idx_listing_published_recent on listing l (actual rows=12 loops=1)
+               Index Cond: (published_at IS NOT NULL)
+               Filter: ((expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone) AND ((operation)::text = 'sale'::text))
+               Rows Removed by Filter: 5
+               Buffers: shared hit=20
+         ->  Index Scan using property_pkey on property p (actual rows=1 loops=12)
+               Index Cond: (id = l.property_id)
+               Filter: ((city_id = 'b6ae1ebb-6862-5b94-8492-fbd3eb69610c'::uuid) AND (type_id = '7d112c93-56a0-5517-abf1-d0dff10cbd3c'::uuid))
+               Buffers: shared hit=48
+ Planning:
+   Buffers: shared hit=31
+ Planning Time: 0.353 ms
+ Execution Time: 0.177 ms
+(17 rows)
+
+== Q3 recherche texte "appartement lumineux"
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=12 loops=1)
+   Buffers: shared hit=4818 read=5409 written=3309
+   ->  Nested Loop (actual rows=12 loops=1)
+         Buffers: shared hit=4818 read=5409 written=3309
+         ->  Gather Merge (actual rows=12 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=4781 read=5409 written=3309
+               ->  Sort (actual rows=93 loops=3)
+                     Sort Key: (ts_rank_cd(l.search_vector, '''appartement'' & ''lumineux'''::tsquery)) DESC, l.published_at DESC, l.id DESC
+                     Sort Method: quicksort  Memory: 1688kB
+                     Buffers: shared hit=4781 read=5409 written=3309
+                     Worker 0:  Sort Method: quicksort  Memory: 1658kB
+                     Worker 1:  Sort Method: quicksort  Memory: 1620kB
+                     ->  Parallel Bitmap Heap Scan on listing l (actual rows=3384 loops=3)
+                           Recheck Cond: (search_vector @@ '''appartement'' & ''lumineux'''::tsquery)
+                           Filter: ((published_at IS NOT NULL) AND (expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone) AND ((status)::text = 'published'::text))
+                           Rows Removed by Filter: 3004
+                           Heap Blocks: exact=3382
+                           Buffers: shared hit=4735 read=5409 written=3309
+                           ->  Bitmap Index Scan on idx_listing_search_vector (actual rows=19166 loops=1)
+                                 Index Cond: (search_vector @@ '''appartement'' & ''lumineux'''::tsquery)
+                                 Buffers: shared hit=31 read=24
+         ->  Index Only Scan using property_pkey on property p (actual rows=1 loops=12)
+               Index Cond: (id = l.property_id)
+               Heap Fetches: 0
+               Buffers: shared hit=37
+ Planning:
+   Buffers: shared hit=128
+ Planning Time: 2.394 ms
+ Execution Time: 200.696 ms
+(31 rows)
+
+== Q3b recherche texte selective "terrain 645" (index GIN attendu)
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=1 loops=1)
+   Buffers: shared hit=12 read=2 written=2
+   ->  Sort (actual rows=1 loops=1)
+         Sort Key: (ts_rank_cd(l.search_vector, '''terrain'' & ''645'''::tsquery)) DESC, l.published_at DESC, l.id DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=12 read=2 written=2
+         ->  Nested Loop (actual rows=1 loops=1)
+               Buffers: shared hit=12 read=2 written=2
+               ->  Bitmap Heap Scan on listing l (actual rows=1 loops=1)
+                     Recheck Cond: (search_vector @@ '''terrain'' & ''645'''::tsquery)
+                     Filter: ((published_at IS NOT NULL) AND (expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone) AND ((status)::text = 'published'::text))
+                     Heap Blocks: exact=1
+                     Buffers: shared hit=8 read=2 written=2
+                     ->  Bitmap Index Scan on idx_listing_search_vector (actual rows=1 loops=1)
+                           Index Cond: (search_vector @@ '''terrain'' & ''645'''::tsquery)
+                           Buffers: shared hit=7 read=2 written=2
+               ->  Index Only Scan using property_pkey on property p (actual rows=1 loops=1)
+                     Index Cond: (id = l.property_id)
+                     Heap Fetches: 0
+                     Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.623 ms
+ Execution Time: 0.342 ms
+(24 rows)
+
+== Q4 tri prix croissant, vente, fourchette de prix
+                                                                                                        QUERY PLAN                                                                                                         
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=12 loops=1)
+   Buffers: shared hit=63 read=4 written=2
+   ->  Incremental Sort (actual rows=12 loops=1)
+         Sort Key: l.price_amount, l.published_at DESC, l.id DESC
+         Presorted Key: l.price_amount
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+         Buffers: shared hit=63 read=4 written=2
+         ->  Nested Loop (actual rows=13 loops=1)
+               Buffers: shared hit=57 read=4 written=2
+               ->  Index Scan using idx_listing_published_price on listing l (actual rows=13 loops=1)
+                     Index Cond: (((operation)::text = 'sale'::text) AND (price_amount >= 200000000) AND (price_amount <= 600000000))
+                     Filter: ((published_at IS NOT NULL) AND (expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone) AND ((price_mode)::text = 'fixed'::text) AND ((price_currency)::text = 'TND'::text))
+                     Rows Removed by Filter: 2
+                     Buffers: shared hit=18 read=3 written=2
+               ->  Index Only Scan using property_pkey on property p (actual rows=1 loops=13)
+                     Index Cond: (id = l.property_id)
+                     Heap Fetches: 0
+                     Buffers: shared hit=39 read=1
+ Planning:
+   Buffers: shared hit=33
+ Planning Time: 0.502 ms
+ Execution Time: 0.263 ms
+(22 rows)
+
+== Q5 compteur plafonne (LIMIT 1001) vente + ville
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   Buffers: shared hit=2651 read=9 written=7
+   ->  Limit (actual rows=1001 loops=1)
+         Buffers: shared hit=2651 read=9 written=7
+         ->  Merge Join (actual rows=1001 loops=1)
+               Merge Cond: (l.property_id = p.id)
+               Buffers: shared hit=2651 read=9 written=7
+               ->  Index Scan using idx_listing_property on listing l (actual rows=1001 loops=1)
+                     Filter: ((published_at IS NOT NULL) AND (expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone) AND ((status)::text = 'published'::text) AND ((operation)::text = 'sale'::text))
+                     Rows Removed by Filter: 1404
+                     Buffers: shared hit=231 read=9 written=7
+               ->  Index Scan using property_pkey on property p (actual rows=2405 loops=1)
+                     Filter: (city_id = 'b6ae1ebb-6862-5b94-8492-fbd3eb69610c'::uuid)
+                     Buffers: shared hit=2420
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.316 ms
+ Execution Time: 3.668 ms
+(18 rows)
+
+== Q6 bbox (coordonnees arrondies a 0,01 degre)
+                                                                                                            QUERY PLAN                                                                                                            
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=12 loops=1)
+   Buffers: shared hit=16271 read=221 written=196
+   ->  Sort (actual rows=12 loops=1)
+         Sort Key: l.published_at DESC, l.id DESC
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=16271 read=221 written=196
+         ->  Gather (actual rows=1716 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=16271 read=221 written=196
+               ->  Nested Loop (actual rows=572 loops=3)
+                     Buffers: shared hit=16271 read=221 written=196
+                     ->  Parallel Seq Scan on property p (actual rows=1090 loops=3)
+                           Filter: ((latitude IS NOT NULL) AND (longitude IS NOT NULL) AND (round(latitude, 2) >= 36.70) AND (round(latitude, 2) <= 36.90) AND (round(longitude, 2) >= 10.00) AND (round(longitude, 2) <= 10.30))
+                           Rows Removed by Filter: 37244
+                           Buffers: shared hit=3548 read=74 written=62
+                     ->  Index Scan using uniq_listing_active_per_operation on listing l (actual rows=1 loops=3269)
+                           Index Cond: (property_id = p.id)
+                           Filter: ((published_at IS NOT NULL) AND (expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone) AND ((status)::text = 'published'::text))
+                           Rows Removed by Filter: 0
+                           Buffers: shared hit=12723 read=147 written=134
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 0.501 ms
+ Execution Time: 21.864 ms
+(25 rows)
+
+== Q7 filtre equipements (ET) + pieces
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=12 loops=1)
+   Buffers: shared hit=3651 read=397 written=266
+   ->  Nested Loop (actual rows=12 loops=1)
+         Buffers: shared hit=3651 read=397 written=266
+         ->  Index Scan using idx_listing_published_recent on listing l (actual rows=509 loops=1)
+               Index Cond: (published_at IS NOT NULL)
+               Filter: (expires_at > '2026-12-20 10:57:30.383196'::timestamp without time zone)
+               Buffers: shared hit=508 read=6 written=2
+         ->  Index Scan using property_pkey on property p (actual rows=0 loops=509)
+               Index Cond: (id = l.property_id)
+               Filter: ((rooms >= 3) AND ((SubPlan 1) = 2))
+               Rows Removed by Filter: 1
+               Buffers: shared hit=3143 read=391 written=264
+               SubPlan 1
+                 ->  Aggregate (actual rows=1 loops=377)
+                       Buffers: shared hit=1110 read=388 written=262
+                       ->  Merge Join (actual rows=0 loops=377)
+                             Merge Cond: (pa.amenity_id = a.id)
+                             Buffers: shared hit=1110 read=388 written=262
+                             ->  Index Only Scan using property_amenity_pkey on property_amenity pa (actual rows=3 loops=377)
+                                   Index Cond: (property_id = p.id)
+                                   Heap Fetches: 0
+                                   Buffers: shared hit=744 read=388 written=262
+                             ->  Sort (actual rows=2 loops=366)
+                                   Sort Key: a.id
+                                   Sort Method: quicksort  Memory: 25kB
+                                   Buffers: shared hit=366
+                                   ->  Seq Scan on amenity a (actual rows=2 loops=366)
+                                         Filter: ((code)::text = ANY ('{parking,elevator}'::text[]))
+                                         Rows Removed by Filter: 12
+                                         Buffers: shared hit=366
+ Planning:
+   Buffers: shared hit=118 read=6 written=6
+ Planning Time: 1.427 ms
+ Execution Time: 8.545 ms
+(35 rows)
+

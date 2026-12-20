@@ -11,6 +11,7 @@
     <p class="page-head__meta">
         <strong class="page-head__org" id="org-name">{{ organization.name }}</strong>
         <a href="{{ path('app_organizations') }}">{{ 'org.switcher.change'|trans }}</a>
+        {% if can_edit_profile %}<a href="{{ path('app_organization_profile', {id: organization.id}) }}" id="org-profile-link">{{ 'org.profile.title'|trans }}</a>{% endif %}
     </p>
 </header>
 

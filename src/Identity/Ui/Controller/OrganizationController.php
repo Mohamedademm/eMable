@@ -340,6 +340,8 @@ final class OrganizationController extends IdentityController
             'actor' => $actor,
             'members' => $members,
             'can_invite' => $canInvite,
+            // Lien vers le profil public de l'agence : meme permission que l'ecran lui-meme (org.update, proprietaire).
+            'can_edit_profile' => $this->isGranted(Permission::OrgUpdate->value, $organization),
             'invitations' => $canInvite ? $this->invitations->findPendingForOrganization($organization, $this->clock->now()) : [],
             'invitation_form' => $canInvite ? ($invitationForm ?? $this->invitationForm($actor)) : null,
         ], new Response(status: $status));

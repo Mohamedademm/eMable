@@ -1,0 +1,123 @@
+{# Liste d'un referentiel (L4, tache 4.0) : recherche, filtres, tri, pagination, activation. Fonctionnel, sans style ni
+   script en ligne. Toute valeur affichee est echappee par Twig (nom stocke compris, texte comme attribut). Aucune
+   suppression n'existe : une ligne se desactive. #}
+{% extends 'admin/_layout/base.html.twig' %}
+
+{% set base = 'admin_ref_' ~ kind.singular %}
+{% set kind_label = ('admin.refdata.kind.' ~ kind.singular)|trans %}
+{% set locale = app.request.locale %}
+
+{% block admin_title %}{{ kind_label }}{% endblock %}
+
+{% block admin_content %}
+    <header class="admin-head">
+        <h1 id="admin-refdata-title">{{ kind_label }}</h1>
+        <p class="admin-head__lead">{{ 'admin.refdata.intro'|trans }}</p>
+        <p><a href="{{ path('admin_ref_hub') }}">{{ 'admin.refdata.back'|trans }}</a> · <a class="btn btn--primary" id="refdata-new" href="{{ path(base ~ '_new') }}">{{ 'admin.refdata.action.new'|trans }}</a></p>
+    </header>
+
+    <section class="panel" aria-labelledby="refdata-filter-title">
+        <h2 id="refdata-filter-title" class="visually-hidden">{{ 'admin.refdata.filter.apply'|trans }}</h2>
+        <form method="get" action="{{ path(base ~ '_index') }}" id="refdata-filter" class="filter-bar" role="search">
+            <div class="field">
+                <label class="field__label" for="refdata-q">{{ 'admin.refdata.filter.query'|trans }}</label>
+                <input class="input" id="refdata-q" name="q" type="search" maxlength="100" value="{{ query.search }}">
+            </div>
+            <div class="field">
+                <label class="field__label" for="refdata-status">{{ 'admin.refdata.filter.status'|trans }}</label>
+                <select class="select" id="refdata-status" name="status">
+                    {% for status in ['all', 'active', 'inactive'] %}<option value="{{ status }}"{% if query.status == status %} selected{% endif %}>{{ ('admin.refdata.status.' ~ status)|trans }}</option>{% endfor %}
+                </select>
+            </div>
+            {% if kind.parentKind is not null %}
+                <div class="field">
+                    <label class="field__label" for="refdata-parent">{{ ('admin.refdata.field.parent_' ~ kind.singular)|trans }}</label>
+                    <select class="select" id="refdata-parent" name="parent">
+                        <option value="">{{ 'admin.refdata.filter.any'|trans }}</option>
+                        {% for parent in parents %}<option value="{{ parent.code }}"{% if query.parent == parent.code %} selected{% endif %}>{{ parent.name[locale]|default(parent.name.fr) }}</option>{% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+            {% if kind.hasCategory %}
+                <div class="field">
+                    <label class="field__label" for="refdata-category">{{ 'admin.refdata.field.category'|trans }}</label>
+                    <select class="select" id="refdata-category" name="category">
+                        <option value="">{{ 'admin.refdata.filter.any'|trans }}</option>
+                        {% for category in categories %}<option value="{{ category }}"{% if query.category == category %} selected{% endif %}>{{ ('admin.refdata.category.' ~ category)|trans }}</option>{% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+            <input type="hidden" name="sort" value="{{ query.sort }}">
+            <input type="hidden" name="dir" value="{{ query.direction }}">
+            <div class="filter-bar__actions">
+                <button class="btn btn--primary" type="submit">{{ 'admin.refdata.filter.apply'|trans }}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="stack" aria-labelledby="refdata-list-title">
+        <h2 id="refdata-list-title" class="visually-hidden">{{ kind_label }}</h2>
+        <p id="refdata-total" data-total="{{ page.total }}">{{ 'admin.refdata.total'|trans({total: page.total}) }}</p>
+        {% if page.rows is empty %}
+            <p class="empty-state" id="refdata-empty">{{ 'admin.refdata.empty'|trans }}</p>
+        {% else %}
+            {% set url = query.toUrlParameters %}
+            <div class="table-wrap">
+                <table class="data-table data-table--stack" id="refdata-table" role="table">
+                    <caption class="visually-hidden">{{ kind_label }}</caption>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader" aria-sort="{{ query.sort == 'code' ? (query.direction == 'asc' ? 'ascending' : 'descending') : 'none' }}"><a href="{{ path(base ~ '_index', url|merge({sort: 'code', dir: sortDirections.code})) }}">{{ 'admin.refdata.col.code'|trans }}</a></th>
+                            <th scope="col" role="columnheader" aria-sort="{{ query.sort == 'name' ? (query.direction == 'asc' ? 'ascending' : 'descending') : 'none' }}"><a href="{{ path(base ~ '_index', url|merge({sort: 'name', dir: sortDirections.name})) }}">{{ 'admin.refdata.col.name'|trans }}</a></th>
+                            {% if kind.parentKind is not null %}<th scope="col" role="columnheader">{{ ('admin.refdata.field.parent_' ~ kind.singular)|trans }}</th>{% endif %}
+                            {% if kind.hasCategory %}<th scope="col" role="columnheader">{{ 'admin.refdata.field.category'|trans }}</th>{% endif %}
+                            {% if kind.hasSortOrder %}<th scope="col" role="columnheader" class="data-table__num" aria-sort="{{ query.sort == 'sort_order' ? (query.direction == 'asc' ? 'ascending' : 'descending') : 'none' }}"><a href="{{ path(base ~ '_index', url|merge({sort: 'sort_order', dir: sortDirections.sort_order})) }}">{{ 'admin.refdata.field.sort_order'|trans }}</a></th>{% endif %}
+                            <th scope="col" role="columnheader" aria-sort="{{ query.sort == 'active' ? (query.direction == 'asc' ? 'ascending' : 'descending') : 'none' }}"><a href="{{ path(base ~ '_index', url|merge({sort: 'active', dir: sortDirections.active})) }}">{{ 'admin.refdata.col.status'|trans }}</a></th>
+                            <th scope="col" role="columnheader">{{ 'admin.refdata.col.impact'|trans }}</th>
+                            <th scope="col" role="columnheader">{{ 'admin.refdata.col.actions'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                        {% for row in page.rows %}
+                            {% set label = row.name[locale]|default(row.name.fr) %}
+                            <tr role="row" id="ref-{{ row.id }}" data-code="{{ row.code }}" data-active="{{ row.active ? '1' : '0' }}" data-listings="{{ row.listings }}" data-properties="{{ row.properties }}">
+                                <td role="cell" data-label="{{ 'admin.refdata.col.code'|trans }}"><code class="code-chip" dir="ltr">{{ row.code }}</code></td>
+                                <td role="cell" data-label="{{ 'admin.refdata.col.name'|trans }}">
+                                    <span lang="fr">{{ row.name.fr }}</span> · <span lang="ar" dir="rtl">{{ row.name.ar }}</span> · <span lang="en">{{ row.name.en }}</span>
+                                </td>
+                                {% if kind.parentKind is not null %}<td role="cell" data-label="{{ ('admin.refdata.field.parent_' ~ kind.singular)|trans }}">{{ row.parentName[locale]|default(row.parentName.fr) }}</td>{% endif %}
+                                {% if kind.hasCategory %}<td role="cell" data-label="{{ 'admin.refdata.field.category'|trans }}">{{ ('admin.refdata.category.' ~ row.category)|trans }}</td>{% endif %}
+                                {% if kind.hasSortOrder %}<td role="cell" class="data-table__num" data-label="{{ 'admin.refdata.field.sort_order'|trans }}">{{ row.sortOrder }}</td>{% endif %}
+                                <td role="cell" data-label="{{ 'admin.refdata.col.status'|trans }}">
+                                    {% if row.active %}
+                                        <span class="badge badge--published">{{ include('_partials/_icon.html.twig', {name: 'published'}) }}{{ 'admin.refdata.status.active'|trans }}</span>
+                                    {% else %}
+                                        <span class="badge badge--draft">{{ include('_partials/_icon.html.twig', {name: 'closed'}) }}{{ 'admin.refdata.status.inactive'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td role="cell" data-label="{{ 'admin.refdata.col.impact'|trans }}">{{ 'admin.refdata.impact'|trans({listings: row.listings, properties: row.properties}) }}</td>
+                                <td role="cell" data-label="{{ 'admin.refdata.col.actions'|trans }}">
+                                    <a href="{{ path(base ~ '_edit', {id: row.id}) }}" aria-label="{{ 'admin.refdata.action.edit_named'|trans({name: label}) }}">{{ 'admin.refdata.action.edit'|trans }}</a>
+                                    <form method="post" action="{{ path(base ~ (row.active ? '_deactivate' : '_activate'), {id: row.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token(row.active ? deactivateTokenId : activateTokenId) }}">
+                                        <button class="btn btn--secondary" type="submit" aria-label="{{ (row.active ? 'admin.refdata.action.deactivate_named' : 'admin.refdata.action.activate_named')|trans({name: label}) }}">{{ (row.active ? 'admin.refdata.action.deactivate' : 'admin.refdata.action.activate')|trans }}</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if page.pages > 1 %}
+        <nav class="pager" aria-label="{{ 'admin.refdata.pagination'|trans }}" id="refdata-pagination">
+            <p class="pager__status">{{ page.page }} / {{ page.pages }}</p>
+            <div class="pager__links">
+                {% if page.page > 1 %}<a class="btn btn--secondary" rel="prev" href="{{ path(base ~ '_index', query.toUrlParameters|merge({page: page.page - 1})) }}">{{ 'admin.refdata.prev'|trans }}</a>{% endif %}
+                {% if page.page < page.pages %}<a class="btn btn--secondary" rel="next" href="{{ path(base ~ '_index', query.toUrlParameters|merge({page: page.page + 1})) }}">{{ 'admin.refdata.next'|trans }}</a>{% endif %}
+            </div>
+        </nav>
+    {% endif %}
+{% endblock %}

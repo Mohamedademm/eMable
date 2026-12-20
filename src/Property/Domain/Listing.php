@@ -290,6 +290,15 @@ class Listing
         return $this->status->isPubliclyVisible();
     }
 
+    /**
+     * Visible du public A CET INSTANT : publiee ou reservee ET non expiree (expires_at passe = retiree, meme si la tache
+     * d'expiration n'a pas encore tourne). Meme regle que le predicat SQL des pages publiques (PublicListingPredicate::VISIBLE).
+     */
+    public function isPubliclyVisibleAt(\DateTimeImmutable $now): bool
+    {
+        return $this->status->isPubliclyVisible() && (null === $this->expiresAt || $this->expiresAt > $now);
+    }
+
     public function canApply(ListingTransition $transition): bool
     {
         if (!\in_array($this->status, $transition->sources(), true)) {

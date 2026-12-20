@@ -1,0 +1,17 @@
+# Lot 4.C (L4-g, L4-h) : carte publique Leaflet, SANS fournisseur de tuiles tiers (decision du commanditaire, 2026-12-20).
+parameters:
+    # Modele d'URL de tuiles ("https://tuiles.exemple/{z}/{x}/{y}.png"). VIDE = aucune tuile : fond neutre local, zero requete tierce, zero donnee
+    # transmise (RGPD). L'activer demande une DECISION HUMAINE (fournisseur, licence, mention de confidentialite) ET l'ajout du seul domaine a
+    # img-src dans SecurityHeadersSubscriber (jamais "*") : sans cela le navigateur bloque les tuiles. Ne pas renseigner sans cette decision.
+    app.map.tiles_url: ''
+
+    # Rectangle initial de la carte (ouest,sud,est,nord, degres) : la Tunisie. Sert aussi de limite de deplacement (marge de 0,5 degre).
+    app.map.bounds: '7.5,30.2,11.6,37.6'
+
+    # Plafond de points renvoyes par map.json (le contrat est de 500 au plus : une valeur plus grande est ramenee a 500).
+    app.map.max_points: 500
+
+when@test:
+    parameters:
+        # Plafond reduit en test : le declenchement de `truncated` est verifie de bout en bout (HTTP) avec 6 annonces, sans en creer 501.
+        app.map.max_points: 5

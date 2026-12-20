@@ -1,0 +1,46 @@
+{# Profil PUBLIC de l'agence (L4-j) : opt-in. Reserve au proprietaire de l'agence (org.update). Page privee : jamais indexee ni mise en cache.
+   Fonctionnel, sans style propre : la presentation est reprise par la tache 4.D. #}
+{% extends 'identity/_layout.html.twig' %}
+{% form_theme form 'identity/_form_theme.html.twig' %}
+
+{% block page_title %}{{ 'org.profile.title'|trans }}{% endblock %}
+
+{% block identity_content %}
+<header class="page-head">
+    <h1>{{ 'org.profile.title'|trans }}</h1>
+    <p class="page-head__meta"><strong class="page-head__org" id="org-name">{{ organization.name }}</strong></p>
+</header>
+
+<section class="settings settings--wide" aria-labelledby="profile-intro">
+    <div class="settings__intro">
+        <h2 id="profile-intro">{{ 'org.profile.intro_title'|trans }}</h2>
+        <p>{{ 'org.profile.intro'|trans }}</p>
+        {% if organization.publicProfileEnabled %}
+            <p id="profile-public-link"><a href="{{ path('public_agency_show', {_locale: app.request.locale, slug: organization.slug}) }}">{{ 'org.profile.view_public'|trans }}</a></p>
+        {% endif %}
+    </div>
+    <div class="settings__body">
+        {{ form_start(form, {attr: {class: 'form-stack', id: 'organization-profile-form', 'data-turbo': 'false', enctype: 'multipart/form-data'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.enabled) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.areas) }}
+            {% if organization.logoKey %}
+                {# Le logo n'est servi qu'a un profil ACTIVE : tant qu'il est desactive, on indique seulement qu'un logo est enregistre. #}
+                <p id="profile-logo-current">
+                    {% if organization.publicProfileEnabled %}
+                        <img src="{{ path('public_agency_logo', {slug: organization.slug}) }}" alt="{{ 'org.profile.logo_alt'|trans({name: organization.name}) }}" width="96" height="96">
+                    {% else %}
+                        {{ 'org.profile.logo_present'|trans }}
+                    {% endif %}
+                </p>
+            {% endif %}
+            {{ form_row(form.logo) }}
+            {% if organization.logoKey %}{{ form_row(form.removeLogo) }}{% else %}{% do form.removeLogo.setRendered %}{% endif %}
+            <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{{ 'org.profile.submit'|trans }}</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</section>
+{% endblock %}

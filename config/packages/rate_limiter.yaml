@@ -73,3 +73,31 @@ framework:
             policy: sliding_window
             limit: 90
             interval: '1 hour'
+
+        # Lot 4.A (L4-n) : lectures PUBLIQUES, par adresse IP (cle 'ip-<empreinte>'). Depassement = 429 + Retry-After.
+        # Le catalogue et la recherche texte se cumulent (une recherche `q` consomme un jeton de chaque).
+        search_catalog:
+            policy: sliding_window
+            limit: 60
+            interval: '1 minute'
+        search_text:
+            policy: sliding_window
+            limit: 20
+            interval: '1 minute'
+        search_reference:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+        search_map:
+            policy: sliding_window
+            limit: 30
+            interval: '1 minute'
+        search_suggest:
+            policy: sliding_window
+            limit: 30
+            interval: '1 minute'
+        # Une seule ligne d'audit par quota et par fenetre : audit en agregat, jamais une ligne par requete bloquee.
+        search_throttle_audit:
+            policy: sliding_window
+            limit: 1
+            interval: '10 minutes'
